@@ -38,6 +38,7 @@ import { createStripeClient } from "./lib/stripe";
 import { ensureAllLocales } from "./i18n/catalog";
 import { SENTRY_DATA_COLLECTION, scrubBreadcrumb, scrubEvent, scrubSpan } from "./lib/sentryScrub";
 import { appVersion } from "./lib/appVersion";
+import { developerDocsResponse } from "./lib/developerDocs";
 
 type WorkerEnv = Env & {
   SENTRY_DSN?: string;
@@ -506,7 +507,9 @@ async function runHourlyMaintenanceJobs(env: WorkerEnv): Promise<void> {
 }
 
 const worker = {
-  fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext) {
+  async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext) {
+    const docs = await developerDocsResponse(request, env.ASSETS);
+    if (docs) return docs;
     // @astrojs/cloudflare handler Env typing differs from generated worker Env.
     return handle(request, env as never, ctx);
   },

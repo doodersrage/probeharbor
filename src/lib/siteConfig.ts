@@ -46,7 +46,9 @@ export function legacyHostRedirectUrl(url: URL): URL {
   dest.protocol = "https:";
   dest.port = "";
   const lastSegment = url.pathname.split("/").pop() ?? "";
-  if (fromFormerBrand && !lastSegment.includes(".")) {
+  // The developer docs have no rename notice, so they need no flag.
+  const isDocs = url.pathname === "/developers" || url.pathname.startsWith("/developers/");
+  if (fromFormerBrand && !isDocs && !lastSegment.includes(".")) {
     dest.searchParams.set(RENAME_ARRIVAL_PARAM, RENAME_ARRIVAL_VALUE);
   }
   return dest;

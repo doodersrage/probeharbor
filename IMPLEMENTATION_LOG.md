@@ -6620,3 +6620,17 @@ exist in DNS. The same checks apply (no production database mentions, Stripe
 on probeharbor.dev, no past sketch or firmware posting to it; request logs
 not checked), and so does the migration: change the host to
 `probeharbor.dev`. `thermaltrace.dev` and `www.thermaltrace.dev` stay.
+
+## Developer docs redirect on old hostnames (2026-11-29, owner's go-ahead)
+
+Static files are served before the Worker runs, so the 22 `/developers` pages
+in the sitemap returned 200 on thermaltrace.dev (and the two checked did on
+www.probeharbor.dev) instead of a 301. Their canonicals already named
+probeharbor.dev. `run_worker_first` now covers `/developers` except
+`/developers/assets/*`, and `src/lib/developerDocs.ts` answers: a 301 to the
+same clean URL on old hostnames (no `ph_from`: the docs have no rename
+notice), the same static file on the main domain, the app's 404 for missing
+pages. Docs page views now invoke the Worker. Checks: `pnpm test` (3823
+passed), typecheck, lint, build, docs build; the built Worker run locally as
+probeharbor.dev, thermaltrace.dev and www.probeharbor.dev, and compared with
+production.
