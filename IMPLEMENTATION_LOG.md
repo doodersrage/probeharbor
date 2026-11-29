@@ -6634,3 +6634,21 @@ pages. Docs page views now invoke the Worker. Checks: `pnpm test` (3823
 passed), typecheck, lint, build, docs build; the built Worker run locally as
 probeharbor.dev, thermaltrace.dev and www.probeharbor.dev, and compared with
 production.
+
+The docs redirect deployed the same day (3ad2c69): all 22 docs pages in the
+sitemap return 301 on thermaltrace.dev, and the main-domain docs, their 404
+and a stylesheet answer as before.
+
+## Rename flag moved to the URL fragment (2026-11-29, owner's go-ahead)
+
+Search Console's "Crawled - currently not indexed" list had 7
+`?ph_from=thermaltrace` URLs, so Google crawled the redirect targets as
+separate pages. Redirects from thermaltrace.dev now use
+`#ph_from=thermaltrace` on public pages. A fragment in a redirect replaces
+the one in the visitor's link, so sign-in, dashboard and probe simulator
+pages get no flag: emailed links open a section, the simulator reads presets,
+and account pages show the notice anyway. **Trade-off:** old links to a
+section of any other public page now open at the top. The notice still
+accepts the query flag (browsers cache 301s). Checks: `pnpm test` (3831
+passed), typecheck, lint, build; `e2e/rename-notice.spec.ts` (5, two through
+a real 301) and the 5 demo widget tests in system Chromium.

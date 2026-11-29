@@ -1,4 +1,4 @@
-import { RENAME_ARRIVAL_PARAM, RENAME_ARRIVAL_VALUE } from "./rebrand";
+import { isRenameNoticeAccountPath, RENAME_ARRIVAL_PARAM, RENAME_ARRIVAL_VALUE } from "./rebrand";
 
 /** Canonical public site URL — set SITE_URL or ORIGIN in Worker env / .env. */
 export const DEFAULT_SITE_URL = "https://probeharbor.dev";
@@ -34,9 +34,15 @@ export function shouldRedirectLegacyHost(
 
 /**
  * Where a legacy-host GET/HEAD should 301 to: same path and query on the
- * canonical host. Page loads from a pre-rename host also carry
- * ?ph_from=thermaltrace so the rename notice can show to people who knew the
- * old name. File-like paths (last segment has a dot) stay clean for machine
+ * canonical host. Public page loads from a pre-rename host also carry
+ * #ph_from=thermaltrace so the rename notice can show to people who knew the
+ * old name. It's a fragment, not a query, so search engines see the clean URL
+ * (Google crawled ?ph_from= URLs as separate pages).
+ *
+ * A fragment here replaces the one in the visitor's link, so pages that need
+ * theirs don't get the flag: sign-in and dashboard pages (emailed links open a
+ * section, and the notice shows there anyway) and the probe simulator (its
+ * presets). File-like paths (last segment has a dot) stay clean for machine
  * clients, and www.probeharbor.dev never gets the flag.
  */
 export function legacyHostRedirectUrl(url: URL): URL {
@@ -48,8 +54,10 @@ export function legacyHostRedirectUrl(url: URL): URL {
   const lastSegment = url.pathname.split("/").pop() ?? "";
   // The developer docs have no rename notice, so they need no flag.
   const isDocs = url.pathname === "/developers" || url.pathname.startsWith("/developers/");
-  if (fromFormerBrand && !isDocs && !lastSegment.includes(".")) {
-    dest.searchParams.set(RENAME_ARRIVAL_PARAM, RENAME_ARRIVAL_VALUE);
+  const needsOwnFragment =
+    isRenameNoticeAccountPath(url.pathname) || /\/about\/probe-demo\/?$/.test(url.pathname);
+  if (fromFormerBrand && !isDocs && !needsOwnFragment && !lastSegment.includes(".")) {
+    dest.hash = `${RENAME_ARRIVAL_PARAM}=${RENAME_ARRIVAL_VALUE}`;
   }
   return dest;
 }

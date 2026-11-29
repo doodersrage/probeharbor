@@ -48,10 +48,14 @@ const accountPath = isRenameNoticeAccountPath(Astro.url.pathname);
       var arrived = false;
       try {
         var url = new URL(window.location.href);
-        if (param && url.searchParams.get(param) === value) {
+        var inHash = param && url.hash === "#" + param + "=" + value;
+        // Redirects cached before 2026-11-29 carry the flag in the query.
+        var inQuery = param && url.searchParams.get(param) === value;
+        if (inHash || inQuery) {
           arrived = true;
           // Drop the flag from the address bar so it isn't shared or bookmarked.
-          url.searchParams.delete(param);
+          if (inHash) url.hash = "";
+          if (inQuery) url.searchParams.delete(param);
           history.replaceState(history.state, "", url.pathname + url.search + url.hash);
         }
       } catch (e) {}

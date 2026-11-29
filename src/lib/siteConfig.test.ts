@@ -129,20 +129,32 @@ describe("shouldRedirectLegacyHost", () => {
 });
 
 describe("legacyHostRedirectUrl", () => {
-  it("flags page loads from the pre-rename domain and keeps the query", () => {
-    const dest = legacyHostRedirectUrl(
-      new URL("http://thermaltrace.dev/dashboard/history?from=2026-01-01&to=2026-01-31"),
+  it("flags public pages in the fragment and keeps the query as it was", () => {
+    const dest = legacyHostRedirectUrl(new URL("http://thermaltrace.dev/about?q=probe&page=2"));
+    expect(dest.toString()).toBe(
+      "https://probeharbor.dev/about?q=probe&page=2#ph_from=thermaltrace",
     );
-    expect(dest.origin).toBe("https://probeharbor.dev");
-    expect(dest.pathname).toBe("/dashboard/history");
-    expect(dest.searchParams.get("from")).toBe("2026-01-01");
-    expect(dest.searchParams.get("to")).toBe("2026-01-31");
-    expect(dest.searchParams.get("ph_from")).toBe("thermaltrace");
+    expect(dest.searchParams.has("ph_from")).toBe(false);
+  });
+
+  it.each([
+    "/signin",
+    "/dashboard",
+    "/dashboard/history?from=2026-01-01&to=2026-01-31",
+    "/dashboard/alerts?tab=settings",
+    "/about/probe-demo?preset=coldSnap",
+    "/es/about/probe-demo",
+    "/pt-br/about/probe-demo/",
+    "/developers/api/",
+  ])("sets no fragment on %s, so the visitor's own one survives", (path) => {
+    expect(legacyHostRedirectUrl(new URL(`https://thermaltrace.dev${path}`)).toString()).toBe(
+      `https://probeharbor.dev${path}`,
+    );
   });
 
   it("flags the bare root of www.thermaltrace.dev", () => {
     expect(legacyHostRedirectUrl(new URL("https://www.thermaltrace.dev/")).toString()).toBe(
-      "https://probeharbor.dev/?ph_from=thermaltrace",
+      "https://probeharbor.dev/#ph_from=thermaltrace",
     );
   });
 

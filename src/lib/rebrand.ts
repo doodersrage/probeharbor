@@ -13,8 +13,9 @@ export function shouldShowRenameNotice(now: Date = new Date()): boolean {
 }
 
 /**
- * Query flag the legacy-host 301 adds to page URLs so the rename notice shows
- * to people who came through an old ThermalTrace link. A cookie can't do this:
+ * Flag the legacy-host 301 adds to public page URLs (as a #fragment; a ?query
+ * before 2026-11-29, still recognized) so the rename notice shows to people
+ * who came through an old ThermalTrace link. A cookie can't do this:
  * it would be set on thermaltrace.dev, not probeharbor.dev. Not "from", which
  * /dashboard/history already uses for its date range.
  */
@@ -25,7 +26,7 @@ export const RENAME_ARRIVAL_VALUE = "thermaltrace";
  * Paths where the notice renders visible from the server: people signing in
  * or using the dashboard have accounts that may predate the rename. Everyone
  * else sees it only when the client script finds a ThermalTrace arrival
- * signal (the query flag, a thermaltrace referrer, or an earlier arrival).
+ * signal (the URL flag, a thermaltrace referrer, or an earlier arrival).
  */
 export function isRenameNoticeAccountPath(pathname: string): boolean {
   return (
