@@ -42,10 +42,6 @@
 			"custom_domain": true
 		},
 		{
-			"pattern": "garage-temp.robmcd.name",
-			"custom_domain": true
-		},
-		{
 			"pattern": "thermaltrace.robmcd.name",
 			"custom_domain": true
 		}

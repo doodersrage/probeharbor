@@ -30,10 +30,10 @@ describe("webhookEndpointProblems", () => {
 
   it("flags a legacy host, which the site redirects", () => {
     const problems = webhookEndpointProblems([
-      endpoint("https://garage-temp.robmcd.name/api/stripe/webhook"),
+      endpoint("https://thermaltrace.dev/api/stripe/webhook"),
     ]);
     expect(problems[0]).toContain("No enabled Stripe webhook endpoint");
-    expect(problems[0]).toContain("garage-temp.robmcd.name");
+    expect(problems[0]).toContain("thermaltrace.dev");
   });
 
   it("flags a disabled endpoint and missing events", () => {

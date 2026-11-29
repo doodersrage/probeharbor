@@ -96,13 +96,13 @@ describe("resolvePageUrl", () => {
 describe("shouldRedirectLegacyHost", () => {
   it("redirects page loads on legacy hosts", async () => {
     const { shouldRedirectLegacyHost } = await import("./siteConfig");
-    expect(shouldRedirectLegacyHost("garage-temp.robmcd.name", "GET")).toBe(true);
-    expect(shouldRedirectLegacyHost("garage-temp.robmcd.name", "head")).toBe(true);
+    expect(shouldRedirectLegacyHost("thermaltrace.dev", "GET")).toBe(true);
+    expect(shouldRedirectLegacyHost("thermaltrace.dev", "head")).toBe(true);
   });
 
   it("serves POSTs in place so webhooks and sensor ingest keep working", async () => {
     const { shouldRedirectLegacyHost } = await import("./siteConfig");
-    expect(shouldRedirectLegacyHost("garage-temp.robmcd.name", "POST")).toBe(false);
+    expect(shouldRedirectLegacyHost("thermaltrace.dev", "POST")).toBe(false);
   });
 
   it("redirects the pre-rename thermaltrace.dev domain", async () => {
@@ -114,6 +114,11 @@ describe("shouldRedirectLegacyHost", () => {
   it("serves API GETs in place so clients keep their Authorization header", async () => {
     const { shouldRedirectLegacyHost } = await import("./siteConfig");
     expect(shouldRedirectLegacyHost("thermaltrace.dev", "GET", "/api/v1/metrics")).toBe(false);
+  });
+
+  it("no longer treats the retired garage-temp.robmcd.name as a legacy host", async () => {
+    const { shouldRedirectLegacyHost } = await import("./siteConfig");
+    expect(shouldRedirectLegacyHost("garage-temp.robmcd.name", "GET")).toBe(false);
   });
 
   it("never redirects the canonical host", async () => {

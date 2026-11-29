@@ -6597,3 +6597,19 @@ a probe panel follows its code every 5 s while the tab is visible and shows
 401/403/400, no-store), DB 1 (status, other household null, replaced,
 used kept), e2e device spec checks "Paired" after the claim (local run on a
 copy of the e2e database: 3 passed); `pnpm test` 3798.
+
+## Legacy host garage-temp.robmcd.name retired (2026-11-29, owner's request)
+
+Removed its custom-domain route (`wrangler.jsonc`) and its entry in
+`LEGACY_HOSTS`. The hostname was already detached from the Worker and had no
+A/AAAA record, but the deploy on 2026-11-21 listed it as a custom domain, so
+leaving the route would let a later deploy attach it again. Before removal:
+no production database row (text, JSON and array columns) mentioned it, the
+only Stripe webhook endpoint was on probeharbor.dev, the local SITE_URL,
+ORIGIN, BETTER_AUTH_URL and mail sender used probeharbor.dev, and no past
+sketch or firmware posted to it. Request logs for the old host were not
+checked. **Migration:** a client still using it must change the host to
+`probeharbor.dev`; paths and keys are unchanged. There is no redirect, and
+POSTs to the old host fail. Its Cloudflare Email Routing records (MX, SPF)
+are separate and were not changed. The Worker name `garage-temp`, the
+`/api/garage-temps/*` paths and the other legacy hosts stay.

@@ -7,7 +7,6 @@ export const CANONICAL_HOST = "probeharbor.dev";
 
 /** Hostnames that should 301 to CANONICAL_HOST (apex). */
 export const LEGACY_HOSTS = new Set([
-  "garage-temp.robmcd.name",
   "thermaltrace.robmcd.name",
   "garage-temp.doodersrage.workers.dev",
   "www.probeharbor.dev",
