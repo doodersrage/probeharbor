@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { formatLiveTempDetail, formatLiveTempF } from "../lib/temperatureFormat";
+import { readWidgetJson, WidgetError, widgetErrorMessage } from "../lib/widgetFetch";
 
 type ProbeReading = {
   key: string;
@@ -90,21 +91,22 @@ export default function DemoTempsPanel({
           credentials: "same-origin",
           signal,
         });
-        const payload = (await response.json()) as {
+        const payload = await readWidgetJson<{
           error?: string;
           groups?: FeedGroup[];
           updatedAt?: string;
-        };
+        }>(response);
         if (signal?.aborted) return;
         if (!response.ok) {
-          throw new Error(
+          throw new WidgetError(
             response.status === 429
               ? text.rateLimited
               : localized
                 ? text.loadError
-                : (payload.error ?? text.loadError),
+                : (payload?.error ?? text.loadError),
           );
         }
+        if (!payload) throw new WidgetError(text.loadError);
         setGroups(payload.groups ?? []);
         setUpdatedAt(payload.updatedAt ?? null);
         setError(null);
@@ -113,11 +115,7 @@ export default function DemoTempsPanel({
         if (signal?.aborted || (e instanceof DOMException && e.name === "AbortError")) {
           return;
         }
-        setError(
-          e instanceof Error && (!localized || !(e instanceof TypeError))
-            ? e.message
-            : text.loadError,
-        );
+        setError(widgetErrorMessage(e, text.loadError));
       } finally {
         if (!signal?.aborted) setLoading(false);
       }

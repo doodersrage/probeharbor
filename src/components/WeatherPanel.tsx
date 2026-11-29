@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 import { fToC } from "../lib/tempUnits";
 import type { WeatherSnapshot } from "../lib/FetchWeather";
 import { LIVE_REFRESH_EVENT } from "../lib/liveDashboardChrome";
+import { readWidgetJson, WidgetError, widgetErrorMessage } from "../lib/widgetFetch";
 import WeatherMap, { WEATHER_MAP_TEXT_EN } from "./WeatherMap";
 
 /**
@@ -70,33 +71,30 @@ export default function WeatherPanel({
           credentials: "same-origin",
           signal,
         });
-        const payload = (await response.json()) as {
+        const payload = await readWidgetJson<{
           error?: string;
           weather?: WeatherSnapshot;
-        };
+        }>(response);
         if (signal?.aborted) return;
         if (!response.ok) {
-          throw new Error(
+          throw new WidgetError(
             response.status === 429
               ? text.rateLimited
               : response.status === 502
                 ? text.locationUnavailable
                 : localized
                   ? text.loadError
-                  : (payload.error ?? text.loadError),
+                  : (payload?.error ?? text.loadError),
           );
         }
+        if (!payload) throw new WidgetError(text.loadError);
         setWeather(payload.weather ?? null);
         setError(null);
       } catch (e) {
         if (signal?.aborted || (e instanceof DOMException && e.name === "AbortError")) {
           return;
         }
-        setError(
-          e instanceof Error && (!localized || !(e instanceof TypeError))
-            ? e.message
-            : text.loadError,
-        );
+        setError(widgetErrorMessage(e, text.loadError));
       } finally {
         if (!signal?.aborted) setLoading(false);
       }
