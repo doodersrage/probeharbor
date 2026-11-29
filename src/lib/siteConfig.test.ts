@@ -116,9 +116,10 @@ describe("shouldRedirectLegacyHost", () => {
     expect(shouldRedirectLegacyHost("thermaltrace.dev", "GET", "/api/v1/metrics")).toBe(false);
   });
 
-  it("no longer treats the retired garage-temp.robmcd.name as a legacy host", async () => {
+  it("no longer treats the retired robmcd.name hosts as legacy hosts", async () => {
     const { shouldRedirectLegacyHost } = await import("./siteConfig");
     expect(shouldRedirectLegacyHost("garage-temp.robmcd.name", "GET")).toBe(false);
+    expect(shouldRedirectLegacyHost("thermaltrace.robmcd.name", "GET")).toBe(false);
   });
 
   it("never redirects the canonical host", async () => {

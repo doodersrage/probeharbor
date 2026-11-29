@@ -6613,3 +6613,10 @@ checked. **Migration:** a client still using it must change the host to
 POSTs to the old host fail. Its Cloudflare Email Routing records (MX, SPF)
 are separate and were not changed. The Worker name `garage-temp`, the
 `/api/garage-temps/*` paths and the other legacy hosts stay.
+
+`thermaltrace.robmcd.name` was retired the same way on the same day (owner's
+go-ahead): it was already detached from the Worker and its name did not
+exist in DNS. The same checks apply (no production database mentions, Stripe
+on probeharbor.dev, no past sketch or firmware posting to it; request logs
+not checked), and so does the migration: change the host to
+`probeharbor.dev`. `thermaltrace.dev` and `www.thermaltrace.dev` stay.

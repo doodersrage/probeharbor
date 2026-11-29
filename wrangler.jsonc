@@ -40,10 +40,6 @@
 		{
 			"pattern": "www.thermaltrace.dev",
 			"custom_domain": true
-		},
-		{
-			"pattern": "thermaltrace.robmcd.name",
-			"custom_domain": true
 		}
 	],
 	"dev": {
