@@ -216,14 +216,14 @@ export const compareGuides: CompareGuide[] = [
     slug: "tempest",
     path: "/compare/tempest",
     title: "ProbeHarbor vs Tempest",
-    seoTitle: "Tempest vs indoor probes for pipe freeze alerts",
-    headline: "ProbeHarbor vs WeatherFlow Tempest",
+    seoTitle: "Tempest weather station vs a DIY pipe freeze probe",
+    headline: "Tempest weather station vs a DIY indoor freeze probe",
     description:
-      "Outdoor weather stations like Tempest vs ProbeHarbor indoor probes, when you need pipe freeze alerts where the water actually is.",
+      "A Tempest measures yard weather, not the garage where pipes freeze. Pair it with a $25 ESP32 pipe probe: what each sees, build steps, and limits.",
     competitor: "WeatherFlow Tempest",
     summary:
-      "Tempest shines at yard weather: wind, rain, outdoor temp. Pipe freeze risk lives indoors. ProbeHarbor watches the garage, crawlspace, or shop where the plumbing is.",
-    lede: "A Tempest on the roof tells you outdoor air, wind, and rain with excellent fidelity. Pipes freeze where the water is, usually a garage, crawlspace, or shop the station never sees. Use Tempest for yard weather and ProbeHarbor for the indoor probe that sits by the plumbing.",
+      "Tempest shines at yard weather: wind, rain, lightning, and outdoor temperature, with no subscription. Pipe freeze risk lives indoors. A $25 ESP32 probe in the garage, crawlspace, or shop watches the plumbing; use both.",
+    lede: "A Tempest on a pole tells you outdoor air, wind, rain, and lightning, with no subscription and a local UDP feed that Home Assistant can read. Pipes freeze where the water is, usually a garage, crawlspace, or shop the station never sees: Tempest's data has one air temperature, and it is outdoors. The DIY answer is an ESP32 with a waterproof probe by the plumbing, about $25 in parts, reporting to ProbeHarbor. Keep the Tempest for the weather.",
     photoId: "cold-weather-road",
     whenProbeHarbor: [
       "You need indoor / unheated-space probe temps for pipe risk",
@@ -231,9 +231,22 @@ export const compareGuides: CompareGuide[] = [
       "You already have or want DIY sensors on Wi-Fi",
     ],
     whenOther: [
-      "You want a best-in-class outdoor personal weather station",
-      "Your goal is hyper-local forecast and storm data",
-      "You do not have indoor plumbing freeze risk",
+      "You want a solar-powered outdoor weather station: wind, rain, lightning, and forecasts, with no subscription",
+      "You want a local weather feed in Home Assistant (the Tempest hub broadcasts UDP on your network)",
+      "You do not have pipes in an unheated space",
+    ],
+    diySteps: [
+      'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts.',
+      'Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta), which sends your Wi‑Fi and device key over USB and confirms the first reading.',
+      "Put the probe on the coldest pipe in the garage or crawlspace, not outside: the Tempest already covers the yard.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert. On Member and up, the forecast freeze warning uses the forecast for your area to warn you before the cold arrives.",
+      'Running Home Assistant? Its WeatherFlow integration reads the Tempest locally; push the outdoor temperature into ProbeHarbor with <code>thermaltrace.push</code> (see the <a class="text-link" href="/integrations/home-assistant#push">Home Assistant guide</a>) to see it beside the probe.',
+    ],
+    limitations: [
+      "A DIY probe is not a weather station: no wind, rain, or lightning.",
+      "The board needs USB power; the Tempest is solar powered.",
+      "SMS and webhook alerts need Pro ($10 a month).",
+      "You build it: a board, a probe, and about ten minutes with the web flasher.",
     ],
     rows: [
       {
@@ -275,6 +288,23 @@ export const compareGuides: CompareGuide[] = [
           "Not reliably. Garages lag outdoor air and can freeze while the yard looks milder, or stay warmer while outdoor air plummets. Probe the space.",
       },
     ],
+    sources: {
+      checkedOn: "December 2026",
+      links: [
+        {
+          label: "Tempest UDP API (data fields)",
+          url: "https://weatherflow.github.io/Tempest/api/udp/v171",
+        },
+        {
+          label: "Tempest FAQ (solar power, hub)",
+          url: "https://tempest.earth/?p=8282",
+        },
+        {
+          label: "Home Assistant: WeatherFlow integration",
+          url: "https://www.home-assistant.io/integrations/weatherflow/",
+        },
+      ],
+    },
   },
   {
     slug: "nest",

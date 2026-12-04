@@ -180,22 +180,35 @@ export default {
   },
   tempest: {
     title: "ProbeHarbor vs Tempest",
-    seoTitle: "Tempest vs sondas interiores para alertas de tuberías congeladas",
-    headline: "ProbeHarbor vs WeatherFlow Tempest",
+    seoTitle: "Estación Tempest vs una sonda casera contra heladas en tuberías",
+    headline: "Estación meteorológica Tempest vs una sonda casera contra heladas en interiores",
     description:
-      "Estaciones meteorológicas exteriores como Tempest frente a las sondas interiores de ProbeHarbor, cuando necesitas alertas de helada donde está el agua.",
+      "Una Tempest mide el tiempo del jardín, no el garaje donde se congelan las tuberías. Combínala con una sonda ESP32 de 25 US$: qué ve cada una, pasos y límites.",
     summary:
-      "Tempest brilla con el clima del jardín: viento, lluvia, temperatura exterior. Pero el riesgo de que se congelen las tuberías está dentro. ProbeHarbor vigila el garaje, el sótano o el taller donde está la fontanería.",
-    lede: "Una Tempest en el tejado te da el aire exterior, el viento y la lluvia con una fidelidad excelente. Las tuberías se congelan donde está el agua, normalmente un garaje, un sótano o un taller que la estación nunca ve. Usa Tempest para el clima exterior y ProbeHarbor para la sonda interior junto a las tuberías.",
+      "Tempest destaca en el tiempo del jardín: viento, lluvia, rayos y temperatura exterior, sin suscripción. El riesgo de helada en tuberías está dentro. Una sonda ESP32 de 25 US$ en el garaje, el sótano o el taller vigila la fontanería; usa las dos.",
+    lede: "Una Tempest en un mástil te da aire exterior, viento, lluvia y rayos, sin suscripción y con un flujo UDP local que Home Assistant puede leer. Las tuberías se congelan donde está el agua, normalmente un garaje, un sótano o un taller que la estación nunca ve: los datos de Tempest tienen una sola temperatura del aire, y es la exterior. La solución casera es un ESP32 con una sonda impermeable junto a la fontanería, unos 25 US$ en piezas, que envía a ProbeHarbor. Quédate la Tempest para el tiempo.",
     whenProbeHarbor: [
       "Necesitas la temperatura de espacios interiores o sin calefacción para el riesgo de las tuberías",
       "Las alertas deben saltar según la temperatura del espacio, no solo la del aire exterior",
       "Ya tienes o quieres sensores caseros por Wi-Fi",
     ],
     whenOther: [
-      "Quieres una estación meteorológica personal exterior de primera",
-      "Tu objetivo es un pronóstico hiperlocal y datos de tormentas",
-      "No tienes riesgo de que se congelen tuberías interiores",
+      "Quieres una estación meteorológica exterior solar: viento, lluvia, rayos y pronósticos, sin suscripción",
+      "Quieres un flujo meteorológico local en Home Assistant (el hub de Tempest emite UDP en tu red)",
+      "No tienes tuberías en un espacio sin calefacción",
+    ],
+    diySteps: [
+      'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas.',
+      'Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta), que envía tu Wi‑Fi y la clave del dispositivo por USB y confirma la primera lectura.',
+      "Pon la sonda en la tubería más fría del garaje o del sótano, no fuera: la Tempest ya cubre el jardín.",
+      "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída. Desde Member, el aviso de helada prevista usa el pronóstico de tu zona para avisarte antes de que llegue el frío.",
+      '¿Usas Home Assistant? Su integración WeatherFlow lee la Tempest en local; envía la temperatura exterior a ProbeHarbor con <code>thermaltrace.push</code> (ver la <a class="text-link" href="/integrations/home-assistant#push">guía de Home Assistant</a>) para verla junto a la sonda.',
+    ],
+    limitations: [
+      "Una sonda casera no es una estación meteorológica: sin viento, lluvia ni rayos.",
+      "La placa necesita alimentación USB; la Tempest es solar.",
+      "Las alertas por SMS y webhook requieren Pro (10 US$ al mes).",
+      "Lo montas tú: una placa, una sonda y unos diez minutos con el flasheador web.",
     ],
     rows: [
       {
@@ -237,6 +250,20 @@ export default {
           "No de forma fiable. Los garajes van con retraso respecto al aire exterior y pueden congelarse cuando el jardín parece más templado, o mantenerse más cálidos mientras la temperatura exterior se desploma. Pon una sonda en el espacio.",
       },
     ],
+    sources: {
+      checkedOn: "diciembre de 2026",
+      links: [
+        {
+          label: "API UDP de Tempest (campos de datos)",
+        },
+        {
+          label: "Preguntas frecuentes de Tempest (energía solar, hub)",
+        },
+        {
+          label: "Home Assistant: integración WeatherFlow",
+        },
+      ],
+    },
   },
   nest: {
     title: "ProbeHarbor vs termostato Nest",

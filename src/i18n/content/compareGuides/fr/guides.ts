@@ -181,22 +181,35 @@ export default {
   },
   tempest: {
     title: "ProbeHarbor vs Tempest",
-    seoTitle: "Tempest ou sondes intérieures contre le gel des canalisations",
-    headline: "ProbeHarbor vs WeatherFlow Tempest",
+    seoTitle: "Station Tempest vs une sonde antigel DIY pour les tuyaux",
+    headline: "Station météo Tempest vs une sonde antigel DIY à l’intérieur",
     description:
-      "Stations météo extérieures comme Tempest ou sondes intérieures ProbeHarbor : pour une alerte gel des canalisations là où se trouve vraiment l’eau.",
+      "Une Tempest mesure la météo du jardin, pas le garage où gèlent les tuyaux. Associez-la à une sonde ESP32 à 25 $ : ce que voit chacune, étapes et limites.",
     summary:
-      "Tempest excelle pour la météo du jardin : vent, pluie, température extérieure. Mais le risque de gel des canalisations est à l’intérieur. ProbeHarbor surveille le garage, le vide sanitaire ou l’atelier où passe la plomberie.",
-    lede: "Une Tempest sur le toit vous donne l’air extérieur, le vent et la pluie avec une excellente fidélité. Les canalisations gèlent là où se trouve l’eau, généralement un garage, un vide sanitaire ou un atelier que la station ne voit jamais. Utilisez Tempest pour la météo du jardin et ProbeHarbor pour la sonde intérieure placée près de la plomberie.",
+      "La Tempest excelle pour la météo du jardin : vent, pluie, foudre et température extérieure, sans abonnement. Le risque de gel des tuyaux est à l’intérieur. Une sonde ESP32 à 25 $ au garage, au vide sanitaire ou à l’atelier surveille la plomberie ; utilisez les deux.",
+    lede: "Une Tempest sur un mât vous donne l’air extérieur, le vent, la pluie et la foudre, sans abonnement et avec un flux UDP local que Home Assistant sait lire. Les tuyaux gèlent là où se trouve l’eau, généralement un garage, un vide sanitaire ou un atelier que la station ne voit jamais : les données Tempest n’ont qu’une température de l’air, et elle est extérieure. La réponse DIY : un ESP32 avec une sonde étanche près de la plomberie, environ 25 $ de pièces, qui envoie à ProbeHarbor. Gardez la Tempest pour la météo.",
     whenProbeHarbor: [
       "Il vous faut la température des espaces intérieurs ou non chauffés pour évaluer le risque sur les canalisations",
       "Les alertes doivent se déclencher sur la température du local, pas seulement celle de l’air extérieur",
       "Vous avez déjà ou voulez des capteurs maison en Wi-Fi",
     ],
     whenOther: [
-      "Vous voulez une station météo personnelle extérieure haut de gamme",
-      "Votre objectif est une prévision hyperlocale et des données d’orage",
-      "Vous n’avez pas de risque de gel de la plomberie intérieure",
+      "Vous voulez une station météo extérieure solaire : vent, pluie, foudre et prévisions, sans abonnement",
+      "Vous voulez un flux météo local dans Home Assistant (le hub Tempest diffuse en UDP sur votre réseau)",
+      "Vous n’avez pas de tuyaux dans un espace non chauffé",
+    ],
+    diySteps: [
+      'Achetez un ESP32, une sonde DS18B20 étanche et une résistance de 4,7 kΩ, environ 25 $ au total ; le <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 antigel</a> donne la liste exacte.',
+      'Installez le firmware depuis Chrome ou Edge avec le <a class="text-link" href="/flash">flasheur web</a> (bêta), qui envoie votre Wi‑Fi et la clé de l’appareil par USB et confirme la première mesure.',
+      "Placez la sonde sur le tuyau le plus froid du garage ou du vide sanitaire, pas dehors : la Tempest couvre déjà le jardin.",
+      "Dans Dashboard → Alerts, réglez un seuil de gel entre 34 °F et 38 °F (1–3 °C) et activez l’alerte de coupure. À partir de Member, l’alerte gel prévisionnelle utilise la prévision de votre zone pour vous prévenir avant l’arrivée du froid.",
+      'Vous utilisez Home Assistant ? Son intégration WeatherFlow lit la Tempest en local ; envoyez la température extérieure à ProbeHarbor avec <code>thermaltrace.push</code> (voir le <a class="text-link" href="/integrations/home-assistant#push">guide Home Assistant</a>) pour la voir à côté de la sonde.',
+    ],
+    limitations: [
+      "Une sonde DIY n’est pas une station météo : ni vent, ni pluie, ni foudre.",
+      "La carte a besoin d’une alimentation USB ; la Tempest est solaire.",
+      "Les alertes SMS et webhook nécessitent Pro (10 $ par mois).",
+      "Vous la construisez : une carte, une sonde et une dizaine de minutes avec le flasheur web.",
     ],
     rows: [
       {
@@ -238,6 +251,20 @@ export default {
           "Pas de façon fiable. Les garages suivent l’air extérieur avec un décalage : ils peuvent geler alors que le jardin semble plus doux, ou rester plus chauds pendant que la température extérieure chute. Mettez une sonde dans le local.",
       },
     ],
+    sources: {
+      checkedOn: "décembre 2026",
+      links: [
+        {
+          label: "API UDP Tempest (champs de données)",
+        },
+        {
+          label: "FAQ Tempest (énergie solaire, hub)",
+        },
+        {
+          label: "Home Assistant : intégration WeatherFlow",
+        },
+      ],
+    },
   },
   nest: {
     title: "ProbeHarbor vs thermostat Nest",

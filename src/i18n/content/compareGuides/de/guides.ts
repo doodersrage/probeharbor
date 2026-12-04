@@ -180,22 +180,35 @@ export default {
   },
   tempest: {
     title: "ProbeHarbor vs. Tempest",
-    seoTitle: "Tempest vs. Innenfühler für Frostalarme an Leitungen",
-    headline: "ProbeHarbor vs. WeatherFlow Tempest",
+    seoTitle: "Tempest-Wetterstation vs DIY-Frostfühler am Rohr",
+    headline: "Tempest-Wetterstation vs DIY-Frostfühler im Innenraum",
     description:
-      "Außenwetterstationen wie Tempest vs. ProbeHarbor-Innenfühler: wenn du Frostalarme für Leitungen genau dort brauchst, wo das Wasser ist.",
+      "Eine Tempest misst das Wetter im Garten, nicht die Garage, in der Rohre einfrieren. Dazu ein ESP32-Rohrfühler für 25 $: was jeder sieht, Schritte, Grenzen.",
     summary:
-      "Tempest glänzt beim Wetter im Garten: Wind, Regen, Außentemperatur. Die Frostgefahr für Leitungen liegt aber drinnen. ProbeHarbor überwacht Garage, Kriechkeller oder Werkstatt, wo die Rohre verlaufen.",
-    lede: "Eine Tempest auf dem Dach misst Außenluft, Wind und Regen mit hervorragender Genauigkeit. Leitungen frieren aber dort ein, wo das Wasser ist, meist in einer Garage, einem Kriechkeller oder einer Werkstatt, die die Station nie sieht. Nimm Tempest fürs Gartenwetter und ProbeHarbor für den Innenfühler direkt an den Rohren.",
+      "Tempest glänzt beim Wetter im Garten: Wind, Regen, Blitze und Außentemperatur, ohne Abo. Das Frostrisiko für Rohre liegt drinnen. Ein ESP32-Fühler für 25 $ in Garage, Kriechkeller oder Werkstatt überwacht die Leitungen; nutze beides.",
+    lede: "Eine Tempest am Mast liefert Außenluft, Wind, Regen und Blitze, ohne Abo und mit einem lokalen UDP-Datenstrom, den Home Assistant lesen kann. Rohre frieren dort ein, wo das Wasser ist, meist in einer Garage, einem Kriechkeller oder einer Werkstatt, die die Station nie sieht: Die Tempest-Daten enthalten genau eine Lufttemperatur, und die ist draußen. Die DIY-Lösung ist ein ESP32 mit wasserdichtem Fühler an den Leitungen, etwa 25 $ an Teilen, der an ProbeHarbor meldet. Behalte die Tempest fürs Wetter.",
     whenProbeHarbor: [
       "Du brauchst Fühlertemperaturen aus Innen- oder unbeheizten Räumen, um das Risiko für Leitungen einzuschätzen",
       "Alarme sollen auf die Raumtemperatur reagieren, nicht nur auf die Außenluft",
       "Du hast schon Eigenbau-Sensoren im WLAN oder willst welche",
     ],
     whenOther: [
-      "Du willst eine erstklassige private Außenwetterstation",
-      "Dein Ziel sind hyperlokale Prognosen und Unwetterdaten",
-      "Bei dir besteht keine Frostgefahr für Leitungen im Haus",
+      "Du willst eine solarbetriebene Außen-Wetterstation: Wind, Regen, Blitze und Vorhersagen, ohne Abo",
+      "Du willst lokale Wetterdaten in Home Assistant (der Tempest-Hub sendet UDP in dein Netz)",
+      "Du hast keine Rohre in einem unbeheizten Raum",
+    ],
+    diySteps: [
+      'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile.',
+      'Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta). Er überträgt WLAN und Geräteschlüssel per USB und bestätigt den ersten Messwert.',
+      "Setz den Fühler ans kälteste Rohr in Garage oder Kriechkeller, nicht nach draußen: Den Garten deckt die Tempest schon ab.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein. Ab Member nutzt die Frostwarnung per Vorhersage die Prognose für deine Gegend und warnt dich, bevor die Kälte kommt.",
+      'Du nutzt Home Assistant? Die WeatherFlow-Integration liest die Tempest lokal; schick die Außentemperatur mit <code>thermaltrace.push</code> an ProbeHarbor (siehe <a class="text-link" href="/integrations/home-assistant#push">Home-Assistant-Anleitung</a>), um sie neben dem Fühler zu sehen.',
+    ],
+    limitations: [
+      "Ein DIY-Fühler ist keine Wetterstation: kein Wind, kein Regen, keine Blitze.",
+      "Das Board braucht USB-Strom; die Tempest läuft mit Solarstrom.",
+      "SMS- und Webhook-Alarme brauchen Pro (10 $ im Monat).",
+      "Du baust ihn selbst: ein Board, ein Fühler und etwa zehn Minuten mit dem Web-Flasher.",
     ],
     rows: [
       {
@@ -237,6 +250,20 @@ export default {
           "Nicht zuverlässig. Garagen folgen der Außenluft verzögert und können frieren, während es im Garten milder wirkt, oder wärmer bleiben, während die Außentemperatur absackt. Miss im Raum selbst.",
       },
     ],
+    sources: {
+      checkedOn: "Dezember 2026",
+      links: [
+        {
+          label: "Tempest-UDP-API (Datenfelder)",
+        },
+        {
+          label: "Tempest-FAQ (Solarstrom, Hub)",
+        },
+        {
+          label: "Home Assistant: WeatherFlow-Integration",
+        },
+      ],
+    },
   },
   nest: {
     title: "ProbeHarbor vs. Nest Thermostat",
