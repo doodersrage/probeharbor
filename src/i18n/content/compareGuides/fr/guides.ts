@@ -445,7 +445,7 @@ export default {
     description:
       "ecobee alerte sur le froid dans la maison et les pièces équipées de SmartSensor. Pour un garage non chauffé : une sonde ESP32 à 25 $. Étapes, limites.",
     summary:
-      "Les thermostats ecobee ont une alerte de basse température, et les SmartSensor étendent les mesures à d’autres pièces intérieures à moins de 18 mètres. Aucun n’est prévu pour un garage qui gèle. Une sonde ESP32 à 25 $ l’est, et ProbeHarbor peut afficher la mesure de l’ecobee à côté.",
+      "Les thermostats ecobee ont une alerte de basse température, et les SmartSensor étendent les mesures à d’autres pièces intérieures à moins de 18 mètres. Aucun n’est prévu pour un garage qui gèle. Une sonde ESP32 à 25 $ l’est, et si vous utilisez Home Assistant, vous pouvez afficher la mesure de l’ecobee à côté.",
     lede: "Un ecobee couvre la maison mieux qu’on ne le pense. Ses réglages comprennent une alerte de basse température au seuil de votre choix, et ecobee indique que son appli vous prévient des chutes brusques de température qui pourraient geler ou faire éclater des tuyaux. Les SmartSensor ajoutent température et présence dans d’autres pièces, jusqu’à 18 mètres par radio 915 MHz. Ils sont toutefois réservés à l’intérieur, et ecobee ne publie aucune plage de fonctionnement pour les espaces froids. Pour un garage détaché, un vide sanitaire ou un atelier qui passe sous zéro, la réponse DIY est un ESP32 avec une sonde étanche sur le tuyau, environ 25 $ de pièces, qui envoie à ProbeHarbor.",
     whenProbeHarbor: [
       "Vous avez un garage détaché, un vide sanitaire ou un atelier qui passe sous zéro, là où les SmartSensor ne sont pas prévus pour aller",
@@ -463,13 +463,13 @@ export default {
       'Achetez un ESP32, une sonde DS18B20 étanche et une résistance de 4,7 kΩ, environ 25 $ au total ; le <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 antigel</a> donne la liste exacte. Installez le firmware depuis Chrome ou Edge avec le <a class="text-link" href="/flash">flasheur web</a> (bêta).',
       "Fixez la sonde sur le tuyau le plus froid du garage ou du vide sanitaire : le travail que les SmartSensor, réservés à l’intérieur, ne peuvent pas faire.",
       "Dans Dashboard → Alerts, réglez un seuil de gel entre 34 °F et 38 °F (1–3 °C) et activez l’alerte de coupure, envoyée par les serveurs de ProbeHarbor quand la sonde cesse d’envoyer.",
-      'Pour voir la maison à côté du garage, connectez ecobee dans Dashboard → Devices → Thermostat (Pro) là où cette option est proposée. ecobee n’accepte plus de nouvelles inscriptions de développeurs ; si votre ecobee remonte déjà dans Home Assistant, vous pouvez plutôt envoyer sa mesure avec <code>thermaltrace.push</code> (voir le <a class="text-link" href="/integrations/home-assistant#push">guide Home Assistant</a>) et la choisir comme référence intérieure dans le même onglet.',
+      'Pour voir la maison à côté du garage, ajoutez ecobee à Home Assistant ; son intégration ecobee se connecte avec votre compte ecobee.com, sans clé de développeur. Envoyez ensuite la température du thermostat avec <code>thermaltrace.push</code> et choisissez-la comme référence intérieure dans Dashboard → Devices → Thermostat ; le <a class="text-link" href="/integrations/home-assistant#indoor-temperature">guide Home Assistant</a> donne le YAML. Elle apparaît dans Overview et History ; les alertes gel ne l’incluent pas.',
       "Gardez activée l’alerte de basse température de l’ecobee pour la maison.",
     ],
     limitations: [
       "ProbeHarbor ne pilote pas votre chauffage ; l’ecobee, si.",
-      "ecobee n’accepte plus de nouvelles inscriptions de développeurs, donc une connexion directe à ecobee peut ne pas être proposée ; la voie Home Assistant sert de solution de repli.",
-      "Avec une connexion directe, ProbeHarbor lit la température, la consigne et le mode rapportés par le thermostat, pas chaque SmartSensor séparément.",
+      "Voir la mesure de l’ecobee nécessite Home Assistant, et elle apparaît dans Overview et History, pas dans les alertes gel.",
+      "ProbeHarbor affiche une seule mesure de référence intérieure, pas chaque SmartSensor.",
       "La carte a besoin d’une alimentation USB. En cas de coupure de courant elle cesse d’envoyer ; ProbeHarbor envoie l’alerte de coupure, mais les mesures s’arrêtent jusqu’au retour du courant sauf si vous ajoutez une batterie USB.",
       "Vous construisez et placez la sonde vous-même ; les SmartSensor s’appairent au thermostat directement.",
     ],
@@ -505,8 +505,8 @@ export default {
         other: "Non mentionné",
       },
       {
-        capability: "Mesure du thermostat dans les alertes gel",
-        probeharbor: "Sur Pro, là où la connexion ecobee est proposée",
+        capability: "Mesure de la maison à côté de la sonde",
+        probeharbor: "Via Home Assistant, dans Overview et History",
         other: "N/A",
       },
       {
@@ -529,7 +529,7 @@ export default {
       {
         question: "ProbeHarbor peut-il afficher la mesure de mon ecobee ?",
         answer:
-          "Sur Pro, là où la connexion ecobee est proposée : chaque alerte gel ajoute alors la température, la consigne et le mode de chauffage du thermostat. ecobee n’accepte plus de nouvelles inscriptions de développeurs ; la solution de repli consiste à envoyer la mesure depuis Home Assistant et à la définir comme référence intérieure.",
+          "Via Home Assistant. Son intégration ecobee se connecte avec votre compte ecobee.com (plus de clé de développeur depuis Home Assistant 2026.3) ; envoyez la mesure avec le service thermaltrace.push et choisissez-la comme référence intérieure. Elle apparaît dans Overview et History à côté de la sonde du garage ; les alertes gel ne l’incluent pas.",
       },
       {
         question: "Dois-je remplacer mon ecobee par ProbeHarbor ?",
@@ -551,6 +551,9 @@ export default {
         },
         {
           label: "Offres ecobee Smart Security",
+        },
+        {
+          label: "Home Assistant : intégration ecobee",
         },
       ],
     },

@@ -446,7 +446,7 @@ export default {
     description:
       "ecobee avisa del frío en la casa y en las salas con SmartSensor. Para un garaje sin calefacción, monta una sonda ESP32 de 25 US$. Cobertura, pasos y límites.",
     summary:
-      "Los termostatos ecobee tienen una alerta de baja temperatura, y los SmartSensor llevan las lecturas a otras salas interiores a menos de 18 metros. Ninguno está pensado para un garaje que se congela. Una sonda ESP32 de 25 US$ sí, y ProbeHarbor puede mostrar la lectura del ecobee a su lado.",
+      "Los termostatos ecobee tienen una alerta de baja temperatura, y los SmartSensor llevan las lecturas a otras salas interiores a menos de 18 metros. Ninguno está pensado para un garaje que se congela. Una sonda ESP32 de 25 US$ sí, y si usas Home Assistant puedes mostrar la lectura del ecobee a su lado.",
     lede: "Un ecobee cubre la casa mejor de lo que se cree. Sus ajustes incluyen una alerta de baja temperatura con el umbral que elijas, y ecobee indica que su app te avisa de caídas bruscas de temperatura que podrían congelar o reventar tuberías. Los SmartSensor añaden lecturas de temperatura y presencia en otras salas, hasta a 18 metros por radio de 915 MHz. Pero son solo para interiores, y ecobee no publica un rango de funcionamiento para espacios fríos. Para un garaje independiente, un sótano o un taller que baja de cero, la solución casera es un ESP32 con una sonda impermeable en la tubería, unos 25 US$ en piezas, que envía a ProbeHarbor.",
     whenProbeHarbor: [
       "Tienes un garaje independiente, sótano o taller que baja de cero, donde los SmartSensor no están clasificados para funcionar",
@@ -464,13 +464,13 @@ export default {
       'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas. Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta).',
       "Monta la sonda en la tubería más fría del garaje o del sótano: el trabajo que los SmartSensor, solo para interiores, no pueden hacer.",
       "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída, que envían los servidores de ProbeHarbor cuando la sonda deja de informar.",
-      'Para ver la casa junto al garaje, conecta ecobee en Dashboard → Devices → Thermostat (Pro) donde esa opción esté disponible. ecobee no acepta nuevos registros de desarrolladores, así que si tu ecobee ya envía a Home Assistant, puedes enviar su lectura con <code>thermaltrace.push</code> (ver la <a class="text-link" href="/integrations/home-assistant#push">guía de Home Assistant</a>) y elegirla como referencia interior en la misma pestaña.',
+      'Para ver la casa junto al garaje, añade ecobee a Home Assistant; su integración ecobee inicia sesión con tu cuenta de ecobee.com, sin clave de desarrollador. Después envía la temperatura del termostato con <code>thermaltrace.push</code> y elígela como referencia interior en Dashboard → Devices → Thermostat; la <a class="text-link" href="/integrations/home-assistant#indoor-temperature">guía de Home Assistant</a> tiene el YAML. Aparece en Overview y History; las alertas de helada no la incluyen.',
       "Mantén activada la alerta de baja temperatura del propio ecobee para la casa.",
     ],
     limitations: [
       "ProbeHarbor no gestiona la calefacción; el ecobee sí.",
-      "ecobee no acepta nuevos registros de desarrolladores, así que puede que no se ofrezca una conexión directa con ecobee; la vía de Home Assistant es la alternativa.",
-      "Con conexión directa, ProbeHarbor lee la temperatura, la consigna y el modo que informa el termostato, no cada SmartSensor por separado.",
+      "Ver la lectura del ecobee requiere Home Assistant, y aparece en Overview y History, no en las alertas de helada.",
+      "ProbeHarbor muestra una sola lectura de referencia interior, no cada SmartSensor.",
       "La placa necesita alimentación USB. Si se va la luz deja de informar; ProbeHarbor envía la alerta de caída, pero no hay lecturas hasta que vuelva la luz salvo que añadas una batería USB.",
       "La sonda la montas y colocas tú; los SmartSensor se emparejan con el termostato tal cual.",
     ],
@@ -506,8 +506,8 @@ export default {
         other: "No figura",
       },
       {
-        capability: "Lectura del termostato en las alertas",
-        probeharbor: "En Pro, donde se ofrezca la conexión con ecobee",
+        capability: "Lectura de la casa junto a la sonda",
+        probeharbor: "Mediante Home Assistant, en Overview y History",
         other: "N/A",
       },
       {
@@ -530,7 +530,7 @@ export default {
       {
         question: "¿ProbeHarbor puede mostrar la lectura de mi ecobee?",
         answer:
-          "En Pro, donde se ofrezca la conexión con ecobee: cada alerta de helada añade la temperatura, la consigna y el modo de calefacción del termostato. ecobee no acepta nuevos registros de desarrolladores, así que la alternativa es enviar la lectura desde Home Assistant y fijarla como referencia interior.",
+          "A través de Home Assistant. Su integración ecobee inicia sesión con tu cuenta de ecobee.com (sin clave de desarrollador desde Home Assistant 2026.3); envía la lectura con el servicio thermaltrace.push y elígela como referencia interior. Aparece en Overview y History junto a la sonda del garaje; las alertas de helada no la incluyen.",
       },
       {
         question: "¿Debo sustituir mi ecobee por ProbeHarbor?",
@@ -552,6 +552,9 @@ export default {
         },
         {
           label: "Planes de ecobee Smart Security",
+        },
+        {
+          label: "Home Assistant: integración ecobee",
         },
       ],
     },

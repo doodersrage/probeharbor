@@ -444,7 +444,7 @@ export default {
     description:
       "ecobee warnt bei Kälte im Haus und in Räumen mit SmartSensor. Für eine unbeheizte Garage baust du einen ESP32-Fühler für 25 $. Abdeckung, Schritte, Grenzen.",
     summary:
-      "ecobee-Thermostate haben einen Alarm bei niedriger Temperatur, und SmartSensors bringen Messwerte aus anderen Innenräumen bis 18 Meter Entfernung. Keins davon ist für eine Garage mit Frost gedacht. Ein ESP32-Fühler für 25 $ schon, und ProbeHarbor kann den ecobee-Messwert daneben anzeigen.",
+      "ecobee-Thermostate haben einen Alarm bei niedriger Temperatur, und SmartSensors bringen Messwerte aus anderen Innenräumen bis 18 Meter Entfernung. Keins davon ist für eine Garage mit Frost gedacht. Ein ESP32-Fühler für 25 $ schon, und mit Home Assistant kannst du den ecobee-Messwert daneben anzeigen.",
     lede: "Ein ecobee deckt das Haus besser ab, als viele denken. In den Einstellungen gibt es einen Alarm bei niedriger Temperatur mit frei wählbarer Schwelle, und laut ecobee meldet die App plötzliche Temperaturstürze, durch die Rohre einfrieren oder platzen könnten. SmartSensors liefern Temperatur und Anwesenheit aus anderen Räumen, bis 18 Meter entfernt über 915-MHz-Funk. Sie sind aber nur für Innenräume gedacht, und ecobee veröffentlicht keinen Betriebsbereich für kalte Räume. Für eine freistehende Garage, einen Kriechkeller oder eine Werkstatt unter null ist die DIY-Lösung ein ESP32 mit wasserdichtem Fühler am Rohr, etwa 25 $ an Teilen, der an ProbeHarbor meldet.",
     whenProbeHarbor: [
       "Du hast eine freistehende Garage, einen Kriechkeller oder eine Werkstatt unter null, wofür SmartSensors nicht ausgelegt sind",
@@ -462,13 +462,13 @@ export default {
       'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile. Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta).',
       "Befestige den Fühler am kältesten Rohr in Garage oder Kriechkeller: die Aufgabe, die SmartSensors nur für Innenräume nicht übernehmen können.",
       "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein, den die ProbeHarbor-Server senden, wenn der Fühler nicht mehr meldet.",
-      'Um das Haus neben der Garage zu sehen, verbinde ecobee unter Dashboard → Devices → Thermostat (Pro), wo diese Option angeboten wird. ecobee nimmt keine neuen Entwickler-Registrierungen an; wenn dein ecobee schon an Home Assistant meldet, kannst du stattdessen seinen Messwert mit <code>thermaltrace.push</code> senden (siehe <a class="text-link" href="/integrations/home-assistant#push">Home-Assistant-Anleitung</a>) und ihn im selben Tab als Innenreferenz wählen.',
+      'Um das Haus neben der Garage zu sehen, binde ecobee in Home Assistant ein; die ecobee-Integration meldet sich mit deinem ecobee.com-Konto an, ohne Entwicklerschlüssel. Schick dann die Thermostattemperatur mit <code>thermaltrace.push</code> und wähle sie unter Dashboard → Devices → Thermostat als Innenreferenz; die <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home-Assistant-Anleitung</a> enthält das YAML. Sie erscheint in Overview und History; Frostalarme enthalten sie nicht.',
       "Lass den Kältealarm des ecobee für das Haus an.",
     ],
     limitations: [
       "ProbeHarbor steuert deine Heizung nicht; das macht der ecobee.",
-      "ecobee nimmt keine neuen Entwickler-Registrierungen an, daher wird eine direkte ecobee-Verbindung eventuell nicht angeboten; der Weg über Home Assistant ist die Alternative.",
-      "Bei direkter Verbindung liest ProbeHarbor Temperatur, Sollwert und Modus, die das Thermostat meldet, nicht jeden SmartSensor einzeln.",
+      "Für den ecobee-Messwert brauchst du Home Assistant, und er erscheint in Overview und History, nicht in Frostalarmen.",
+      "ProbeHarbor zeigt einen einzigen Innenreferenzwert, nicht jeden SmartSensor.",
       "Das Board braucht USB-Strom. Bei Stromausfall meldet es nicht mehr; ProbeHarbor schickt den Ausfallalarm, aber Messwerte gibt es erst wieder mit Strom, außer du ergänzt eine USB-Powerbank.",
       "Du baust und platzierst den Fühler selbst; SmartSensors koppeln sich direkt mit dem Thermostat.",
     ],
@@ -504,8 +504,8 @@ export default {
         other: "Nicht angegeben",
       },
       {
-        capability: "Thermostatwert im Frostalarm",
-        probeharbor: "Mit Pro, wo die ecobee-Verbindung angeboten wird",
+        capability: "Hauswert neben dem Fühler",
+        probeharbor: "Über Home Assistant, in Overview und History",
         other: "N/A",
       },
       {
@@ -528,7 +528,7 @@ export default {
       {
         question: "Kann ProbeHarbor meinen ecobee-Messwert anzeigen?",
         answer:
-          "Mit Pro, wo die ecobee-Verbindung angeboten wird: Jeder Frostalarm enthält dann Temperatur, Sollwert und Heizmodus des Thermostats. ecobee nimmt keine neuen Entwickler-Registrierungen an; die Alternative ist, den Messwert aus Home Assistant zu senden und als Innenreferenz festzulegen.",
+          "Über Home Assistant. Die ecobee-Integration meldet sich mit deinem ecobee.com-Konto an (seit Home Assistant 2026.3 ohne Entwicklerschlüssel); schick den Messwert mit dem Dienst thermaltrace.push und wähle ihn als Innenreferenz. Er erscheint in Overview und History neben dem Garagenfühler; Frostalarme enthalten ihn nicht.",
       },
       {
         question: "Soll ich meinen ecobee durch ProbeHarbor ersetzen?",
@@ -550,6 +550,9 @@ export default {
         },
         {
           label: "ecobee-Smart-Security-Tarife",
+        },
+        {
+          label: "Home Assistant: ecobee-Integration",
         },
       ],
     },

@@ -502,7 +502,7 @@ export const compareGuides: CompareGuide[] = [
       "Ecobee alerts on cold in the house and its SmartSensor rooms. For an unheated garage, build a $25 ESP32 probe. What each covers, setup steps, and limits.",
     competitor: "Ecobee Thermostat",
     summary:
-      "Ecobee thermostats have a cold temperature alert, and SmartSensors extend readings to other indoor rooms within 60 feet. Neither is meant for a garage that freezes. A $25 ESP32 probe is, and ProbeHarbor can show the ecobee's reading beside it.",
+      "Ecobee thermostats have a cold temperature alert, and SmartSensors extend readings to other indoor rooms within 60 feet. Neither is meant for a garage that freezes. A $25 ESP32 probe is, and if you run Home Assistant you can show the ecobee's reading beside it.",
     lede: "An ecobee covers the house better than people expect. Its settings include a cold temperature alert at a threshold you choose, and ecobee says its app notifies you of sudden temperature drops that could freeze or burst pipes. SmartSensors add temperature and occupancy readings in other rooms, up to 60 feet away over 915 MHz radio. They are for indoor use only, though, and ecobee publishes no operating range for cold spaces. For a detached garage, crawlspace, or shop that drops below freezing, the DIY answer is an ESP32 with a waterproof probe on the pipe, about $25 in parts, reporting to ProbeHarbor.",
     photoId: "basement-pex-pipes",
     whenProbeHarbor: [
@@ -521,13 +521,13 @@ export const compareGuides: CompareGuide[] = [
       'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts. Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta).',
       "Mount the probe on the coldest pipe in the garage or crawlspace: the outdoor-side job that indoor-only SmartSensors can't do.",
       "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert, which ProbeHarbor's servers send when the probe stops reporting.",
-      'To see the house beside the garage, connect ecobee under Dashboard → Devices → Thermostat (Pro) where that option is available. ecobee isn\'t accepting new developer registrations, so if your ecobee already reports to Home Assistant, you can instead push its reading with <code>thermaltrace.push</code> (see the <a class="text-link" href="/integrations/home-assistant#push">Home Assistant guide</a>) and pick it as the indoor reference on the same tab.',
+      'To see the house beside the garage, add ecobee to Home Assistant; its ecobee integration signs in with your ecobee.com account, no developer key needed. Then push the thermostat\'s temperature with <code>thermaltrace.push</code> and pick it as the indoor reference under Dashboard → Devices → Thermostat; the <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant guide</a> has the YAML. It appears on Overview and History; freeze alerts don\'t include it.',
       "Keep the ecobee's own cold temperature alert on for the house.",
     ],
     limitations: [
       "ProbeHarbor can't run your heating; the ecobee does.",
-      "ecobee isn't accepting new developer registrations, so a direct ecobee connection may not be offered; the Home Assistant route is the fallback.",
-      "With a direct connection, ProbeHarbor reads the thermostat's reported temperature, setpoint, and mode, not each SmartSensor separately.",
+      "Seeing the ecobee reading needs Home Assistant, and it shows on Overview and History, not in freeze alerts.",
+      "ProbeHarbor shows one indoor reference reading, not every SmartSensor.",
       "The board needs USB power. In a power cut it stops reporting; ProbeHarbor sends the outage alert, but readings stop until power returns unless you add a USB battery pack.",
       "You build and place the probe yourself; SmartSensors pair with the thermostat out of the box.",
     ],
@@ -563,8 +563,8 @@ export const compareGuides: CompareGuide[] = [
         other: "Not listed",
       },
       {
-        capability: "Thermostat reading on freeze alerts",
-        probeharbor: "On Pro, where the ecobee connection is offered",
+        capability: "House reading beside the probe",
+        probeharbor: "Via Home Assistant, on Overview and History",
         other: "N/A",
       },
       {
@@ -587,7 +587,7 @@ export const compareGuides: CompareGuide[] = [
       {
         question: "Can ProbeHarbor show my ecobee reading?",
         answer:
-          "On Pro, where the ecobee connection is offered: each freeze alert then adds the thermostat's temperature, setpoint, and heating mode. ecobee isn't accepting new developer registrations, so the fallback is to push the reading from Home Assistant and set it as the indoor reference.",
+          "Through Home Assistant. Its ecobee integration signs in with your ecobee.com account (no developer key since Home Assistant 2026.3); push the reading with the thermaltrace.push service and choose it as the indoor reference. It appears on Overview and History next to the garage probe; freeze alerts don't include it.",
       },
       {
         question: "Should I replace my ecobee with ProbeHarbor?",
@@ -613,6 +613,10 @@ export const compareGuides: CompareGuide[] = [
         {
           label: "ecobee Smart Security plans",
           url: "https://www.ecobee.com/en-us/smart-security/",
+        },
+        {
+          label: "Home Assistant: ecobee integration",
+          url: "https://www.home-assistant.io/integrations/ecobee/",
         },
       ],
     },
