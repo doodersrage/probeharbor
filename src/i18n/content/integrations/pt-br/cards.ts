@@ -65,7 +65,7 @@ export default {
   thermostat: {
     title: "Nest e Ecobee",
     summary:
-      "No probeharbor.dev, residências Pro conectam o Nest ou o Ecobee em Dashboard → Temperature para ter o setpoint da casa como contexto ao lado das sondas do sótão, do porão e da oficina. Instalações próprias precisam que o operador habilite antes os segredos de cliente OAuth.",
+      "No probeharbor.dev, residências Pro conectam o Nest em Dashboard → Temperature para ter o setpoint da casa como contexto ao lado das sondas do sótão, do porão e da oficina. A Ecobee não aceita novos cadastros de desenvolvedores, então o ecobee passa pelo Home Assistant e pela referência interna. Instalações próprias precisam que o operador habilite antes os segredos de cliente OAuth.",
     tier: "Pro (habilitado no probeharbor.dev)",
     cta: "vs Nest / Ecobee",
     secondaryLabel: "Configuração OAuth para operadores",

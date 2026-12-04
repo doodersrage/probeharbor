@@ -5,7 +5,7 @@
 
 const en = {
   introHtml:
-    'Pro households can connect a <strong>Nest</strong> or <strong>Ecobee</strong> thermostat so indoor temperature and setpoint appear next to attic, crawlspace, and shop probes on the dashboard, and freeze alerts can include that context. End users connect from <strong>Dashboard → Temperature</strong>; this page is for the site operator enabling OAuth on a self-hosted or production deployment. Choosing between a thermostat and a dedicated freeze sensor? See <a class="text-link" href="/compare/nest">ProbeHarbor vs Nest thermostat</a> and <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee thermostat</a>.',
+    'Pro households can connect a <strong>Nest</strong> thermostat so indoor temperature and setpoint appear next to attic, crawlspace, and shop probes on the dashboard, and freeze alerts can include that context. End users connect from <strong>Dashboard → Temperature</strong>; this page is for the site operator enabling OAuth on a self-hosted or production deployment. Choosing between a thermostat and a dedicated freeze sensor? See <a class="text-link" href="/compare/nest">ProbeHarbor vs Nest thermostat</a> and <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee thermostat</a>.',
   connectTitle: "When the connect button appears",
   connectHtml:
     "The thermostat card is hidden until the deployment has the provider's client credentials in Worker secrets. After secrets are pushed, Pro managers see <strong>Connect</strong> for each configured provider.",
@@ -21,6 +21,8 @@ const en = {
     "Add keys to <code>.env</code> and push: <code>pnpm secrets:push</code>",
   ],
   ecobeeTitle: "Ecobee",
+  ecobeeClosedHtml:
+    'Ecobee isn’t accepting new developer registrations, so these steps only work with an ecobee developer key you already have. Without one, ecobee owners use <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a> and the indoor reference.',
   ecobeeRedirectHtml: "Production redirect URI:",
   ecobeeSteps: [
     'Register at the <a class="text-link" href="https://www.ecobee.com/en-us/developer/" target="_blank" rel="noreferrer">Ecobee developer portal</a>.',

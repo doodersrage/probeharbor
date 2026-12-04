@@ -65,7 +65,7 @@ export default {
   thermostat: {
     title: "Nest et Ecobee",
     summary:
-      "Sur probeharbor.dev, les foyers Pro connectent Nest ou Ecobee depuis Dashboard → Temperature pour afficher la consigne de la maison à côté des sondes du grenier, du vide sanitaire et de l’atelier. Les installations auto-hébergées nécessitent d’abord que l’opérateur active les secrets client OAuth.",
+      "Sur probeharbor.dev, les foyers Pro connectent Nest depuis Dashboard → Temperature pour afficher la consigne de la maison à côté des sondes du grenier, du vide sanitaire et de l’atelier. Ecobee n’accepte plus de nouvelles inscriptions de développeurs : ecobee passe donc par Home Assistant et la référence intérieure. Les installations auto-hébergées nécessitent d’abord que l’opérateur active les secrets client OAuth.",
     tier: "Pro (activé sur probeharbor.dev)",
     cta: "vs Nest / Ecobee",
     secondaryLabel: "Configuration OAuth opérateur",

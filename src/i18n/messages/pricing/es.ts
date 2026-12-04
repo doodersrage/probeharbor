@@ -71,10 +71,10 @@ const es: PricingMessages = {
     },
     pro: {
       taglineHtml:
-        'Alertas oficiales del NWS (EE. UU.), contexto de la casa con Nest/Ecobee, <a class="text-link" href="/claims-pack">paquete para reclamaciones</a>',
+        'Alertas oficiales del NWS (EE. UU.), contexto de la casa con Nest, <a class="text-link" href="/claims-pack">paquete para reclamaciones</a>',
       forecastNws: "Avisos de congelación según el pronóstico + alertas oficiales del NWS",
       thermostatHtml:
-        'Conexión con termostato <a class="text-link" href="/about/thermostat-oauth">Nest / Ecobee</a> (casa frente a sonda)',
+        'Conexión con termostato <a class="text-link" href="/about/thermostat-oauth">Nest</a> (casa frente a sonda)',
       claimsHtml:
         '<a class="text-link" href="/claims-pack">Paquete de pruebas para reclamaciones / seguros</a>',
       automationHtml:
@@ -106,10 +106,10 @@ const es: PricingMessages = {
   integrations: {
     title: "Integraciones en Pro",
     bodyHtml:
-      'Free ya incluye un enlace familiar en vivo. Pro desbloquea los alcances de historial y métricas, enlaces que no caducan, webhooks entrantes para posponer alertas, hooks de alertas salientes y la <a class="text-link" href="/integrations/home-assistant">integración oficial de Home Assistant en HACS</a> al completo. Conecta <a class="text-link" href="/about/thermostat-oauth">Nest o Ecobee</a> para ver la temperatura ambiente y la consigna de la casa junto a las sondas del garaje, o envía cualquier sensor de clima interior como <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#indoor-reference">referencia interior</a>. Mantén MQTT en tu red local y usa ProbeHarbor para los SMS de congelación y fugas del hogar, el historial y las alertas fuera de casa.',
+      'Free ya incluye un enlace familiar en vivo. Pro desbloquea los alcances de historial y métricas, enlaces que no caducan, webhooks entrantes para posponer alertas, hooks de alertas salientes y la <a class="text-link" href="/integrations/home-assistant">integración oficial de Home Assistant en HACS</a> al completo. Conecta <a class="text-link" href="/about/thermostat-oauth">Nest</a> para ver la temperatura ambiente y la consigna de la casa junto a las sondas del garaje, o envía cualquier sensor de clima interior (también un ecobee, mediante Home Assistant) como <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#indoor-reference">referencia interior</a>. Mantén MQTT en tu red local y usa ProbeHarbor para los SMS de congelación y fugas del hogar, el historial y las alertas fuera de casa.',
     all: "Todas las integraciones",
     hacsGuide: "Guía de instalación de HACS",
-    nestEcobee: "Nest / Ecobee",
+    nestEcobee: "Nest",
     httpApi: "API HTTP",
   },
   matrix: {

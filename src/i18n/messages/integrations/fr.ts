@@ -108,7 +108,7 @@ const fr: IntegrationsMessages = {
     ingestFormatsGuide: "Guide des formats d’ingestion",
     indoorTitle: "Température intérieure via Home Assistant",
     indoorLede:
-      "Ajoutez le contexte maison vs sonde dans Overview et History. Deux possibilités : Nest OAuth avec Pro (si disponible), ou envoyer n’importe quelle entité climate de HA en plan B, utile quand les inscriptions développeur Ecobee sont fermées ou si vous avez une autre marque de thermostat.",
+      "Ajoutez le contexte maison vs sonde dans Overview et History. Deux possibilités : Nest OAuth avec Pro (si disponible), ou envoyer n’importe quelle entité climate de HA en plan B, la voie pour ecobee, qui n’accepte plus de nouvelles inscriptions de développeurs, et pour les autres marques de thermostat.",
     nestTitle: "Nest OAuth (Pro, à privilégier si disponible)",
     nestCopyHtml:
       'Sur <strong>probeharbor.dev</strong>, les foyers Pro peuvent connecter Nest depuis <a class="text-link" href="/dashboard/devices">Dashboard → Temperature</a> pour afficher la température intérieure en direct, la consigne et le mode CVC à côté des sondes du grenier, du vide sanitaire ou de l’atelier : les alertes gel peuvent inclure ce contexte. L’historique enregistre des instantanés du thermostat avec la même tâche planifiée d’environ 15 minutes que les autres collecteurs Pro.',
@@ -118,14 +118,14 @@ const fr: IntegrationsMessages = {
       'Opérateurs auto-hébergés qui activent les secrets OAuth : <a class="text-link" href="/about/thermostat-oauth">configuration opérateur Nest &amp; Ecobee</a>',
     planBTitle: "Plan B : envoyer la température intérieure depuis Home Assistant",
     planBCopyHtml:
-      "Les inscriptions au programme développeur d’Ecobee sont souvent fermées, si bien qu’Ecobee OAuth peut être indisponible même avec Pro. Tout thermostat déjà présent dans HA (Ecobee, Nest via HA, <code>climate.*</code> générique) peut quand même alimenter ProbeHarbor : envoyez la température intérieure avec <code>thermaltrace.push</code>, puis choisissez cette sonde comme <strong>Indoor reference</strong> dans Dashboard → Devices.",
+      "Ecobee n’accepte plus de nouvelles inscriptions de développeurs : il n’y a donc pas de connexion directe à ecobee, quelle que soit l’offre. L’intégration ecobee de Home Assistant se connecte avec votre compte ecobee.com. Tout thermostat déjà présent dans HA (Ecobee, Nest via HA, <code>climate.*</code> générique) peut quand même alimenter ProbeHarbor : envoyez la température intérieure avec <code>thermaltrace.push</code>, puis choisissez cette sonde comme <strong>Indoor reference</strong> dans Dashboard → Devices.",
     planBStepsHtml: [
       "Exposez votre thermostat dans HA (par ex. <code>climate.living_room</code>).",
       "Toutes les 15 minutes, appelez <code>thermaltrace.push</code> avec un capteur <code>temperature</code> (clé <code>house_indoor</code>).",
       'Dans ProbeHarbor : <a class="text-link" href="/dashboard/devices?view=setup&amp;tab=thermostat#indoor-reference">Devices → Indoor reference</a> : choisissez ce capteur.',
     ],
     planBFootHtml:
-      'Utile aussi pour Ecobee via HA quand OAuth n’est pas disponible : voir <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notes détaillées sur les payloads (GitHub Pages) : <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentation développeur ↗</a>',
+      'C’est la voie pour ecobee : voir <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notes détaillées sur les payloads (GitHub Pages) : <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentation développeur ↗</a>',
     mqttTitle: "En parallèle avec MQTT (le cas habituel)",
     mqttLede:
       "ProbeHarbor n’est pas un broker MQTT. La plupart des homelabbers gardent Mosquitto / ESPHome / HA MQTT sur le réseau local et répliquent certains topics en HTTPS quand ils veulent des alertes gel et fuite dans le cloud et un historique.",

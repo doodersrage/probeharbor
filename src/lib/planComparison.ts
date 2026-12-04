@@ -242,7 +242,7 @@ export const PLAN_FEATURE_ROWS: PlanFeatureRow[] = [
   {
     id: "thermostat_integration",
     category: "Integrations",
-    label: "Nest / Ecobee thermostat connection",
+    label: "Nest thermostat connection",
     free: "—",
     member: "—",
     pro: PRO_LIKE,

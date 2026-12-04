@@ -108,7 +108,7 @@ const ptBr: IntegrationsMessages = {
     ingestFormatsGuide: "Guia de formatos de ingestão",
     indoorTitle: "Temperatura interna via Home Assistant",
     indoorLede:
-      "Tenha o contexto da casa ao lado das sondas em Overview e History. Dois caminhos: Nest OAuth no Pro (quando disponível) ou, como plano B, enviar qualquer entidade climate do HA: útil quando os cadastros de desenvolvedor da Ecobee estão fechados ou quando você usa outra marca de termostato.",
+      "Tenha o contexto da casa ao lado das sondas em Overview e History. Dois caminhos: Nest OAuth no Pro (quando disponível) ou, como plano B, enviar qualquer entidade climate do HA: o caminho para o ecobee, que não aceita novos cadastros de desenvolvedores, e para outras marcas de termostato.",
     nestTitle: "Nest OAuth (Pro, preferido quando disponível)",
     nestCopyHtml:
       'No <strong>probeharbor.dev</strong>, residências Pro podem conectar o Nest em <a class="text-link" href="/dashboard/devices">Dashboard → Temperature</a> para ver temperatura interna, setpoint e modo do HVAC ao vivo ao lado das sondas do sótão/porão/oficina: os alertas de congelamento podem incluir esse contexto. O histórico guarda registros do termostato no mesmo cron de ~15 minutos dos outros coletores Pro.',
@@ -118,14 +118,14 @@ const ptBr: IntegrationsMessages = {
       'Operadores de instalações próprias que habilitam segredos OAuth: <a class="text-link" href="/about/thermostat-oauth">configuração de Nest &amp; Ecobee para operadores</a>',
     planBTitle: "Plano B: envie a temperatura interna pelo Home Assistant",
     planBCopyHtml:
-      "Os cadastros no programa de desenvolvedores da Ecobee costumam ficar fechados, então o Ecobee OAuth pode não estar disponível nem no Pro. Qualquer termostato que já esteja no HA (Ecobee, Nest via HA, <code>climate.*</code> genérico) ainda pode alimentar o ProbeHarbor: envie a temperatura interna com <code>thermaltrace.push</code> e depois escolha essa sonda como sua <strong>Indoor reference</strong> em Dashboard → Devices.",
+      "A Ecobee não aceita novos cadastros de desenvolvedores, então não há conexão direta com o ecobee em nenhum plano. A integração ecobee do Home Assistant entra com sua conta ecobee.com. Qualquer termostato que já esteja no HA (Ecobee, Nest via HA, <code>climate.*</code> genérico) ainda pode alimentar o ProbeHarbor: envie a temperatura interna com <code>thermaltrace.push</code> e depois escolha essa sonda como sua <strong>Indoor reference</strong> em Dashboard → Devices.",
     planBStepsHtml: [
       "Exponha seu termostato no HA (por exemplo, <code>climate.living_room</code>).",
       "A cada 15 minutos, chame <code>thermaltrace.push</code> com um sensor <code>temperature</code> (chave <code>house_indoor</code>).",
       'No ProbeHarbor: <a class="text-link" href="/dashboard/devices?view=setup&amp;tab=thermostat#indoor-reference">Devices → Indoor reference</a>: escolha esse sensor.',
     ],
     planBFootHtml:
-      'Também é útil para o Ecobee via HA quando o OAuth não está disponível: veja <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notas detalhadas de payload (GitHub Pages): <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentação para desenvolvedores ↗</a>',
+      'Este é o caminho para o ecobee: veja <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notas detalhadas de payload (GitHub Pages): <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentação para desenvolvedores ↗</a>',
     mqttTitle: "Em paralelo com MQTT (o padrão mais comum)",
     mqttLede:
       "O ProbeHarbor não é um broker MQTT. A maioria dos homelabbers mantém Mosquitto / ESPHome / HA MQTT na rede local e espelha tópicos selecionados por HTTPS quando quer alertas de congelamento e vazamento na nuvem, além de histórico.",

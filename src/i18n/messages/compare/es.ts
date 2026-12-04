@@ -100,7 +100,7 @@ const es: CompareMessages = {
     itemsHtml: [
       "<strong>Free</strong>: una propiedad, gráficas en vivo, alertas por correo y chat, y un enlace en vivo para la familia mientras lo pruebas.",
       "<strong>Member</strong>: historial en CSV y más dispositivos durante toda una temporada de frío.",
-      '<strong>Pro</strong>: SMS, contexto de la casa desde Nest/Ecobee, alcances de enlace compartido ilimitados, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">paquete para reclamaciones</a> y webhooks para cuando alguien tiene que despertarse a las 2 de la mañana. Free ya incluye un enlace en vivo para la familia. Consulta la <a class="text-link" href="/docs/api">API HTTP</a> para el envío de datos y las métricas.',
+      '<strong>Pro</strong>: SMS, contexto de la casa desde Nest, alcances de enlace compartido ilimitados, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">paquete para reclamaciones</a> y webhooks para cuando alguien tiene que despertarse a las 2 de la mañana. Free ya incluye un enlace en vivo para la familia. Consulta la <a class="text-link" href="/docs/api">API HTTP</a> para el envío de datos y las métricas.',
       '<strong>Portfolio</strong>: para operaciones con muchas propiedades que superan el límite de Pro, con accesos para administradores de propiedades. Detalles en <a class="text-link" href="/pricing#portfolio">Precios</a> y <a class="text-link" href="/property-management">administración de propiedades</a>.',
     ],
     startFree: "Empieza gratis, sin tarjeta",
@@ -110,7 +110,7 @@ const es: CompareMessages = {
   limits: {
     title: "Los límites de cada plan están en Precios",
     subtitle:
-      "La cantidad de dispositivos, la retención, Nest/Ecobee, los accesos para administradores y la comparación Free vs Member vs Pro vs Portfolio están en la página de precios, para que esta página se centre en las alternativas y no repita la matriz de planes.",
+      "La cantidad de dispositivos, la retención, Nest, los accesos para administradores y la comparación Free vs Member vs Pro vs Portfolio están en la página de precios, para que esta página se centre en las alternativas y no repita la matriz de planes.",
     openComparison: "Abrir la comparación de planes",
     createAccount: "Crear cuenta gratis",
   },

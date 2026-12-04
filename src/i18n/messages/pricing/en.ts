@@ -70,10 +70,10 @@ const en = {
     },
     pro: {
       taglineHtml:
-        'Official NWS alerts, Nest/Ecobee house context, <a class="text-link" href="/claims-pack">claims pack</a>',
+        'Official NWS alerts, Nest house context, <a class="text-link" href="/claims-pack">claims pack</a>',
       forecastNws: "Forecast freeze warnings + official NWS alerts",
       thermostatHtml:
-        '<a class="text-link" href="/about/thermostat-oauth">Nest / Ecobee</a> thermostat connection (house vs probe)',
+        '<a class="text-link" href="/about/thermostat-oauth">Nest</a> thermostat connection (house vs probe)',
       claimsHtml: '<a class="text-link" href="/claims-pack">Claims / insurance evidence pack</a>',
       automationHtml:
         'SMS, webhooks, Pro share scopes &amp; <a class="text-link" href="/docs/api">API keys</a>',
@@ -102,10 +102,10 @@ const en = {
   integrations: {
     title: "Integrations on Pro",
     bodyHtml:
-      'Free already includes one family live share link. Pro unlocks history/metrics scopes, never-expire links, inbound snooze webhooks, outbound alert hooks, and the <a class="text-link" href="/integrations/home-assistant">official Home Assistant HACS integration</a> at full power. Connect <a class="text-link" href="/about/thermostat-oauth">Nest or Ecobee</a> for house ambient and setpoint beside your garage probes, or push any indoor climate sensor as an <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#indoor-reference">indoor reference</a>. Keep MQTT on your LAN; use ProbeHarbor for household freeze and leak SMS, history, and off-site alerts.',
+      'Free already includes one family live share link. Pro unlocks history/metrics scopes, never-expire links, inbound snooze webhooks, outbound alert hooks, and the <a class="text-link" href="/integrations/home-assistant">official Home Assistant HACS integration</a> at full power. Connect <a class="text-link" href="/about/thermostat-oauth">Nest</a> for house ambient and setpoint beside your garage probes, or push any indoor climate sensor (an ecobee included, through Home Assistant) as an <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#indoor-reference">indoor reference</a>. Keep MQTT on your LAN; use ProbeHarbor for household freeze and leak SMS, history, and off-site alerts.',
     all: "All integrations",
     hacsGuide: "HACS install guide",
-    nestEcobee: "Nest / Ecobee",
+    nestEcobee: "Nest",
     httpApi: "HTTP API",
   },
   matrix: {

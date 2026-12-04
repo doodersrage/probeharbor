@@ -6,7 +6,7 @@ import type { Messages } from "./en";
 
 const fr: Messages = {
   introHtml:
-    'Les foyers Pro peuvent connecter un thermostat <strong>Nest</strong> ou <strong>Ecobee</strong> pour afficher la température intérieure et la consigne à côté des sondes des combles, du vide sanitaire et de l’atelier dans le tableau de bord, et enrichir les alertes gel de ce contexte. Les utilisateurs se connectent depuis <strong>Dashboard → Temperature</strong> ; cette page s’adresse à l’exploitant du site qui active OAuth sur une instance auto-hébergée ou de production. Vous hésitez entre un thermostat et un capteur de gel dédié ? Voir <a class="text-link" href="/compare/nest">ProbeHarbor vs thermostat Nest</a> et <a class="text-link" href="/compare/ecobee">ProbeHarbor vs thermostat Ecobee</a>.',
+    'Les foyers Pro peuvent connecter un thermostat <strong>Nest</strong> pour afficher la température intérieure et la consigne à côté des sondes des combles, du vide sanitaire et de l’atelier dans le tableau de bord, et enrichir les alertes gel de ce contexte. Les utilisateurs se connectent depuis <strong>Dashboard → Temperature</strong> ; cette page s’adresse à l’exploitant du site qui active OAuth sur une instance auto-hébergée ou de production. Vous hésitez entre un thermostat et un capteur de gel dédié ? Voir <a class="text-link" href="/compare/nest">ProbeHarbor vs thermostat Nest</a> et <a class="text-link" href="/compare/ecobee">ProbeHarbor vs thermostat Ecobee</a>.',
   connectTitle: "Quand le bouton de connexion apparaît",
   connectHtml:
     "La carte du thermostat reste masquée tant que le déploiement ne dispose pas des identifiants client du fournisseur dans les secrets du Worker. Une fois les secrets envoyés, les gestionnaires Pro voient <strong>Connect</strong> pour chaque fournisseur configuré.",
@@ -22,6 +22,8 @@ const fr: Messages = {
     "Ajoutez les clés à <code>.env</code> et envoyez-les : <code>pnpm secrets:push</code>",
   ],
   ecobeeTitle: "Ecobee",
+  ecobeeClosedHtml:
+    'Ecobee n’accepte plus de nouvelles inscriptions de développeurs : ces étapes ne fonctionnent qu’avec une clé développeur ecobee que vous avez déjà. Sinon, les propriétaires d’ecobee passent par <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a> et la référence intérieure.',
   ecobeeRedirectHtml: "URI de redirection de production :",
   ecobeeSteps: [
     'Inscrivez-vous sur le <a class="text-link" href="https://www.ecobee.com/en-us/developer/" target="_blank" rel="noreferrer">portail développeur Ecobee</a>.',

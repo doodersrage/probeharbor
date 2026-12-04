@@ -96,7 +96,7 @@ export default {
   },
   thermostat_integration: {
     category: "Integraciones",
-    label: "Conexión con termostatos Nest / Ecobee",
+    label: "Conexión con termostatos Nest",
     ...paid,
   },
   multi_property: {

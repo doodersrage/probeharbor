@@ -6,7 +6,7 @@ import type { Messages } from "./en";
 
 const de: Messages = {
   introHtml:
-    'Pro-Haushalte können ein <strong>Nest</strong>- oder <strong>Ecobee</strong>-Thermostat verbinden, sodass Innentemperatur und Sollwert im Dashboard neben den Fühlern in Dachboden, Kriechkeller und Werkstatt erscheinen und Frostalarme diesen Zusammenhang mitliefern. Nutzer verbinden sich über <strong>Dashboard → Temperature</strong>; diese Seite richtet sich an Betreiber, die OAuth auf einer selbst gehosteten oder produktiven Installation aktivieren. Thermostat oder eigener Frostfühler? Siehe <a class="text-link" href="/compare/nest">ProbeHarbor vs. Nest Thermostat</a> und <a class="text-link" href="/compare/ecobee">ProbeHarbor vs. Ecobee Thermostat</a>.',
+    'Pro-Haushalte können ein <strong>Nest</strong>-Thermostat verbinden, sodass Innentemperatur und Sollwert im Dashboard neben den Fühlern in Dachboden, Kriechkeller und Werkstatt erscheinen und Frostalarme diesen Zusammenhang mitliefern. Nutzer verbinden sich über <strong>Dashboard → Temperature</strong>; diese Seite richtet sich an Betreiber, die OAuth auf einer selbst gehosteten oder produktiven Installation aktivieren. Thermostat oder eigener Frostfühler? Siehe <a class="text-link" href="/compare/nest">ProbeHarbor vs. Nest Thermostat</a> und <a class="text-link" href="/compare/ecobee">ProbeHarbor vs. Ecobee Thermostat</a>.',
   connectTitle: "Wann der Verbinden-Button erscheint",
   connectHtml:
     "Die Thermostat-Karte bleibt ausgeblendet, bis die Installation die Client-Zugangsdaten des Anbieters in den Worker-Secrets hat. Sobald die Secrets hochgeladen sind, sehen Pro-Verwalter für jeden konfigurierten Anbieter <strong>Connect</strong>.",
@@ -22,6 +22,8 @@ const de: Messages = {
     "Trage die Schlüssel in <code>.env</code> ein und lade sie hoch: <code>pnpm secrets:push</code>",
   ],
   ecobeeTitle: "Ecobee",
+  ecobeeClosedHtml:
+    'Ecobee nimmt keine neuen Entwickler-Registrierungen an, daher funktionieren diese Schritte nur mit einem ecobee-Entwicklerschlüssel, den du schon hast. Ohne ihn nutzen ecobee-Besitzer <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a> und die Innenreferenz.',
   ecobeeRedirectHtml: "Weiterleitungs-URI für die Produktion:",
   ecobeeSteps: [
     'Registriere dich im <a class="text-link" href="https://www.ecobee.com/en-us/developer/" target="_blank" rel="noreferrer">Ecobee-Entwicklerportal</a>.',

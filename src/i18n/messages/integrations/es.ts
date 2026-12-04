@@ -108,7 +108,7 @@ const es: IntegrationsMessages = {
     ingestFormatsGuide: "Guía de formatos de ingesta",
     indoorTitle: "Temperatura interior a través de Home Assistant",
     indoorLede:
-      "Para comparar la casa con las sondas en Overview y History. Dos vías: Nest OAuth en Pro (cuando está disponible), o enviar cualquier entidad climate de HA como plan B: útil cuando el registro de desarrolladores de Ecobee está cerrado o usas otra marca de termostato.",
+      "Para comparar la casa con las sondas en Overview y History. Dos vías: Nest OAuth en Pro (cuando está disponible), o enviar cualquier entidad climate de HA como plan B: la vía para ecobee, que no acepta nuevos registros de desarrolladores, y para otras marcas de termostato.",
     nestTitle: "Nest OAuth (Pro, preferible cuando está disponible)",
     nestCopyHtml:
       'En <strong>probeharbor.dev</strong>, los hogares Pro pueden conectar Nest desde <a class="text-link" href="/dashboard/devices">Dashboard → Temperature</a> para ver la temperatura interior en vivo, la consigna y el modo de climatización junto a las sondas del ático, el sótano técnico o el taller: las alertas de heladas pueden incluir ese contexto. El historial guarda instantáneas del termostato con el mismo cron de ~15 minutos que los demás recolectores Pro.',
@@ -118,14 +118,14 @@ const es: IntegrationsMessages = {
       'Operadores autoalojados que activan secretos OAuth: <a class="text-link" href="/about/thermostat-oauth">configuración de Nest y Ecobee para operadores</a>',
     planBTitle: "Plan B: envía el aire interior desde Home Assistant",
     planBCopyHtml:
-      "El registro del programa de desarrolladores de Ecobee suele estar cerrado, así que Ecobee OAuth puede no estar disponible ni siquiera en Pro. Cualquier termostato que ya esté en HA (Ecobee, Nest vía HA, <code>climate.*</code> genérico) puede alimentar ProbeHarbor: envía el aire interior con <code>thermaltrace.push</code> y luego elige esa sonda como tu <strong>Indoor reference</strong> en Dashboard → Devices.",
+      "Ecobee no acepta nuevos registros de desarrolladores, así que no hay conexión directa con ecobee en ningún plan. La integración ecobee de Home Assistant inicia sesión con tu cuenta de ecobee.com. Cualquier termostato que ya esté en HA (Ecobee, Nest vía HA, <code>climate.*</code> genérico) puede alimentar ProbeHarbor: envía el aire interior con <code>thermaltrace.push</code> y luego elige esa sonda como tu <strong>Indoor reference</strong> en Dashboard → Devices.",
     planBStepsHtml: [
       "Expón tu termostato en HA (p. ej. <code>climate.living_room</code>).",
       "Cada 15 minutos, llama a <code>thermaltrace.push</code> con un sensor <code>temperature</code> (clave <code>house_indoor</code>).",
       'En ProbeHarbor: <a class="text-link" href="/dashboard/devices?view=setup&amp;tab=thermostat#indoor-reference">Devices → Indoor reference</a>: elige ese sensor.',
     ],
     planBFootHtml:
-      'También es útil para Ecobee vía HA cuando OAuth no está disponible: consulta <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notas ampliadas sobre el payload (GitHub Pages): <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentación para desarrolladores ↗</a>',
+      'Esta es la vía para ecobee: consulta <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notas ampliadas sobre el payload (GitHub Pages): <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentación para desarrolladores ↗</a>',
     mqttTitle: "Uso conjunto con MQTT (lo habitual)",
     mqttLede:
       "ProbeHarbor no es un broker MQTT. La mayoría de los aficionados al homelab mantienen Mosquitto / ESPHome / HA MQTT en la red local y replican ciertos topics por HTTPS cuando quieren alertas de heladas y fugas en la nube e historial.",

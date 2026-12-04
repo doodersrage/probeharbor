@@ -100,7 +100,7 @@ const de: CompareMessages = {
     itemsHtml: [
       "<strong>Free</strong>: ein Objekt, Live-Diagramme, Alarme per E-Mail und Chat und ein Live-Link für die Familie, während du testest.",
       "<strong>Member</strong>: CSV-Verlauf und mehr Geräte für eine ganze Kältesaison.",
-      '<strong>Pro</strong>: SMS, Hauskontext von Nest/Ecobee, unbegrenzte Freigaben, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">Schadensdokumentation</a> und Webhooks, wenn jemand um 2 Uhr nachts aufwachen muss. Free enthält bereits einen Live-Link für die Familie. Für Datenversand und Metriken siehe die <a class="text-link" href="/docs/api">HTTP-API</a>.',
+      '<strong>Pro</strong>: SMS, Hauskontext von Nest, unbegrenzte Freigaben, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">Schadensdokumentation</a> und Webhooks, wenn jemand um 2 Uhr nachts aufwachen muss. Free enthält bereits einen Live-Link für die Familie. Für Datenversand und Metriken siehe die <a class="text-link" href="/docs/api">HTTP-API</a>.',
       '<strong>Portfolio</strong>: für größere Bestände mit mehr Objekten, als Pro erlaubt, mit Zugängen für Hausverwaltungen. Details unter <a class="text-link" href="/pricing#portfolio">Preise</a> und <a class="text-link" href="/property-management">Hausverwaltung</a>.',
     ],
     startFree: "Kostenlos starten, ohne Kreditkarte",
@@ -110,7 +110,7 @@ const de: CompareMessages = {
   limits: {
     title: "Planlimits stehen unter Preise",
     subtitle:
-      "Geräteanzahl, Speicherdauer, Nest/Ecobee, Zugänge für Hausverwaltungen sowie Free vs. Member vs. Pro vs. Portfolio vergleichen wir auf der Preisseite, damit sich diese Seite auf Alternativen konzentriert und keine zweite Planübersicht braucht.",
+      "Geräteanzahl, Speicherdauer, Nest, Zugänge für Hausverwaltungen sowie Free vs. Member vs. Pro vs. Portfolio vergleichen wir auf der Preisseite, damit sich diese Seite auf Alternativen konzentriert und keine zweite Planübersicht braucht.",
     openComparison: "Planvergleich öffnen",
     createAccount: "Kostenloses Konto erstellen",
   },

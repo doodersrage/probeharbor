@@ -100,7 +100,7 @@ const fr: CompareMessages = {
     itemsHtml: [
       "<strong>Free</strong> : un logement, graphiques en direct, alertes par e-mail et messagerie, et un lien en direct pour la famille pendant votre essai.",
       "<strong>Member</strong> : historique CSV et davantage d’appareils pendant toute une saison froide.",
-      '<strong>Pro</strong> : SMS, contexte de la maison via Nest/Ecobee, partages illimités, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">dossier de sinistre</a> et webhooks quand quelqu’un doit se réveiller à 2 h du matin. Free inclut déjà un lien en direct pour la famille. Consultez l’<a class="text-link" href="/docs/api">API HTTP</a> pour l’envoi de données et les métriques.',
+      '<strong>Pro</strong> : SMS, contexte de la maison via Nest, partages illimités, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">dossier de sinistre</a> et webhooks quand quelqu’un doit se réveiller à 2 h du matin. Free inclut déjà un lien en direct pour la famille. Consultez l’<a class="text-link" href="/docs/api">API HTTP</a> pour l’envoi de données et les métriques.',
       '<strong>Portfolio</strong> : pour les parcs de plusieurs biens qui dépassent le plafond de Pro, avec des accès pour gestionnaires immobiliers. Détails sur <a class="text-link" href="/pricing#portfolio">Tarifs</a> et <a class="text-link" href="/property-management">gestion immobilière</a>.',
     ],
     startFree: "Commencer gratuitement, sans carte",
@@ -110,7 +110,7 @@ const fr: CompareMessages = {
   limits: {
     title: "Les limites des forfaits sont sur la page Tarifs",
     subtitle:
-      "Nombre d’appareils, conservation, Nest/Ecobee, accès gestionnaires et comparaison Free, Member, Pro et Portfolio figurent sur la page Tarifs, afin que cette page reste centrée sur les alternatives plutôt que sur une seconde grille de forfaits.",
+      "Nombre d’appareils, conservation, Nest, accès gestionnaires et comparaison Free, Member, Pro et Portfolio figurent sur la page Tarifs, afin que cette page reste centrée sur les alternatives plutôt que sur une seconde grille de forfaits.",
     openComparison: "Ouvrir la comparaison des forfaits",
     createAccount: "Créer un compte gratuit",
   },

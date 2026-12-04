@@ -125,7 +125,7 @@ export const INTEGRATION_CARDS: IntegrationCard[] = [
     id: "thermostat",
     title: "Nest & Ecobee",
     summary:
-      "On probeharbor.dev, Pro households connect Nest or Ecobee from Dashboard → Temperature for house setpoint context next to attic, crawlspace, and shop probes. Self-hosted deployments need the operator to enable OAuth client secrets first.",
+      "On probeharbor.dev, Pro households connect Nest from Dashboard → Temperature for house setpoint context next to attic, crawlspace, and shop probes. Ecobee isn't accepting new developer registrations, so ecobee goes through Home Assistant and the indoor reference instead. Self-hosted deployments need the operator to enable OAuth client secrets first.",
     href: "/compare/nest",
     tier: "Pro (enabled on probeharbor.dev)",
     cta: "vs Nest / Ecobee",

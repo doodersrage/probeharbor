@@ -554,15 +554,15 @@ export const aboutFaqsBySlug: Record<string, AboutFaqItem[]> = {
     {
       question: "Which thermostats connect to ProbeHarbor?",
       answer:
-        "Nest (Google Device Access / SDM) when Worker secrets are set, and Ecobee when developer signup is open. Guide: probeharbor.dev/about/thermostat-oauth.",
+        "Nest (Google Device Access / SDM) when Worker secrets are set, and Ecobee only with an existing developer key, because ecobee isn't accepting new developer registrations. Guide: probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "Is Nest required for freeze alerts?",
       answer:
-        "No. Freeze alerts use your probes. Nest/Ecobee add indoor house context on Overview when entitled (Pro).",
+        "No. Freeze alerts use your probes. Nest adds indoor house context on Overview when entitled (Pro); for ecobee, use Home Assistant and the indoor reference.",
     },
     {
-      question: "What if Ecobee developer signup is closed?",
+      question: "Ecobee isn't accepting developer registrations. What do I use?",
       answer:
         "Use Home Assistant → ingest → Indoor reference on Dashboard → Devices so house ambient still overlays your week chart.",
     },

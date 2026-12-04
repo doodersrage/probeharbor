@@ -88,7 +88,7 @@ export default {
   prometheus: { category: "Intégrations", label: "Métriques Prometheus + JSON Grafana", ...paid },
   thermostat_integration: {
     category: "Intégrations",
-    label: "Connexion aux thermostats Nest / Ecobee",
+    label: "Connexion aux thermostats Nest",
     ...paid,
   },
   multi_property: {

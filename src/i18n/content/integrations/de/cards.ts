@@ -63,7 +63,7 @@ export default {
   },
   thermostat: {
     summary:
-      "Auf probeharbor.dev verbinden Pro-Haushalte Nest oder Ecobee unter Dashboard → Temperature und sehen den Sollwert im Haus neben den Sensoren in Dachboden, Kriechkeller und Werkstatt. Bei selbst gehosteten Instanzen muss der Betreiber zuerst die OAuth-Client-Secrets aktivieren.",
+      "Auf probeharbor.dev verbinden Pro-Haushalte Nest unter Dashboard → Temperature und sehen den Sollwert im Haus neben den Sensoren in Dachboden, Kriechkeller und Werkstatt. Ecobee nimmt keine neuen Entwickler-Registrierungen an, daher läuft ecobee über Home Assistant und die Innenreferenz. Bei selbst gehosteten Instanzen muss der Betreiber zuerst die OAuth-Client-Secrets aktivieren.",
     tier: "Pro (auf probeharbor.dev aktiviert)",
     cta: "vs. Nest / Ecobee",
     secondaryLabel: "OAuth-Einrichtung für Betreiber",

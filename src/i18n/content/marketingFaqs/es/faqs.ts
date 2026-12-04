@@ -82,7 +82,7 @@ export default {
     {
       question: "¿Cuándo debería pasar a Member o Pro?",
       answer:
-        "Elige Member para 90 días de historial, exportación CSV, más dispositivos y avisos predictivos de congelación según el pronóstico. Elige Pro para más de 1 año de historial, alertas oficiales de helada y frío del NWS (EE. UU.), contexto de la vivienda con Nest/Ecobee (o referencia interior), SMS/WhatsApp, push del navegador, enlaces compartidos ilimitados (historial, métricas, incrustaciones, sin caducidad), un paquete de evidencias imprimible para reclamaciones o seguros, webhooks entrantes y salientes, métricas de Prometheus, hasta 50 propiedades propias y una prueba de 14 días. Free ya incluye un enlace en vivo para compartir con la familia. La facturación anual tiene descuento frente al pago mensual.",
+        "Elige Member para 90 días de historial, exportación CSV, más dispositivos y avisos predictivos de congelación según el pronóstico. Elige Pro para más de 1 año de historial, alertas oficiales de helada y frío del NWS (EE. UU.), contexto de la vivienda con Nest (o referencia interior), SMS/WhatsApp, push del navegador, enlaces compartidos ilimitados (historial, métricas, incrustaciones, sin caducidad), un paquete de evidencias imprimible para reclamaciones o seguros, webhooks entrantes y salientes, métricas de Prometheus, hasta 50 propiedades propias y una prueba de 14 días. Free ya incluye un enlace en vivo para compartir con la familia. La facturación anual tiene descuento frente al pago mensual.",
     },
     {
       question: "¿Cuándo necesito Portfolio en lugar de Pro?",
@@ -424,7 +424,7 @@ export default {
     {
       question: "¿Funciona OAuth de Nest o Ecobee para el contexto interior?",
       answer:
-        "En probeharbor.dev, los hogares con Pro pueden conectar Nest desde Dashboard → Temperature cuando OAuth de Nest está configurado. Las altas de desarrollador de Ecobee suelen estar cerradas: usa en su lugar el plan B con HA (thermaltrace.push de current_temperature del termostato + Indoor reference). Operadores autoalojados: probeharbor.dev/about/thermostat-oauth.",
+        "En probeharbor.dev, los hogares con Pro pueden conectar Nest desde Dashboard → Temperature cuando OAuth de Nest está configurado. Ecobee no acepta nuevos registros de desarrolladores, así que no hay conexión directa con ecobee: añade ecobee a Home Assistant (su integración ecobee inicia sesión con tu cuenta de ecobee.com) y usa el plan B con HA (thermaltrace.push de current_temperature del termostato + Indoor reference). Operadores autoalojados: probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "¿Puedo enviar el JSON de un sensor REST de HA sin la integración de HACS?",

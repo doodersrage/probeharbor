@@ -552,15 +552,15 @@ export default {
     {
       question: "Quels thermostats se connectent à ProbeHarbor ?",
       answer:
-        "Nest (Google Device Access / SDM) quand les secrets du Worker sont définis, et Ecobee quand l’inscription développeur est ouverte. Guide : probeharbor.dev/about/thermostat-oauth.",
+        "Nest (Google Device Access / SDM) quand les secrets du Worker sont définis, et Ecobee seulement avec une clé développeur que vous avez déjà, car ecobee n’accepte plus de nouvelles inscriptions de développeurs. Guide : probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "Nest est-il nécessaire pour les alertes de gel ?",
       answer:
-        "Non. Les alertes de gel s’appuient sur vos sondes. Nest/Ecobee ajoutent le contexte intérieur du logement dans Overview si votre offre l’inclut (Pro).",
+        "Non. Les alertes de gel s’appuient sur vos sondes. Nest ajoute le contexte intérieur du logement dans Overview si votre offre l’inclut (Pro) ; pour ecobee, utilisez Home Assistant et la référence intérieure.",
     },
     {
-      question: "Et si l’inscription développeur Ecobee est fermée ?",
+      question: "Ecobee n’accepte plus d’inscriptions de développeurs. Que faire ?",
       answer:
         "Utilisez Home Assistant → ingestion → Indoor reference dans Dashboard → Devices pour que la température ambiante de la maison continue de s’afficher sur votre graphique hebdomadaire.",
     },

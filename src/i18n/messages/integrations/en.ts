@@ -112,7 +112,7 @@ const en = {
     ingestFormatsGuide: "Ingest formats guide",
     indoorTitle: "Indoor temperature via Home Assistant",
     indoorLede:
-      "Prefer house vs probe context on Overview and History. Two paths: Nest OAuth on Pro (when available), or push any HA climate entity as Plan B: useful when Ecobee developer signups are closed or you use another thermostat brand.",
+      "Prefer house vs probe context on Overview and History. Two paths: Nest OAuth on Pro (when available), or push any HA climate entity as Plan B: the route for ecobee, which isn't accepting new developer registrations, and for other thermostat brands.",
     nestTitle: "Nest OAuth (Pro, preferred when available)",
     nestCopyHtml:
       'On <strong>probeharbor.dev</strong>, Pro households can connect Nest from <a class="text-link" href="/dashboard/devices">Dashboard → Temperature</a> for live indoor temp, setpoint, and HVAC mode next to attic/crawlspace/shop probes: freeze alerts can include that context. History stores thermostat snapshots on the same ~15-minute cron as other Pro collectors.',
@@ -122,14 +122,14 @@ const en = {
       'Self-hosted operators enabling OAuth secrets: <a class="text-link" href="/about/thermostat-oauth">Nest &amp; Ecobee operator setup</a>',
     planBTitle: "Plan B: push indoor air from Home Assistant",
     planBCopyHtml:
-      "Ecobee’s developer program signups are often closed, so Ecobee OAuth may not be available even on Pro. Any thermostat already in HA (Ecobee, Nest via HA, generic <code>climate.*</code>) can still feed ProbeHarbor: push indoor air with <code>thermaltrace.push</code>, then choose that probe as your <strong>Indoor reference</strong> under Dashboard → Devices.",
+      "Ecobee isn’t accepting new developer registrations, so there is no direct ecobee connection on any plan. Home Assistant’s ecobee integration signs in with your ecobee.com account. Any thermostat already in HA (Ecobee, Nest via HA, generic <code>climate.*</code>) can still feed ProbeHarbor: push indoor air with <code>thermaltrace.push</code>, then choose that probe as your <strong>Indoor reference</strong> under Dashboard → Devices.",
     planBStepsHtml: [
       "Expose your thermostat in HA (e.g. <code>climate.living_room</code>).",
       "Every 15 minutes, call <code>thermaltrace.push</code> with a <code>temperature</code> sensor (key <code>house_indoor</code>).",
       'In ProbeHarbor: <a class="text-link" href="/dashboard/devices?view=setup&amp;tab=thermostat#indoor-reference">Devices → Indoor reference</a>: pick that sensor.',
     ],
     planBFootHtml:
-      'Also useful for Ecobee via HA when OAuth is unavailable: see <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Extended payload notes (GitHub Pages): <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">developer docs ↗</a>',
+      'This is the route for ecobee: see <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Extended payload notes (GitHub Pages): <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">developer docs ↗</a>',
     mqttTitle: "Dual-run with MQTT (usual pattern)",
     mqttLede:
       "ProbeHarbor is not an MQTT broker. Most homelabbers keep Mosquitto / ESPHome / HA MQTT on the LAN and mirror selected topics over HTTPS when they want cloud freeze and leak alerts and history.",
