@@ -245,6 +245,7 @@ export default {
       { label: "ProbeHarbor vs SensorPush" },
       { label: "ProbeHarbor vs YoLink" },
       { label: "ProbeHarbor vs Shelly H&T" },
+      { label: "Como recebo no celular um alerta de um sensor de temperatura ESP32? (em inglês)" },
     ],
     sources: [{ label: tempStickFaq }, { label: "GoveeLife Smart Thermometer R1" }],
   },

@@ -245,6 +245,10 @@ export default {
       { label: "ProbeHarbor vs. SensorPush" },
       { label: "ProbeHarbor vs. YoLink" },
       { label: "ProbeHarbor vs. Shelly H&T" },
+      {
+        label:
+          "Wie bekomme ich eine Handy-Benachrichtigung von einem ESP32-Temperatursensor? (auf Englisch)",
+      },
     ],
     sources: [{ label: tempStickFaq }, { label: "GoveeLife Smart Thermometer R1" }],
   },

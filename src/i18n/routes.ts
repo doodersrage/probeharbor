@@ -13,7 +13,10 @@ const LEGAL_AND_API_PATHS = ["/privacy", "/terms", "/docs/api"];
  * the English page, the sitemap lists it once, and it gets no hreflang.
  * Remove a path from here when its translations land.
  */
-export const UNTRANSLATED_PATHS: readonly string[] = ["/answers/ds18b20-reads-minus-127-or-85"];
+export const UNTRANSLATED_PATHS: readonly string[] = [
+  "/answers/ds18b20-reads-minus-127-or-85",
+  "/answers/esp32-temperature-alert-phone",
+];
 
 const ENGLISH_ONLY_PATHS = new Set([...LEGAL_AND_API_PATHS, ...UNTRANSLATED_PATHS]);
 

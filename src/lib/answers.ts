@@ -321,6 +321,10 @@ export const answers: Answer[] = [
       { label: "ProbeHarbor vs SensorPush", href: "/compare/sensorpush" },
       { label: "ProbeHarbor vs YoLink", href: "/compare/yolink" },
       { label: "ProbeHarbor vs Shelly H&T", href: "/compare/shelly" },
+      {
+        label: "How do I get a phone alert from an ESP32 temperature sensor?",
+        href: "/answers/esp32-temperature-alert-phone",
+      },
     ],
     sources: [
       { label: "Temp Stick common questions", url: "https://tempstick.com/common-questions/" },
@@ -1044,6 +1048,73 @@ if (c == 85.0f) {  // power-on value: no conversion finished
         label: "ESP32 Bench: ProbeHarbor probe wiring and parts",
         url: "https://esp32bench.dev/projects/probeharbor-probe/",
       },
+    ],
+  },
+  {
+    slug: "esp32-temperature-alert-phone",
+    path: "/answers/esp32-temperature-alert-phone",
+    question: "How do I get a phone alert from an ESP32 temperature sensor?",
+    description:
+      "Have the ESP32 send readings to a service that watches them and alerts your phone by push, Telegram, ntfy, Pushover or SMS, including when the board goes quiet.",
+    shortAnswer:
+      "Send the readings, not the alert. Have the ESP32 post its temperature to a service that compares it with your threshold and messages your phone. That service can also tell you when the board stops reporting, which an ESP32 sending its own alerts can't. In ProbeHarbor, push, Telegram, ntfy, Pushover, Discord, Slack, Teams and email work on every plan; SMS and WhatsApp need Pro.",
+    datePublished: "2026-12-04",
+    sections: [
+      {
+        heading: "Why not send the alert from the ESP32 itself?",
+        paragraphs: [
+          "An ESP32 can call a messaging API directly, and for one sensor that works until the board itself fails. If it loses power or Wi-Fi, or crashes, it sends nothing, and nothing tells you. A power cut that stops the heat can stop the board too.",
+          "A server that expects readings can notice when they stop. In ProbeHarbor that is the device outage alert: it fires when a device has been silent for 2 hours (the default; you can set it as low as 30 minutes) and sends a recovery message when every device checks in again.",
+        ],
+      },
+      {
+        heading: "How it works with ProbeHarbor",
+        paragraphs: [
+          "Create a push device under Dashboard → Devices and give its ingest key to the board: the ProbeHarbor probe firmware, one of the Arduino sketches, ESPHome, or any code that can make an HTTPS POST. Each reading is checked against your alert settings as it arrives, and again on a 15-minute schedule.",
+          'Alerts start off: turn them on under Dashboard → Alerts, set the freeze threshold (34°F by default; measure at the pipe), turn on "Alert if a sensor stops reporting", and pick the channels below. Send a test alert to check the channel before you rely on it.',
+        ],
+      },
+      {
+        heading: "Which channel to pick",
+        paragraphs: [
+          "Push: notifications in a browser that supports Web Push, or in the ProbeHarbor Android app. Every plan.",
+          "Telegram: your own bot (from Telegram's BotFather) and your chat ID. Every plan. With a webhook secret set, the bot also answers /status, /snooze and /vacation from that chat.",
+          "ntfy: a topic on ntfy.sh, or on your own ntfy server. Pushover: your user key and an app token. Discord, Slack and Microsoft Teams: a webhook URL. Email is on by default. All on every plan.",
+          "SMS and WhatsApp (sent through Twilio) and outbound webhooks need Pro.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Which channel is most reliable for a freeze alert?",
+        answer:
+          "Use two. A phone channel such as push, Telegram or ntfy, plus email or SMS as a backup, means one provider's outage or a muted app doesn't swallow the alert.",
+      },
+      {
+        question: "Do I need Home Assistant?",
+        answer:
+          "No. The ESP32 can post straight to ProbeHarbor over HTTPS. If you already run Home Assistant, it can forward its sensors instead.",
+      },
+    ],
+    related: [
+      { label: "ESP32 freeze kit parts list", href: "/about/esp32-freeze-kit" },
+      {
+        label: "Will a Wi-Fi freeze alarm work during a power outage?",
+        href: "/answers/wifi-freeze-alarm-power-outage",
+      },
+      {
+        label: "Can I get a freeze alarm without a monthly subscription?",
+        href: "/answers/freeze-alarm-without-subscription",
+      },
+      {
+        label: "Why does my DS18B20 read -127 or 85°C?",
+        href: "/answers/ds18b20-reads-minus-127-or-85",
+      },
+    ],
+    sources: [
+      { label: "ntfy documentation", url: "https://docs.ntfy.sh/" },
+      { label: "Telegram Bot API", url: "https://core.telegram.org/bots/api" },
+      { label: "Pushover API", url: "https://pushover.net/api" },
     ],
   },
 ];
