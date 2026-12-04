@@ -23,6 +23,8 @@ vi.mock("./entitlements", () => ({
 
 const mockResolveAccessToken = vi.fn();
 vi.mock("./thermostatOAuth", () => ({
+  // A deployment with Nest keys configured.
+  listConfiguredThermostatProviders: () => ["nest"],
   resolveAccessTokenForHousehold: (...a: unknown[]) => mockResolveAccessToken(...a),
   forceRefreshAccessTokenForHousehold: vi.fn(),
 }));
