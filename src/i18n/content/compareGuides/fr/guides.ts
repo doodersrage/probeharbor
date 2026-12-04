@@ -2,50 +2,75 @@ import type { CompareGuideOverlay } from "../index";
 
 export default {
   "diy-mqtt": {
-    competitor: "MQTT maison / Node-RED",
     title: "ProbeHarbor vs MQTT maison",
-    seoTitle: "Alternative hébergée aux alertes gel sur MQTT maison",
-    headline: "ProbeHarbor vs MQTT maison + Node-RED",
+    seoTitle: "Alertes gel MQTT : Node-RED auto-hébergé ou service hébergé",
+    headline: "Alertes gel en MQTT maison : Node-RED auto-hébergé vs une couche d’alertes hébergée",
     description:
-      "Comparez les alertes gel et fuite de ProbeHarbor à une pile MQTT, Node-RED et cron auto-hébergée : maintenance, SMS, historique et partage au foyer.",
+      "Mosquitto et Node-RED pour vos alertes gel ? Ce qu’exige une installation auto-hébergée fiable (auth, TLS, SMS) et comment relayer MQTT vers un service.",
+    competitor: "MQTT maison / Node-RED",
     summary:
-      "Un MQTT maison est puissant si vous aimez gérer des brokers, des tableaux de bord et des scripts d’alerte. ProbeHarbor offre le même résultat (sondes en direct, alertes gel et fuite, historique) sans avoir à surveiller la pile à 2 h du matin.",
-    lede: "Un broker Mosquitto, des flux Node-RED et une tâche cron peuvent vous prévenir du gel dans un garage. Le prix à payer : correctifs, TLS, Twilio et un Raspberry Pi qui doit rester allumé. ProbeHarbor est la couche hébergée d’alertes et d’historique : gardez MQTT sur votre réseau local si vous le souhaitez, relayez les relevés en HTTPS et laissez les canaux d’alerte gel et fuite du foyer vivre dans le cloud.",
+      "Un broker Mosquitto et Node-RED peuvent alerter du gel dans un garage, et si vous les faites déjà tourner de façon sécurisée, ils suffisent peut-être. Le travail est aux marges : authentification et TLS sous Mosquitto 2.0, un nœud e-mail ou Twilio, et une machine qui reste allumée. ProbeHarbor peut assurer le dernier kilomètre : gardez MQTT sur votre réseau local et relayez les mesures en HTTPS.",
+    lede: "Une installation MQTT maison fonctionne : un ESP publie sur Mosquitto, Node-RED compare la mesure à un seuil et un nœud e-mail ou SMS envoie l’alerte. Le plus dur est de la rendre fiable. Depuis Mosquitto 2.0, il faut configurer l’authentification avant que les clients puissent se connecter, et Mosquitto prévient que, sans TLS, les mots de passe circulent en clair. L’éditeur Node-RED n’est pas sécurisé par défaut. L’e-mail demande le module node-red-node-email, les SMS un compte Twilio (environ 0,0083 $ par message aux États-Unis plus 1,15 $ par mois pour le numéro, hors frais d’opérateur), et la machine qui fait tourner le tout doit rester allumée. ProbeHarbor peut servir de couche d’alertes externe : gardez MQTT en local, relayez les mesures vers /api/ingest/mqtt et laissez-le envoyer les alertes e-mail, messagerie et SMS, ainsi qu’une alerte de coupure quand votre machine se tait.",
     whenProbeHarbor: [
       "Vous voulez des alertes gel et fuite par SMS, e-mail ou push sans câbler Twilio vous-même",
       "Les membres du foyer ont besoin d’un accès sans VPN vers votre Raspberry Pi",
       "Vous utilisez toujours ESP/Arduino : envoi HTTPS ou passerelle MQTT→HTTP",
     ],
     whenOther: [
-      "Vous faites déjà tourner une pile MQTT + Grafana solide et aimez l’entretenir",
-      "Chaque automatisation doit rester entièrement sur le réseau local, sans dépendance au cloud",
-      "Vous avez besoin de protocoles industriels spécifiques que ProbeHarbor ne parle pas",
+      "Vous faites déjà tourner Mosquitto avec authentification et TLS, et Node-RED avec adminAuth, et aimez les entretenir",
+      "Toutes les automatisations doivent rester sur votre réseau local, sans dépendance au cloud",
+      "Vous n’avez besoin que d’e-mails, ou de quelques SMS par mois via votre propre compte Twilio",
+      "Vous avez besoin de protocoles industriels que ProbeHarbor ne parle pas",
+    ],
+    diySteps: [
+      "Gardez votre broker et vos flux. Créez un compte ProbeHarbor gratuit et un appareil push dans Dashboard → Devices, puis copiez sa clé.",
+      'Importez le <a class="text-link" href="/nodered/mqtt-to-probeharbor.json" download>flux Node-RED</a> prêt à l’emploi ou suivez la <a class="text-link" href="/about/mqtt-bridge">recette de passerelle MQTT</a>. Il s’abonne à un sujet, envoie au plus une mesure par minute et la poste sur <code>/api/ingest/mqtt</code> avec la clé de l’appareil.',
+      'Si vos capteurs publient en Celsius ou avec leurs propres noms de champs, convertissez-les d’abord dans un nœud fonction ; le <a class="text-link" href="/integrations/node-red#your-topics">guide Node-RED</a> montre comment.',
+      "Dans Dashboard → Alerts, réglez le seuil de gel et activez l’alerte de coupure. Si le Pi, le broker ou Node-RED cesse de relayer, ProbeHarbor remarque le silence et vous prévient, ce qu’une installation ne peut pas faire elle-même quand c’est elle qui est en panne.",
+      "Gardez les automatisations locales dans Node-RED ou Home Assistant ; ProbeHarbor n’a besoin que des mesures que vous relayez.",
+    ],
+    limitations: [
+      "Les alertes dépendent de votre connexion internet et du service ProbeHarbor ; une installation entièrement locale continue de fonctionner sans internet.",
+      "Les mesures quittent votre réseau. Si elles ne le doivent jamais, restez auto-hébergé.",
+      "Le point d’accès MQTT ne lit que le contenu et ignore le sujet : c’est la clé de l’appareil qui détermine à quel appareil appartient une mesure.",
+      "Les alertes SMS et webhook nécessitent Pro (10 $ par mois), au lieu de payer Twilio au message.",
     ],
     rows: [
       {
         capability: "Entretien du broker / serveur",
-        probeharbor: "Hébergé (pas de Mosquitto à corriger)",
-        other: "Vous mettez à jour Mosquitto/HA",
+        probeharbor: "Hébergé (aucun Mosquitto à mettre à jour)",
+        other: "Vous gérez authentification, TLS et mises à jour",
       },
       {
         capability: "Alertes gel et fuite",
-        probeharbor: "Canaux intégrés + compte à rebours d’heures avant le gel",
-        other: "Node-RED + Twilio/e-mail",
+        probeharbor: "Canaux intégrés + compte à rebours avant gel",
+        other: "Flux Node-RED + nœud e-mail ou Twilio",
       },
       {
-        capability: "Envoi depuis ESP",
+        capability: "Coût des SMS",
+        probeharbor: "Inclus dans Pro (10 $/mois)",
+        other:
+          "Twilio : ~0,0083 $ par SMS aux États-Unis + 1,15 $/mois pour le numéro, plus frais d’opérateur",
+      },
+      {
+        capability: "Alerte quand votre propre installation tombe",
+        probeharbor: "Oui, alerte de coupure envoyée depuis le cloud",
+        other: "Nécessite une supervision externe séparée",
+      },
+      {
+        capability: "Ingestion depuis l’ESP",
         probeharbor: "Clé d’appareil HTTPS ou passerelle MQTT",
-        other: "Conception des topics MQTT",
+        other: "Conception des sujets MQTT",
       },
       {
         capability: "Historique et CSV",
-        probeharbor: "Sur les forfaits payants",
+        probeharbor: "Sur les offres payantes",
         other: "Influx/Postgres à gérer vous-même",
       },
       {
-        capability: "Partage en famille",
+        capability: "Partage avec la famille",
         probeharbor: "Invitations au foyer",
-        other: "VPN ou reverse proxy",
+        other: "VPN ou proxy inverse",
       },
     ],
     faqs: [
@@ -65,6 +90,29 @@ export default {
           "Sur probeharbor.dev/about/mqtt-bridge, et l’intégration HACS sur probeharbor.dev/integrations/home-assistant.",
       },
     ],
+    sources: {
+      checkedOn: "décembre 2026",
+      links: [
+        {
+          label: "Mosquitto : méthodes d’authentification",
+        },
+        {
+          label: "Mosquitto : mosquitto.conf (les mots de passe exigent TLS)",
+        },
+        {
+          label: "Mosquitto : certificats TLS",
+        },
+        {
+          label: "Node-RED : sécuriser l’éditeur",
+        },
+        {
+          label: "node-red-node-email",
+        },
+        {
+          label: "Tarifs SMS Twilio aux États-Unis",
+        },
+      ],
+    },
   },
   govee: {
     title: "ProbeHarbor vs Govee",

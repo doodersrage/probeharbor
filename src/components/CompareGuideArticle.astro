@@ -69,7 +69,13 @@ const schema = [
     </PageHeader>
 
     <section class="card" id="buy-instead">
-      <h2 class="card-title">{fmt(t.buyOtherTitle, { competitor: guide.competitor })}</h2>
+      <h2 class="card-title">
+        {guide.slug === "diy-mqtt"
+          ? t.stayDiyTitle
+          : fmt(guide.slug === "nest" || guide.slug === "ecobee" ? t.relyOnTitle : t.buyOtherTitle, {
+              competitor: guide.competitor,
+            })}
+      </h2>
       <ul class="text-sm space-y-2 mb-0">
         {guide.whenOther.map((item) => (
           <li>{item}</li>

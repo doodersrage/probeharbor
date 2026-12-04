@@ -12,6 +12,8 @@ const ptBr: CompareGuideMessages = {
   capability: "Recurso",
   chooseProbeHarbor: "Escolha o ProbeHarbor quando",
   buyOtherTitle: "Compre {competitor} se",
+  stayDiyTitle: "Fique totalmente auto-hospedado se",
+  relyOnTitle: "Confie só no seu {competitor} se",
   diyTitle: "Monte a versão DIY",
   limitationsTitle: "Onde o ProbeHarbor fica atrás",
   faqLede: "Respostas diretas para quem está comparando o ProbeHarbor com {competitor}.",

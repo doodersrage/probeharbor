@@ -29,14 +29,14 @@ export const compareGuides: CompareGuide[] = [
     slug: "diy-mqtt",
     path: "/compare/diy-mqtt",
     title: "ProbeHarbor vs DIY MQTT",
-    seoTitle: "Hosted alternative to DIY MQTT freeze alerts",
-    headline: "ProbeHarbor vs DIY MQTT + Node-RED",
+    seoTitle: "MQTT freeze alerts: self-hosted Node-RED or a hosted layer",
+    headline: "DIY MQTT freeze alerts: self-hosted Node-RED vs a hosted alert layer",
     description:
-      "Compare ProbeHarbor freeze and leak alerts to a self-hosted MQTT, Node-RED, and cron stack: ops burden, SMS, history, and household sharing.",
+      "Running Mosquitto and Node-RED for freeze alerts? What a dependable self-hosted stack takes (auth, TLS, SMS) and how to forward MQTT to hosted alerts.",
     competitor: "DIY MQTT / Node-RED",
     summary:
-      "DIY MQTT is powerful if you enjoy running brokers, dashboards, and alert scripts. ProbeHarbor is the same outcome, live probes, freeze and leak alerts, history, without babysitting the stack at 2 a.m.",
-    lede: "A Mosquitto broker, Node-RED flows, and a cron job can freeze-alert a garage. The cost is patching, TLS, Twilio, and a Pi that has to stay up. ProbeHarbor is the hosted alerts and history layer: keep MQTT on the LAN if you want, bridge readings over HTTPS, and let household freeze and leak channels live in the cloud.",
+      "A Mosquitto broker and Node-RED can freeze-alert a garage, and if you already run them securely they may be all you need. The work is at the edges: Mosquitto 2.0 auth and TLS, an email or Twilio node, and a box that stays up. ProbeHarbor can take the last mile: keep MQTT on your LAN and forward readings over HTTPS.",
+    lede: "A DIY MQTT stack works: an ESP publishes to Mosquitto, Node-RED compares the reading with a threshold, and an email or SMS node sends the alert. Making it dependable is the hard part. Since Mosquitto 2.0 you must configure authentication before clients can connect, and Mosquitto warns that passwords travel in the clear without TLS. Node-RED's editor is unsecured by default. Email needs the node-red-node-email add-on, SMS means a Twilio account (about $0.0083 per US message plus $1.15 a month for a number, before carrier fees), and the box running it all has to stay up. ProbeHarbor can be the off-site alert layer: keep MQTT local, forward readings to /api/ingest/mqtt, and let it send email, chat, and SMS alerts, plus an outage alert when your box goes quiet.",
     photoId: "ethernet-cable",
     whenProbeHarbor: [
       "You want freeze and leak SMS/email/push without wiring Twilio yourself",
@@ -44,20 +44,44 @@ export const compareGuides: CompareGuide[] = [
       "You still use ESP/Arduino. HTTPS ingest or MQTT→HTTP bridge",
     ],
     whenOther: [
-      "You already run a hardened MQTT + Grafana stack and like maintaining it",
-      "Every automation must stay fully on-LAN with no cloud dependency",
+      "You already run Mosquitto with authentication and TLS, and Node-RED with adminAuth, and enjoy maintaining them",
+      "Every automation must stay on your LAN with no cloud dependency",
+      "You only need email, or a few SMS a month through your own Twilio account",
       "You need custom industrial protocols ProbeHarbor does not speak",
+    ],
+    diySteps: [
+      "Keep your broker and flows. Create a free ProbeHarbor account and a push device under Dashboard → Devices, and copy its device key.",
+      'Import the ready-made <a class="text-link" href="/nodered/mqtt-to-probeharbor.json" download>Node-RED flow</a> or follow the <a class="text-link" href="/about/mqtt-bridge">MQTT bridge recipe</a>. It subscribes to a topic, sends at most one reading a minute, and posts it to <code>/api/ingest/mqtt</code> with your device key.',
+      'If your sensors publish Celsius or their own field names, map them in a function node first; the <a class="text-link" href="/integrations/node-red#your-topics">Node-RED guide</a> shows how.',
+      "Under Dashboard → Alerts, set the freeze threshold and turn on the outage alert. If the Pi, broker, or Node-RED stops forwarding, ProbeHarbor notices the silence and tells you, which a stack cannot do for itself when it is the thing that is down.",
+      "Keep local automations in Node-RED or Home Assistant; ProbeHarbor only needs the readings you forward.",
+    ],
+    limitations: [
+      "Alerts depend on your internet connection and ProbeHarbor's service; a fully local stack keeps working when the internet is down.",
+      "Readings leave your network. If they never may, stay self-hosted.",
+      "The MQTT endpoint reads only the payload and ignores the topic: the device key decides which device a reading belongs to.",
+      "SMS and webhook alerts need Pro ($10 a month), instead of paying Twilio per message.",
     ],
     rows: [
       {
         capability: "Broker / server upkeep",
         probeharbor: "Hosted (no Mosquitto to patch)",
-        other: "You patch Mosquitto/HA",
+        other: "You configure auth, TLS, and updates",
       },
       {
         capability: "Freeze and leak alerts",
         probeharbor: "Built-in channels + remaining-hours freeze clock",
-        other: "Node-RED + Twilio/email",
+        other: "Node-RED flow + email node or Twilio",
+      },
+      {
+        capability: "SMS cost",
+        probeharbor: "Included on Pro ($10/mo)",
+        other: "Twilio: ~$0.0083 per US SMS + $1.15/mo number, plus carrier fees",
+      },
+      {
+        capability: "Alert when your own stack is down",
+        probeharbor: "Yes, outage alert sent from the cloud",
+        other: "Needs a separate, external monitor",
       },
       {
         capability: "ESP ingest",
@@ -92,6 +116,35 @@ export const compareGuides: CompareGuide[] = [
           "probeharbor.dev/about/mqtt-bridge and the HACS integration at probeharbor.dev/integrations/home-assistant.",
       },
     ],
+    sources: {
+      checkedOn: "December 2026",
+      links: [
+        {
+          label: "Mosquitto: authentication methods",
+          url: "https://mosquitto.org/documentation/authentication-methods/",
+        },
+        {
+          label: "Mosquitto: mosquitto.conf (passwords need TLS)",
+          url: "https://mosquitto.org/man/mosquitto-conf-5.html",
+        },
+        {
+          label: "Mosquitto: TLS certificates",
+          url: "https://mosquitto.org/man/mosquitto-tls-7.html",
+        },
+        {
+          label: "Node-RED: securing the editor",
+          url: "https://nodered.org/docs/user-guide/runtime/securing-node-red",
+        },
+        {
+          label: "node-red-node-email",
+          url: "https://flows.nodered.org/node/node-red-node-email",
+        },
+        {
+          label: "Twilio US SMS pricing",
+          url: "https://www.twilio.com/en-us/sms/pricing/us",
+        },
+      ],
+    },
   },
   {
     slug: "govee",

@@ -11,6 +11,8 @@ const en = {
   capability: "Capability",
   chooseProbeHarbor: "Choose ProbeHarbor when",
   buyOtherTitle: "Buy {competitor} instead if",
+  stayDiyTitle: "Stay fully self-hosted if",
+  relyOnTitle: "Rely on your {competitor} alone if",
   diyTitle: "Build the DIY version",
   limitationsTitle: "Where ProbeHarbor falls short",
   faqLede: "Straight answers for people comparing ProbeHarbor to {competitor}.",

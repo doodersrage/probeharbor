@@ -12,6 +12,8 @@ const fr: CompareGuideMessages = {
   capability: "Fonction",
   chooseProbeHarbor: "Choisissez ProbeHarbor si",
   buyOtherTitle: "Achetez plutôt {competitor} si",
+  stayDiyTitle: "Restez entièrement auto-hébergé si",
+  relyOnTitle: "Comptez sur votre {competitor} seul si",
   diyTitle: "Construire la version DIY",
   limitationsTitle: "Les limites de ProbeHarbor",
   faqLede: "Des réponses claires pour ceux qui comparent ProbeHarbor à {competitor}.",

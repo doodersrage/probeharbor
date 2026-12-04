@@ -2,49 +2,74 @@ import type { CompareGuideOverlay } from "../index";
 
 export default {
   "diy-mqtt": {
-    competitor: "Eigenbau-MQTT / Node-RED",
     title: "ProbeHarbor vs. Eigenbau-MQTT",
-    seoTitle: "Gehostete Alternative zu Frostalarmen per Eigenbau-MQTT",
-    headline: "ProbeHarbor vs. Eigenbau-MQTT + Node-RED",
+    seoTitle: "MQTT-Frostalarme: Node-RED selbst hosten oder gehostet",
+    headline: "DIY-MQTT-Frostalarme: selbst gehostetes Node-RED vs eine gehostete Alarmschicht",
     description:
-      "Frost- und Leckalarme von ProbeHarbor im Vergleich zu selbst gehostetem MQTT, Node-RED und Cron: Wartung, SMS, Verlauf und Zugriff für den Haushalt.",
+      "Mosquitto und Node-RED für Frostalarme? Was ein verlässliches selbst gehostetes System braucht (Auth, TLS, SMS) und wie du MQTT an einen Dienst weiterleitest.",
+    competitor: "Eigenbau-MQTT / Node-RED",
     summary:
-      "Eigenbau-MQTT ist mächtig, wenn du gern Broker, Dashboards und Alarmskripte betreust. ProbeHarbor liefert dasselbe Ergebnis (Live-Fühler, Frost- und Leckalarme, Verlauf), ohne dass du um 2 Uhr nachts den Stack hüten musst.",
-    lede: "Ein Mosquitto-Broker, Node-RED-Flows und ein Cronjob können dich vor Frost in der Garage warnen. Der Preis dafür: Updates, TLS, Twilio und ein Raspberry Pi, der immer laufen muss. ProbeHarbor ist die gehostete Ebene für Alarme und Verlauf: Lass MQTT im Heimnetz, wenn du willst, leite Messwerte per HTTPS weiter und überlass die Frost- und Leckalarme für deinen Haushalt der Cloud.",
+      "Ein Mosquitto-Broker und Node-RED können einen Frostalarm für die Garage auslösen, und wenn du beides schon sicher betreibst, reicht das vielleicht. Die Arbeit steckt in den Rändern: Authentifizierung und TLS ab Mosquitto 2.0, ein E-Mail- oder Twilio-Node und ein Rechner, der durchläuft. ProbeHarbor kann die letzte Meile übernehmen: MQTT bleibt in deinem LAN, die Messwerte gehen per HTTPS weiter.",
+    lede: "Ein DIY-MQTT-System funktioniert: Ein ESP publiziert an Mosquitto, Node-RED vergleicht den Messwert mit einer Schwelle, und ein E-Mail- oder SMS-Node schickt den Alarm. Schwierig ist, es verlässlich zu machen. Seit Mosquitto 2.0 musst du die Authentifizierung einrichten, bevor sich Clients verbinden können, und Mosquitto warnt, dass Passwörter ohne TLS im Klartext übertragen werden. Der Node-RED-Editor ist standardmäßig ungeschützt. E-Mail braucht das Zusatzmodul node-red-node-email, SMS ein Twilio-Konto (etwa 0,0083 $ pro US-Nachricht plus 1,15 $ im Monat für eine Nummer, ohne Netzbetreibergebühren), und der Rechner, auf dem alles läuft, muss an bleiben. ProbeHarbor kann die externe Alarmschicht sein: MQTT bleibt lokal, Messwerte gehen an /api/ingest/mqtt, und ProbeHarbor schickt E-Mail-, Chat- und SMS-Alarme sowie einen Ausfallalarm, wenn dein Rechner verstummt.",
     whenProbeHarbor: [
       "Du willst Frost- und Leckalarme per SMS, E-Mail oder Push, ohne Twilio selbst anzubinden",
       "Andere im Haushalt brauchen Zugriff ohne VPN zu deinem Raspberry Pi",
       "Du nutzt weiter ESP/Arduino: Versand per HTTPS oder MQTT→HTTP-Bridge",
     ],
     whenOther: [
-      "Du betreibst schon einen abgesicherten MQTT- und Grafana-Stack und pflegst ihn gern",
-      "Jede Automatisierung muss komplett im Heimnetz bleiben, ganz ohne Cloud",
-      "Du brauchst spezielle Industrieprotokolle, die ProbeHarbor nicht spricht",
+      "Du betreibst Mosquitto schon mit Authentifizierung und TLS und Node-RED mit adminAuth und pflegst das gern",
+      "Jede Automation muss in deinem LAN bleiben, ohne Cloud-Abhängigkeit",
+      "Du brauchst nur E-Mail oder ein paar SMS im Monat über dein eigenes Twilio-Konto",
+      "Du brauchst industrielle Protokolle, die ProbeHarbor nicht spricht",
+    ],
+    diySteps: [
+      "Behalte Broker und Flows. Leg ein kostenloses ProbeHarbor-Konto und unter Dashboard → Devices ein Push-Gerät an und kopiere den Geräteschlüssel.",
+      'Importiere den fertigen <a class="text-link" href="/nodered/mqtt-to-probeharbor.json" download>Node-RED-Flow</a> oder folge dem <a class="text-link" href="/about/mqtt-bridge">MQTT-Bridge-Rezept</a>. Er abonniert ein Topic, sendet höchstens einen Messwert pro Minute und postet ihn mit deinem Geräteschlüssel an <code>/api/ingest/mqtt</code>.',
+      'Wenn deine Sensoren Celsius oder eigene Feldnamen publizieren, rechne sie vorher in einem Function-Node um; die <a class="text-link" href="/integrations/node-red#your-topics">Node-RED-Anleitung</a> zeigt wie.',
+      "Setze unter Dashboard → Alerts die Frostschwelle und schalte den Ausfallalarm ein. Hört der Pi, der Broker oder Node-RED auf weiterzuleiten, bemerkt ProbeHarbor die Funkstille und meldet sich, was ein System nicht selbst kann, wenn es selbst ausgefallen ist.",
+      "Behalte lokale Automationen in Node-RED oder Home Assistant; ProbeHarbor braucht nur die Messwerte, die du weiterleitest.",
+    ],
+    limitations: [
+      "Alarme hängen von deiner Internetverbindung und vom ProbeHarbor-Dienst ab; ein komplett lokales System läuft auch ohne Internet weiter.",
+      "Messwerte verlassen dein Netz. Wenn sie das nie dürfen, bleib selbst gehostet.",
+      "Der MQTT-Endpunkt liest nur den Inhalt und ignoriert das Topic: Der Geräteschlüssel entscheidet, zu welchem Gerät ein Messwert gehört.",
+      "SMS- und Webhook-Alarme brauchen Pro (10 $ im Monat), statt Twilio pro Nachricht zu bezahlen.",
     ],
     rows: [
       {
-        capability: "Wartung von Broker / Server",
-        probeharbor: "Gehostet (kein Mosquitto zum Patchen)",
-        other: "Du patchst Mosquitto/HA",
+        capability: "Pflege von Broker / Server",
+        probeharbor: "Gehostet (kein Mosquitto zu patchen)",
+        other: "Du kümmerst dich um Auth, TLS und Updates",
       },
       {
         capability: "Frost- und Leckalarme",
-        probeharbor: "Integrierte Kanäle + Countdown der Reststunden bis zum Frost",
-        other: "Node-RED + Twilio/E-Mail",
+        probeharbor: "Eingebaute Kanäle + Stunden-bis-Frost-Uhr",
+        other: "Node-RED-Flow + E-Mail-Node oder Twilio",
       },
       {
-        capability: "Datenversand vom ESP",
+        capability: "SMS-Kosten",
+        probeharbor: "In Pro enthalten (10 $/Monat)",
+        other:
+          "Twilio: ~0,0083 $ pro US-SMS + 1,15 $/Monat für die Nummer, plus Netzbetreibergebühren",
+      },
+      {
+        capability: "Alarm, wenn dein eigenes System ausfällt",
+        probeharbor: "Ja, Ausfallalarm aus der Cloud",
+        other: "Braucht eine separate externe Überwachung",
+      },
+      {
+        capability: "ESP-Ingest",
         probeharbor: "HTTPS-Geräteschlüssel oder MQTT-Bridge",
-        other: "MQTT-Topics selbst entwerfen",
+        other: "MQTT-Topic-Design",
       },
       {
         capability: "Verlauf & CSV",
-        probeharbor: "In den Bezahlplänen",
-        other: "Influx/Postgres in Eigenregie",
+        probeharbor: "In bezahlten Tarifen",
+        other: "Influx/Postgres, die du selbst betreibst",
       },
       {
         capability: "Mit der Familie teilen",
-        probeharbor: "Einladungen in den Haushalt",
+        probeharbor: "Haushaltseinladungen",
         other: "VPN oder Reverse Proxy",
       },
     ],
@@ -65,6 +90,29 @@ export default {
           "Unter probeharbor.dev/about/mqtt-bridge, die HACS-Integration unter probeharbor.dev/integrations/home-assistant.",
       },
     ],
+    sources: {
+      checkedOn: "Dezember 2026",
+      links: [
+        {
+          label: "Mosquitto: Authentifizierungsmethoden",
+        },
+        {
+          label: "Mosquitto: mosquitto.conf (Passwörter brauchen TLS)",
+        },
+        {
+          label: "Mosquitto: TLS-Zertifikate",
+        },
+        {
+          label: "Node-RED: den Editor absichern",
+        },
+        {
+          label: "node-red-node-email",
+        },
+        {
+          label: "Twilio: SMS-Preise USA",
+        },
+      ],
+    },
   },
   govee: {
     title: "ProbeHarbor vs. Govee",
