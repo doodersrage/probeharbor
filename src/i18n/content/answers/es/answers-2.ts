@@ -97,6 +97,7 @@ export default {
       { label: "¿Cómo vigilo a distancia la temperatura de una cabaña?" },
       { label: "Envío de datos por red celular (Particle Boron)" },
       { label: "¿Cómo configuro una alerta de congelación en Home Assistant?" },
+      { label: "ProbeHarbor vs YoLink" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -144,6 +145,8 @@ export default {
       { label: "Caso práctico: vigilancia invernal de una cabaña" },
       { label: "¿A qué temperatura dejo la casa en invierno cuando me voy?" },
       { label: "¿Funciona una alarma de congelación Wi-Fi durante un corte de luz?" },
+      { label: "ProbeHarbor vs SensorPush" },
+      { label: "ProbeHarbor vs TempStick" },
     ],
     sources: [
       { label: "Frozen pipes: prevention and thawing (Cruz Roja Americana)" },
@@ -246,6 +249,8 @@ export default {
       { label: "Recetas para ESPHome y Shelly" },
       { label: "¿Cómo configuro una alerta de congelación en Home Assistant?" },
       { label: "DS18B20 o DHT22: ¿qué sensor es mejor para vigilar heladas?" },
+      { label: "ProbeHarbor vs Shelly H&T" },
+      { label: "ProbeHarbor vs MQTT casero" },
     ],
   },
   "water-leak-sensor-placement": {
@@ -341,6 +346,7 @@ export default {
       { label: "ProbeHarbor para caseros y administradores de propiedades" },
       { label: "Dosier de pruebas para reclamaciones" },
       { label: "¿A qué temperatura dejo la casa en invierno cuando me voy?" },
+      { label: "ProbeHarbor vs TempStick" },
     ],
     sources: [{ label: "Frozen pipes: prevention and thawing (Cruz Roja Americana)" }],
   },

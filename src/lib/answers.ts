@@ -84,6 +84,7 @@ export const answers: Answer[] = [
       },
       { label: "ESP32 freeze kit parts list", href: "/about/esp32-freeze-kit" },
       { label: "Garage heater failure scenario", href: "/stories/garage-freeze-alert" },
+      { label: "ProbeHarbor vs Govee", href: "/compare/govee" },
     ],
     sources: [
       {
@@ -271,6 +272,8 @@ export const answers: Answer[] = [
         href: "/answers/freeze-alarm-temperature-setting",
       },
       { label: "MQTT bridge", href: "/about/mqtt-bridge" },
+      { label: "Node-RED MQTT bridge for ProbeHarbor", href: "/integrations/node-red" },
+      { label: "ProbeHarbor in Apple Home via Matter", href: "/integrations/matter" },
     ],
   },
   {
@@ -315,6 +318,9 @@ export const answers: Answer[] = [
       { label: "ProbeHarbor vs Temp Stick", href: "/compare/tempstick" },
       { label: "ProbeHarbor vs Govee", href: "/compare/govee" },
       { label: "Plans and pricing", href: "/pricing" },
+      { label: "ProbeHarbor vs SensorPush", href: "/compare/sensorpush" },
+      { label: "ProbeHarbor vs YoLink", href: "/compare/yolink" },
+      { label: "ProbeHarbor vs Shelly H&T", href: "/compare/shelly" },
     ],
     sources: [
       { label: "Temp Stick common questions", url: "https://tempstick.com/common-questions/" },
@@ -380,6 +386,7 @@ export const answers: Answer[] = [
         label: "Should I let faucets drip to prevent frozen pipes?",
         href: "/answers/drip-faucets-to-prevent-frozen-pipes",
       },
+      { label: "ProbeHarbor vs Tempest", href: "/compare/tempest" },
     ],
     sources: [
       {
@@ -442,6 +449,8 @@ export const answers: Answer[] = [
         href: "/answers/freeze-alarm-temperature-setting",
       },
       { label: "Freeze season checklist", href: "/freeze-season" },
+      { label: "ProbeHarbor vs Nest thermostat", href: "/compare/nest" },
+      { label: "ProbeHarbor vs Ecobee thermostat", href: "/compare/ecobee" },
     ],
     sources: [
       {
@@ -633,6 +642,7 @@ export const answers: Answer[] = [
         label: "How do I set up a freeze alert in Home Assistant?",
         href: "/answers/home-assistant-freeze-alert",
       },
+      { label: "ProbeHarbor vs YoLink", href: "/compare/yolink" },
     ],
   },
   {
@@ -689,6 +699,8 @@ export const answers: Answer[] = [
         label: "Will a Wi-Fi freeze alarm work during a power outage?",
         href: "/answers/wifi-freeze-alarm-power-outage",
       },
+      { label: "ProbeHarbor vs SensorPush", href: "/compare/sensorpush" },
+      { label: "ProbeHarbor vs Temp Stick", href: "/compare/tempstick" },
     ],
     sources: [
       {
@@ -824,6 +836,8 @@ sensor:
         label: "DS18B20 or DHT22: which sensor is better for freeze monitoring?",
         href: "/answers/ds18b20-vs-dht22-freeze-sensor",
       },
+      { label: "ProbeHarbor vs Shelly H&T", href: "/compare/shelly" },
+      { label: "ProbeHarbor vs DIY MQTT", href: "/compare/diy-mqtt" },
     ],
   },
   {
@@ -928,6 +942,7 @@ sensor:
         label: "What temperature should I leave my house at in winter when I am away?",
         href: "/answers/vacant-house-winter-thermostat-setting",
       },
+      { label: "ProbeHarbor vs Temp Stick", href: "/compare/tempstick" },
     ],
     sources: [
       {

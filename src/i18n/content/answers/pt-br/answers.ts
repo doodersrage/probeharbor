@@ -57,6 +57,7 @@ export default {
       { label: "Quanto tempo os canos levam para congelar?" },
       { label: "Lista de peças do kit de congelamento com ESP32" },
       { label: "Cenário: aquecedor da garagem falhou" },
+      { label: "ProbeHarbor vs Govee" },
     ],
     sources: [
       {
@@ -198,6 +199,8 @@ export default {
       { label: "Um alarme de congelamento Wi-Fi funciona durante uma queda de energia?" },
       { label: "Em que temperatura configurar um alarme de congelamento?" },
       { label: "Ponte MQTT" },
+      { label: "Ponte MQTT do Node-RED para o ProbeHarbor" },
+      { label: "ProbeHarbor no Apple Home via Matter" },
     ],
   },
   "freeze-alarm-without-subscription": {
@@ -239,6 +242,9 @@ export default {
       { label: "ProbeHarbor vs. Temp Stick" },
       { label: "ProbeHarbor vs. Govee" },
       { label: "Planos e preços" },
+      { label: "ProbeHarbor vs SensorPush" },
+      { label: "ProbeHarbor vs YoLink" },
+      { label: "ProbeHarbor vs Shelly H&T" },
     ],
     sources: [{ label: tempStickFaq }, { label: "GoveeLife Smart Thermometer R1" }],
   },
@@ -289,6 +295,7 @@ export default {
       { label: "Calculadora de tempo de congelamento dos canos" },
       { label: "Tempo até o congelamento, explicado" },
       { label: "Devo deixar as torneiras pingando para evitar canos congelados?" },
+      { label: "ProbeHarbor vs Tempest" },
     ],
     sources: [
       {
@@ -341,6 +348,8 @@ export default {
       { label: "Como monitorar a temperatura de uma casa de campo a distância?" },
       { label: "Em que temperatura configurar um alarme de congelamento?" },
       { label: "Checklist da temporada de congelamento" },
+      { label: "ProbeHarbor vs termostato Nest" },
+      { label: "ProbeHarbor vs termostato Ecobee" },
     ],
     sources: [{ label: redCross }],
   },
@@ -485,6 +494,7 @@ export default {
       { label: "Como monitorar a temperatura de uma casa de campo a distância?" },
       { label: "Envio de dados por rede celular (Particle Boron)" },
       { label: "Como configurar um alerta de congelamento no Home Assistant?" },
+      { label: "ProbeHarbor vs YoLink" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -532,6 +542,8 @@ export default {
       { label: "Cenário: casa de campo vigiada no inverno" },
       { label: "Em que temperatura deixar a casa no inverno quando eu viajar?" },
       { label: "Um alarme de congelamento Wi-Fi funciona durante uma queda de energia?" },
+      { label: "ProbeHarbor vs SensorPush" },
+      { label: "ProbeHarbor vs TempStick" },
     ],
     sources: [{ label: redCross }, { label: tempStickFaq }],
   },
@@ -631,6 +643,8 @@ export default {
       { label: "Receitas para ESPHome e Shelly" },
       { label: "Como configurar um alerta de congelamento no Home Assistant?" },
       { label: "DS18B20 ou DHT22: qual sensor é melhor para monitorar congelamento?" },
+      { label: "ProbeHarbor vs Shelly H&T" },
+      { label: "ProbeHarbor vs MQTT caseiro" },
     ],
   },
   "water-leak-sensor-placement": {
@@ -727,6 +741,7 @@ export default {
       { label: "ProbeHarbor para proprietários e administradoras de imóveis" },
       { label: "Pacote de provas para sinistros" },
       { label: "Em que temperatura deixar a casa no inverno quando eu viajar?" },
+      { label: "ProbeHarbor vs TempStick" },
     ],
     sources: [{ label: redCross }],
   },

@@ -53,6 +53,7 @@ export default {
       { label: "Combien de temps faut-il pour que les tuyaux gèlent ?" },
       { label: "Liste des pièces du kit antigel ESP32" },
       { label: "Scénario : panne du chauffage du garage" },
+      { label: "ProbeHarbor vs Govee" },
     ],
     sources: [
       {
@@ -194,6 +195,8 @@ export default {
       { label: "Une alarme antigel Wi-Fi fonctionne-t-elle pendant une coupure de courant ?" },
       { label: "À quelle température régler une alarme antigel ?" },
       { label: "Passerelle MQTT" },
+      { label: "Pont MQTT Node-RED pour ProbeHarbor" },
+      { label: "ProbeHarbor dans Apple Home via Matter" },
     ],
   },
   "freeze-alarm-without-subscription": {
@@ -235,6 +238,9 @@ export default {
       { label: "ProbeHarbor ou Temp Stick" },
       { label: "ProbeHarbor ou Govee" },
       { label: "Offres et tarifs" },
+      { label: "ProbeHarbor vs SensorPush" },
+      { label: "ProbeHarbor vs YoLink" },
+      { label: "ProbeHarbor vs Shelly H&T" },
     ],
     sources: [
       { label: "Temp Stick : questions fréquentes" },
@@ -288,6 +294,7 @@ export default {
       { label: "Calculateur du temps de gel des tuyaux" },
       { label: "Le temps avant le gel, expliqué" },
       { label: "Faut-il laisser goutter les robinets pour éviter le gel des tuyaux ?" },
+      { label: "ProbeHarbor vs Tempest" },
     ],
     sources: [
       {
@@ -340,6 +347,8 @@ export default {
       { label: "Comment surveiller à distance la température d’un chalet ?" },
       { label: "À quelle température régler une alarme antigel ?" },
       { label: "Check-list de la saison du gel" },
+      { label: "ProbeHarbor vs thermostat Nest" },
+      { label: "ProbeHarbor vs thermostat Ecobee" },
     ],
     sources: [{ label: "Frozen pipes: prevention and thawing (Croix-Rouge américaine)" }],
   },

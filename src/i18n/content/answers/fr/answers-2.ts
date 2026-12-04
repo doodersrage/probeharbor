@@ -97,6 +97,7 @@ export default {
       { label: "Comment surveiller à distance la température d’un chalet ?" },
       { label: "Transmission cellulaire (Particle Boron)" },
       { label: "Comment créer une alerte gel dans Home Assistant ?" },
+      { label: "ProbeHarbor vs YoLink" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -144,6 +145,8 @@ export default {
       { label: "Scénario : surveillance hivernale d’un chalet" },
       { label: "À quelle température laisser sa maison en hiver quand on s’absente ?" },
       { label: "Une alarme antigel Wi-Fi fonctionne-t-elle pendant une coupure de courant ?" },
+      { label: "ProbeHarbor vs SensorPush" },
+      { label: "ProbeHarbor vs TempStick" },
     ],
     sources: [
       { label: "Frozen pipes: prevention and thawing (Croix-Rouge américaine)" },
@@ -246,6 +249,8 @@ export default {
       { label: "Recettes ESPHome et Shelly" },
       { label: "Comment créer une alerte gel dans Home Assistant ?" },
       { label: "DS18B20 ou DHT22 : quel capteur choisir pour surveiller le gel ?" },
+      { label: "ProbeHarbor vs Shelly H&T" },
+      { label: "ProbeHarbor vs MQTT maison" },
     ],
   },
   "water-leak-sensor-placement": {
@@ -342,6 +347,7 @@ export default {
       { label: "ProbeHarbor pour les propriétaires bailleurs et gestionnaires" },
       { label: "Dossier de preuves pour sinistre" },
       { label: "À quelle température laisser sa maison en hiver quand on s’absente ?" },
+      { label: "ProbeHarbor vs TempStick" },
     ],
     sources: [{ label: "Frozen pipes: prevention and thawing (Croix-Rouge américaine)" }],
   },

@@ -57,6 +57,7 @@ export default {
       { label: "Wie lange dauert es, bis Rohre einfrieren?" },
       { label: "Teileliste für das ESP32-Frost-Kit" },
       { label: "Szenario: ausgefallene Garagenheizung" },
+      { label: "ProbeHarbor vs. Govee" },
     ],
     sources: [
       {
@@ -198,6 +199,8 @@ export default {
       { label: "Funktioniert ein WLAN-Frostalarm bei einem Stromausfall?" },
       { label: "Auf welche Temperatur sollte man einen Frostalarm einstellen?" },
       { label: "MQTT-Bridge" },
+      { label: "Node-RED-MQTT-Brücke für ProbeHarbor" },
+      { label: "ProbeHarbor in Apple Home über Matter" },
     ],
   },
   "freeze-alarm-without-subscription": {
@@ -239,6 +242,9 @@ export default {
       { label: "ProbeHarbor im Vergleich zu Temp Stick" },
       { label: "ProbeHarbor im Vergleich zu Govee" },
       { label: "Pläne und Preise" },
+      { label: "ProbeHarbor vs. SensorPush" },
+      { label: "ProbeHarbor vs. YoLink" },
+      { label: "ProbeHarbor vs. Shelly H&T" },
     ],
     sources: [{ label: tempStickFaq }, { label: "GoveeLife Smart Thermometer R1" }],
   },
@@ -289,6 +295,7 @@ export default {
       { label: "Rechner: Wann frieren meine Rohre ein?" },
       { label: "Time-to-Freeze erklärt" },
       { label: "Sollte man Wasserhähne tropfen lassen, damit Rohre nicht einfrieren?" },
+      { label: "ProbeHarbor vs. Tempest" },
     ],
     sources: [
       {
@@ -341,6 +348,8 @@ export default {
       { label: "Wie kann ich die Temperatur in einer Hütte aus der Ferne überwachen?" },
       { label: "Auf welche Temperatur sollte man einen Frostalarm einstellen?" },
       { label: "Checkliste für die Frostsaison" },
+      { label: "ProbeHarbor vs. Nest Thermostat" },
+      { label: "ProbeHarbor vs. Ecobee Thermostat" },
     ],
     sources: [{ label: redCross }],
   },
@@ -485,6 +494,7 @@ export default {
       { label: "Wie kann ich die Temperatur in einer Hütte aus der Ferne überwachen?" },
       { label: "Datenübertragung per Mobilfunk (Particle Boron)" },
       { label: "Wie richte ich einen Frostalarm in Home Assistant ein?" },
+      { label: "ProbeHarbor vs. YoLink" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -532,6 +542,8 @@ export default {
       { label: "Szenario: Hütte im Winter überwachen" },
       { label: "Auf welche Temperatur sollte ich mein Haus im Winter stellen, wenn ich weg bin?" },
       { label: "Funktioniert ein WLAN-Frostalarm bei einem Stromausfall?" },
+      { label: "ProbeHarbor vs. SensorPush" },
+      { label: "ProbeHarbor vs. TempStick" },
     ],
     sources: [{ label: redCross }, { label: tempStickFaq }],
   },
@@ -628,6 +640,8 @@ export default {
       { label: "Rezepte für ESPHome und Shelly" },
       { label: "Wie richte ich einen Frostalarm in Home Assistant ein?" },
       { label: "DS18B20 oder DHT22: Welcher Sensor eignet sich besser zur Frostüberwachung?" },
+      { label: "ProbeHarbor vs. Shelly H&T" },
+      { label: "ProbeHarbor vs. Eigenbau-MQTT" },
     ],
   },
   "water-leak-sensor-placement": {
@@ -724,6 +738,7 @@ export default {
       { label: "ProbeHarbor für Vermieter und Hausverwaltungen" },
       { label: "Nachweispaket für Versicherungsfälle" },
       { label: "Auf welche Temperatur sollte ich mein Haus im Winter stellen, wenn ich weg bin?" },
+      { label: "ProbeHarbor vs. TempStick" },
     ],
     sources: [{ label: redCross }],
   },

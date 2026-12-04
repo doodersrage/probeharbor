@@ -53,6 +53,7 @@ export default {
       { label: "¿Cuánto tardan en congelarse las tuberías?" },
       { label: "Lista de piezas del kit ESP32 contra heladas" },
       { label: "Caso práctico: falla el calefactor del garaje" },
+      { label: "ProbeHarbor vs Govee" },
     ],
     sources: [
       {
@@ -195,6 +196,8 @@ export default {
       { label: "¿Funciona una alarma de congelación Wi-Fi durante un corte de luz?" },
       { label: "¿A qué temperatura debe configurarse una alarma de congelación?" },
       { label: "Puente MQTT" },
+      { label: "Puente MQTT de Node-RED para ProbeHarbor" },
+      { label: "ProbeHarbor en Apple Home con Matter" },
     ],
   },
   "freeze-alarm-without-subscription": {
@@ -236,6 +239,9 @@ export default {
       { label: "ProbeHarbor frente a Temp Stick" },
       { label: "ProbeHarbor frente a Govee" },
       { label: "Planes y precios" },
+      { label: "ProbeHarbor vs SensorPush" },
+      { label: "ProbeHarbor vs YoLink" },
+      { label: "ProbeHarbor vs Shelly H&T" },
     ],
     sources: [
       { label: "Temp Stick: preguntas frecuentes" },
@@ -289,6 +295,7 @@ export default {
       { label: "Calculadora del tiempo de congelación de tuberías" },
       { label: "El tiempo hasta la congelación, explicado" },
       { label: "¿Conviene dejar gotear los grifos para que no se congelen las tuberías?" },
+      { label: "ProbeHarbor vs Tempest" },
     ],
     sources: [
       {
@@ -341,6 +348,8 @@ export default {
       { label: "¿Cómo vigilo a distancia la temperatura de una cabaña?" },
       { label: "¿A qué temperatura debe configurarse una alarma de congelación?" },
       { label: "Lista de control para la temporada de heladas" },
+      { label: "ProbeHarbor vs termostato Nest" },
+      { label: "ProbeHarbor vs termostato Ecobee" },
     ],
     sources: [{ label: "Frozen pipes: prevention and thawing (Cruz Roja Americana)" }],
   },

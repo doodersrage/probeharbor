@@ -29,9 +29,9 @@ describe("answers", () => {
   });
 
   it("finds answers that link to a page, then fills from fallbacks", () => {
-    const related = getAnswersRelatedTo("/compare/tempstick", ["freeze-alarm-temperature-setting"]);
+    const related = getAnswersRelatedTo("/compare/tempest", ["freeze-alarm-temperature-setting"]);
     expect(related.map((a) => a.slug)).toEqual([
-      "freeze-alarm-without-subscription",
+      "how-long-for-pipes-to-freeze",
       "freeze-alarm-temperature-setting",
     ]);
     expect(getAnswersRelatedTo("/nowhere", ["missing-slug"])).toEqual([]);
