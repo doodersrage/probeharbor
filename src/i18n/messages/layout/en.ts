@@ -70,7 +70,7 @@ const en = {
       terms: "Terms",
     },
     copyright: "Copyright © {year} ProbeHarbor. All rights reserved.",
-    englishOnlyNote: "Privacy, terms, and the HTTP API reference are in English.",
+    englishOnlyNote: "Privacy, terms, the HTTP API reference and some newer guides are in English.",
   },
 };
 

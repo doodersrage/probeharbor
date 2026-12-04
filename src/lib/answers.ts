@@ -321,6 +321,10 @@ export const answers: Answer[] = [
       { label: "ProbeHarbor vs SensorPush", href: "/compare/sensorpush" },
       { label: "ProbeHarbor vs YoLink", href: "/compare/yolink" },
       { label: "ProbeHarbor vs Shelly H&T", href: "/compare/shelly" },
+      {
+        label: "How do I get a phone alert from an ESP32 temperature sensor?",
+        href: "/answers/esp32-temperature-alert-phone",
+      },
     ],
     sources: [
       { label: "Temp Stick common questions", url: "https://tempstick.com/common-questions/" },
@@ -643,6 +647,10 @@ export const answers: Answer[] = [
         href: "/answers/home-assistant-freeze-alert",
       },
       { label: "ProbeHarbor vs YoLink", href: "/compare/yolink" },
+      {
+        label: "How do I get an alert when a sensor goes offline?",
+        href: "/answers/sensor-offline-alert",
+      },
     ],
   },
   {
@@ -762,6 +770,10 @@ export const answers: Answer[] = [
       {
         label: "How do I build a freeze alert with ESPHome?",
         href: "/answers/esphome-freeze-alert",
+      },
+      {
+        label: "Why does my DS18B20 read -127 or 85°C?",
+        href: "/answers/ds18b20-reads-minus-127-or-85",
       },
     ],
     sources: [
@@ -948,6 +960,249 @@ sensor:
       {
         label: "Frozen pipes: prevention and thawing (American Red Cross)",
         url: "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/frozen-pipes.html",
+      },
+    ],
+  },
+  {
+    slug: "ds18b20-reads-minus-127-or-85",
+    path: "/answers/ds18b20-reads-minus-127-or-85",
+    question: "Why does my DS18B20 read -127 or 85°C?",
+    description:
+      "-127°C means the sensor didn't answer; 85°C is its power-on value, so no conversion finished. Neither is a temperature. Causes, fixes, and how to filter them.",
+    shortAnswer:
+      "Neither is a real temperature. -127°C (-196.6°F) is the DallasTemperature library's error code for a sensor that didn't answer or sent corrupted data, usually wiring, the pull-up resistor, or power. 85°C (185°F) is the value the DS18B20 holds at power-on, so reading it means no temperature conversion finished, usually because the sensor lost power or was read too early.",
+    datePublished: "2026-12-04",
+    sections: [
+      {
+        heading: "What -127 means",
+        paragraphs: [
+          "The Arduino DallasTemperature library defines DEVICE_DISCONNECTED_C as -127 (-196.6°F). getTempC() returns it when it can't read the sensor: nothing answers on the 1-Wire bus, the data read back is all zeros, or its CRC check fails, even after retries. getTempCByIndex() also returns it when there is no sensor at that index.",
+          "The usual causes are a loose or swapped wire, a missing pull-up resistor on the data line, or the wrong data pin in the sketch. The library decides it is -127; the sensor never measured it.",
+        ],
+      },
+      {
+        heading: "What 85 means",
+        paragraphs: [
+          "The DS18B20 datasheet gives +85°C as the power-on reset value of the temperature register. Until the sensor completes a conversion, a read returns 85°C (185°F). Seeing it means the sensor restarted or never finished converting: a brown-out on the supply, a read before the conversion finished, or parasite power without the strong pull-up the datasheet requires during conversions.",
+          "A 12-bit conversion takes up to 750ms. The library waits for it by default; if you turned that off with setWaitForConversion(false), wait yourself before reading.",
+          "From DallasTemperature 4.0.6 (February 2026), the library recognises the power-on value and getTempC() reports it as -127 instead of 85. Older versions return 85. The ProbeHarbor probe firmware pins the 3.x library, so it can still see 85.",
+        ],
+      },
+      {
+        heading: "How to fix it",
+        paragraphs: [
+          "Wire the data line with a 4.7kΩ pull-up to the supply voltage (3.3V on an ESP32), as in the datasheet's circuits. Power the probe from VDD (three wires) rather than parasite mode, which needs a strong pull-up during every conversion.",
+          "Check the pin number in the sketch, and reseat or replace any screw terminals or joints on the probe cable.",
+          'In the sketch, treat both values as "no reading" and send nothing rather than sending them as temperatures:',
+        ],
+        code: `sensors.requestTemperatures();  // waits for the conversion by default
+float c = sensors.getTempCByIndex(0);
+if (c == DEVICE_DISCONNECTED_C) {  // -127: no answer or a bad CRC
+  Serial.println("DS18B20 not responding");
+  return;  // skip this reading
+}
+if (c == 85.0f) {  // power-on value: no conversion finished
+  Serial.println("DS18B20 returned its power-on value");
+  return;
+}`,
+      },
+      {
+        heading: "Why it matters for a freeze alarm",
+        paragraphs: [
+          "Sent as a temperature, -127°C looks like a deep freeze and fires every freeze alert. 85°C looks like a fire, and it would hide a real freeze. ProbeHarbor rejects both values at ingest (-196.6°F and 185°F, after unit conversion): they are not stored, and the alert check ignores them. The payload checker reports them as DS18B20 error values.",
+          "The ProbeHarbor Arduino sketches and the probe firmware skip -127 before sending.",
+          "A probe that only ever sends error values stops counting as reporting, so the device outage alert fires once the outage window passes. On a board with several probes, one failed probe doesn't trigger it while the others keep reporting.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I just filter out 85 in code?",
+        answer:
+          "Yes, for freeze monitoring: a real 85°C reading is far outside anything a pipe probe should see. Fix the cause as well, because a sensor that keeps returning its power-on value isn't measuring anything.",
+      },
+      {
+        question: "Why does it read -127 only some of the time?",
+        answer:
+          "Every read is checked with a CRC, and a read that fails it (after the library's retries) comes back as -127. Intermittent -127 means some reads arrive corrupted or not at all, which points at a marginal connection or a missing pull-up rather than a dead sensor.",
+      },
+    ],
+    related: [
+      {
+        label: "DS18B20 or DHT22: which sensor is better for freeze monitoring?",
+        href: "/answers/ds18b20-vs-dht22-freeze-sensor",
+      },
+      { label: "ESP32 freeze kit parts list", href: "/about/esp32-freeze-kit" },
+      { label: "Payload checker", href: "/payload-checker" },
+      {
+        label: "How do I get an alert when a sensor goes offline?",
+        href: "/answers/sensor-offline-alert",
+      },
+    ],
+    sources: [
+      {
+        label: "DS18B20 datasheet, 19-7487 Rev 6 (Analog Devices / Maxim), pages 6, 9 and 12",
+        url: "https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf",
+      },
+      {
+        label: "DallasTemperature 4.0.6 error codes (DallasTemperature.h)",
+        url: "https://github.com/milesburton/Arduino-Temperature-Control-Library/blob/v4.0.6/DallasTemperature.h",
+      },
+      {
+        label:
+          "DallasTemperature 4.0.6: getTempC, isConnected and the power-on check (DallasTemperature.cpp)",
+        url: "https://github.com/milesburton/Arduino-Temperature-Control-Library/blob/v4.0.6/DallasTemperature.cpp",
+      },
+      {
+        label: "ESP32 Bench: ProbeHarbor probe wiring and parts",
+        url: "https://esp32bench.dev/projects/probeharbor-probe/",
+      },
+    ],
+  },
+  {
+    slug: "esp32-temperature-alert-phone",
+    path: "/answers/esp32-temperature-alert-phone",
+    question: "How do I get a phone alert from an ESP32 temperature sensor?",
+    description:
+      "Have the ESP32 send readings to a service that watches them and alerts your phone by push, Telegram, ntfy, Pushover or SMS, including when the board goes quiet.",
+    shortAnswer:
+      "Send the readings, not the alert. Have the ESP32 post its temperature to a service that compares it with your threshold and messages your phone. That service can also tell you when the board stops reporting, which an ESP32 sending its own alerts can't. In ProbeHarbor, push, Telegram, ntfy, Pushover, Discord, Slack, Teams and email work on every plan; SMS and WhatsApp need Pro.",
+    datePublished: "2026-12-04",
+    sections: [
+      {
+        heading: "Why not send the alert from the ESP32 itself?",
+        paragraphs: [
+          "An ESP32 can call a messaging API directly, and for one sensor that works until the board itself fails. If it loses power or Wi-Fi, or crashes, it sends nothing, and nothing tells you. A power cut that stops the heat can stop the board too.",
+          "A server that expects readings can notice when they stop. In ProbeHarbor that is the device outage alert: it fires when a device has been silent for 2 hours (the default; you can set it as low as 30 minutes) and sends a recovery message when every device checks in again.",
+        ],
+      },
+      {
+        heading: "How it works with ProbeHarbor",
+        paragraphs: [
+          "Create a push device under Dashboard → Devices and give its ingest key to the board: the ProbeHarbor probe firmware, one of the Arduino sketches, ESPHome, or any code that can make an HTTPS POST. Each reading is checked against your alert settings as it arrives, and again on a 15-minute schedule.",
+          'Alerts start off: turn them on under Dashboard → Alerts, set the freeze threshold (34°F by default; measure at the pipe), turn on "Alert if a sensor stops reporting", and pick the channels below. Send a test alert to check the channel before you rely on it.',
+        ],
+      },
+      {
+        heading: "Which channel to pick",
+        paragraphs: [
+          "Push: notifications in a browser that supports Web Push, or in the ProbeHarbor Android app. Every plan.",
+          "Telegram: your own bot (from Telegram's BotFather) and your chat ID. Every plan. With a webhook secret set, the bot also answers /status, /snooze and /vacation from that chat.",
+          "ntfy: a topic on ntfy.sh, or on your own ntfy server. Pushover: your user key and an app token. Discord, Slack and Microsoft Teams: a webhook URL. Email is on by default. All on every plan.",
+          "SMS and WhatsApp (sent through Twilio) and outbound webhooks need Pro.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Which channel is most reliable for a freeze alert?",
+        answer:
+          "Use two. A phone channel such as push, Telegram or ntfy, plus email or SMS as a backup, means one provider's outage or a muted app doesn't swallow the alert.",
+      },
+      {
+        question: "Do I need Home Assistant?",
+        answer:
+          "No. The ESP32 can post straight to ProbeHarbor over HTTPS. If you already run Home Assistant, it can forward its sensors instead.",
+      },
+    ],
+    related: [
+      { label: "ESP32 freeze kit parts list", href: "/about/esp32-freeze-kit" },
+      {
+        label: "Will a Wi-Fi freeze alarm work during a power outage?",
+        href: "/answers/wifi-freeze-alarm-power-outage",
+      },
+      {
+        label: "Can I get a freeze alarm without a monthly subscription?",
+        href: "/answers/freeze-alarm-without-subscription",
+      },
+      {
+        label: "Why does my DS18B20 read -127 or 85°C?",
+        href: "/answers/ds18b20-reads-minus-127-or-85",
+      },
+      {
+        label: "How do I get an alert when a sensor goes offline?",
+        href: "/answers/sensor-offline-alert",
+      },
+    ],
+    sources: [
+      { label: "ntfy documentation", url: "https://docs.ntfy.sh/" },
+      { label: "Telegram Bot API", url: "https://core.telegram.org/bots/api" },
+      { label: "Pushover API", url: "https://pushover.net/api" },
+    ],
+  },
+  {
+    slug: "sensor-offline-alert",
+    path: "/answers/sensor-offline-alert",
+    question: "How do I get an alert when a sensor goes offline?",
+    description:
+      "A freeze sensor that stops reporting can't warn you. How offline alerts work, what counts as a reading, and the gaps to know, for ESP32 and Home Assistant.",
+    shortAnswer:
+      "Use a service that expects regular readings and alerts you when they stop. In ProbeHarbor, turn on \"Alert if a sensor stops reporting\": when a device hasn't reported for 2 hours (the default; 30 minutes at the shortest), you get a device outage alert, and a recovery message once every device is back. It is checked every 15 minutes, from ProbeHarbor's servers, so it still works when the power or internet at the property is down.",
+    datePublished: "2026-12-04",
+    sections: [
+      {
+        heading: "What counts as reporting",
+        paragraphs: [
+          "A push device (one that posts to ProbeHarbor) counts as reporting when a post contains at least one value ProbeHarbor stores. A post where every value is rejected, such as a DS18B20's -127, or that has no sensor values at all, is refused and doesn't count. So a probe that only sends error values goes silent, and the outage alert fires.",
+          "A pull feed (a URL ProbeHarbor polls) counts as reporting whenever the poll succeeds, even if a value in it is implausible and isn't stored.",
+        ],
+      },
+      {
+        heading: "When it fires, and how often",
+        paragraphs: [
+          "The check runs every 15 minutes for each household member with alerts turned on. Each outage is reported once, outage alerts are at most every 4 hours, and devices still offline are counted in the next one. A device that has never reported is named as such. Disabled devices and the demo feed are skipped.",
+          "Snooze doesn't pause outage alerts: a silent probe is exactly what you want to hear about while other alerts are paused. The recovery message is held while snoozed.",
+        ],
+      },
+      {
+        heading: "The gap: one probe on a working device",
+        paragraphs: [
+          "The outage alert watches devices, not individual sensors. If one probe on a multi-probe board fails while the others keep reporting, the device still counts as reporting, and no outage alert fires for that probe alone.",
+          "Its readings stop, and once its last reading is older than the outage window, freeze alerts no longer treat it as current. Where a missed pipe reading matters, give that probe its own device.",
+        ],
+      },
+      {
+        heading: "Home Assistant sensors",
+        paragraphs: [
+          "If Home Assistant pushes readings to ProbeHarbor (the thermaltrace.push service or a REST command), the outage alert covers Home Assistant and the internet connection: if either stops, readings stop. One sensor going unavailable while Home Assistant keeps posting others is the same gap as one failed probe above.",
+          "Don't let the template replace a missing value with a number. Home Assistant's float filter uses its default when the conversion fails, for example when a sensor reports unavailable, so float(0) would send 0°F: a false freeze reading instead of a gap. Use float(none) and send null: ProbeHarbor stores no reading for a flat key such as temp1 that is null.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What outage window should I use?",
+        answer:
+          "Long enough to ride out a router reboot, short enough to act. The 2-hour default suits most homes; a probe that reports every few minutes can use 30 minutes to an hour if you want to hear sooner.",
+      },
+      {
+        question: "Will I hear about it if the internet at home goes down?",
+        answer:
+          "Yes. To ProbeHarbor a home internet outage looks the same as a dead sensor, because readings stop arriving, and the alert is sent from ProbeHarbor's servers, not from your house.",
+      },
+    ],
+    related: [
+      {
+        label: "How do I get a phone alert from an ESP32 temperature sensor?",
+        href: "/answers/esp32-temperature-alert-phone",
+      },
+      {
+        label: "Will a Wi-Fi freeze alarm work during a power outage?",
+        href: "/answers/wifi-freeze-alarm-power-outage",
+      },
+      {
+        label: "How do I set up a freeze alert in Home Assistant?",
+        href: "/answers/home-assistant-freeze-alert",
+      },
+      {
+        label: "Why does my DS18B20 read -127 or 85°C?",
+        href: "/answers/ds18b20-reads-minus-127-or-85",
+      },
+    ],
+    sources: [
+      {
+        label: "Home Assistant: template types and conversion (float default)",
+        url: "https://www.home-assistant.io/docs/templating/types/",
       },
     ],
   },

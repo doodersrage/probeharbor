@@ -72,7 +72,8 @@ const de: LayoutMessages = {
       terms: "AGB",
     },
     copyright: "Copyright © {year} ProbeHarbor. Alle Rechte vorbehalten.",
-    englishOnlyNote: "Datenschutz, AGB und die HTTP-API-Referenz sind auf Englisch.",
+    englishOnlyNote:
+      "Datenschutz, AGB, die HTTP-API-Referenz und einige neuere Anleitungen sind auf Englisch.",
   },
 };
 

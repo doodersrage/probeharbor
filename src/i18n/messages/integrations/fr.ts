@@ -296,7 +296,7 @@ const fr: IntegrationsMessages = {
       "Auto-hébergé : remplacez l’hôte dans l’URL Telegraf. Avec VictoriaMetrics, vous pouvez remplacer la sortie par Prometheus remote write (exemple commenté dans la configuration).",
     grafanaTitle: "Grafana fonctionne toujours",
     grafanaCopyHtml:
-      'Vous préférez les tableaux de bord à une base de séries temporelles à long terme ? Importez <a class="text-link" href="/grafana/probeharbor-dashboard.json" download>probeharbor-dashboard.json</a> avec une source de données Prometheus pointant vers la même URL de métriques.',
+      'Vous préférez les tableaux de bord à une base de séries temporelles à long terme ? Importez <a class="text-link" href="/grafana/probeharbor-dashboard.json" download>probeharbor-dashboard.json</a> dans Grafana, avec une source de données Prometheus dont l’URL est le serveur Prometheus qui collecte l’URL des métriques, et non l’URL des métriques elle-même. Pas à pas : <a class="text-link" href="/integrations/grafana">guide Grafana</a> (en anglais).',
     faqTitle: "FAQ Influx",
     faqLede: "Collecte Telegraf, clés Pro et VictoriaMetrics.",
   },

@@ -245,6 +245,10 @@ export default {
       { label: "ProbeHarbor vs. SensorPush" },
       { label: "ProbeHarbor vs. YoLink" },
       { label: "ProbeHarbor vs. Shelly H&T" },
+      {
+        label:
+          "Wie bekomme ich eine Handy-Benachrichtigung von einem ESP32-Temperatursensor? (auf Englisch)",
+      },
     ],
     sources: [{ label: tempStickFaq }, { label: "GoveeLife Smart Thermometer R1" }],
   },
@@ -495,6 +499,7 @@ export default {
       { label: "Datenübertragung per Mobilfunk (Particle Boron)" },
       { label: "Wie richte ich einen Frostalarm in Home Assistant ein?" },
       { label: "ProbeHarbor vs. YoLink" },
+      { label: "Wie bekomme ich eine Warnung, wenn ein Sensor offline geht? (auf Englisch)" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -591,6 +596,7 @@ export default {
       { label: "Teileliste für das ESP32-Frost-Kit" },
       { label: "Wohin gehört ein Frostfühler im Kriechkeller?" },
       { label: "Wie baue ich einen Frostalarm mit ESPHome?" },
+      { label: "Warum zeigt mein DS18B20 -127 oder 85 °C an? (auf Englisch)" },
     ],
     sources: [
       { label: "Wasserdichter digitaler Temperatursensor DS18B20: technische Daten (Adafruit)" },

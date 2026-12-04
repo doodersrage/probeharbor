@@ -24,7 +24,7 @@ describe("integrationsHub", () => {
     expect(webhooks?.secondaryExternal).toBe(true);
 
     const grafana = INTEGRATION_CARDS.find((c) => c.id === "grafana");
-    expect(grafana?.href).toBe("/docs/api");
+    expect(grafana?.href).toBe("/integrations/grafana");
 
     const mqtt = INTEGRATION_CARDS.find((c) => c.id === "mqtt-bridge");
     expect(mqtt?.href).toBe("/about/mqtt-bridge");

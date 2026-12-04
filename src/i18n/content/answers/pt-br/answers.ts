@@ -245,6 +245,7 @@ export default {
       { label: "ProbeHarbor vs SensorPush" },
       { label: "ProbeHarbor vs YoLink" },
       { label: "ProbeHarbor vs Shelly H&T" },
+      { label: "Como recebo no celular um alerta de um sensor de temperatura ESP32? (em inglês)" },
     ],
     sources: [{ label: tempStickFaq }, { label: "GoveeLife Smart Thermometer R1" }],
   },
@@ -495,6 +496,7 @@ export default {
       { label: "Envio de dados por rede celular (Particle Boron)" },
       { label: "Como configurar um alerta de congelamento no Home Assistant?" },
       { label: "ProbeHarbor vs YoLink" },
+      { label: "Como recebo um alerta quando um sensor fica offline? (em inglês)" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -591,6 +593,7 @@ export default {
       { label: "Lista de peças do kit de congelamento com ESP32" },
       { label: "Onde colocar um sensor de congelamento no porão baixo?" },
       { label: "Como montar um alerta de congelamento com ESPHome?" },
+      { label: "Por que meu DS18B20 mostra -127 ou 85 °C? (em inglês)" },
     ],
     sources: [
       {

@@ -103,9 +103,9 @@ export const INTEGRATION_CARDS: IntegrationCard[] = [
     title: "Grafana & Prometheus",
     summary:
       "Scrape GET /api/v1/metrics with a dashboard API key; download bundled Grafana dashboard JSON from Dashboard → Share.",
-    href: "/docs/api",
+    href: "/integrations/grafana",
     tier: "Pro API key",
-    cta: "HTTP API (metrics)",
+    cta: "Grafana setup guide",
     secondaryHref: `${DEV_DOCS_BASE}/integrations/grafana`,
     secondaryLabel: "Grafana dashboard docs",
     secondaryExternal: true,

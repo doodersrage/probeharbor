@@ -98,6 +98,7 @@ export default {
       { label: "Envío de datos por red celular (Particle Boron)" },
       { label: "¿Cómo configuro una alerta de congelación en Home Assistant?" },
       { label: "ProbeHarbor vs YoLink" },
+      { label: "¿Cómo recibo una alerta cuando un sensor se desconecta? (en inglés)" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -197,6 +198,7 @@ export default {
       { label: "Lista de piezas del kit ESP32 contra heladas" },
       { label: "¿Dónde poner un sensor de congelación en el espacio bajo el piso?" },
       { label: "¿Cómo creo una alerta de congelación con ESPHome?" },
+      { label: "¿Por qué mi DS18B20 marca -127 u 85 °C? (en inglés)" },
     ],
     sources: [
       {

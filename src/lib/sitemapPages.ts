@@ -93,6 +93,7 @@ const STATIC_PUBLIC_PATHS = [
   "/integrations/node-red",
   "/integrations/automation",
   "/integrations/influx",
+  "/integrations/grafana",
   "/stories",
   "/answers",
 ] as const;

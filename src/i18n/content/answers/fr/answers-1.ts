@@ -241,6 +241,10 @@ export default {
       { label: "ProbeHarbor vs SensorPush" },
       { label: "ProbeHarbor vs YoLink" },
       { label: "ProbeHarbor vs Shelly H&T" },
+      {
+        label:
+          "Comment recevoir une alerte sur mon téléphone depuis un capteur de température ESP32 ? (en anglais)",
+      },
     ],
     sources: [
       { label: "Temp Stick : questions fréquentes" },

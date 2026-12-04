@@ -10,6 +10,13 @@ const fr: FreezeTimeCalculatorMessages = {
   lede: "Relevez un thermomètre dans l’espace maintenant, comparez avec un relevé précédent et voyez à peu près combien d’heures il reste avant d’atteindre votre seuil de gel au rythme de refroidissement actuel.",
   startFree: "Commencer gratuitement",
   howLongLink: "Combien de temps les canalisations mettent à geler",
+  howTitle: "Comment l’estimation est calculée",
+  howParagraphs: [
+    "Heures restantes = (température actuelle − seuil) ÷ degrés perdus par heure. Le rythme vient de vos deux relevés : la baisse de température entre les deux, divisée par le temps écoulé.",
+    "Exemple : un vide sanitaire affichait 6,5 °C il y a une heure et affiche 5 °C maintenant, et votre seuil est de 2 °C. Il perd 1,5 °C par heure et il reste 3 °C, donc l’estimation est de 2 heures.",
+    "Les deux relevés doivent être espacés d’au moins 15 minutes. Si l’espace se réchauffe, ou se refroidit de moins d’environ 0,03 °C par heure, il n’y a pas de compte à rebours, car la tendance n’atteint jamais le seuil. Au seuil ou en dessous, l’outil l’indique à la place.",
+    "Une ligne droite est un modèle volontairement simple. Un espace se refroidit plus lentement à mesure qu’il approche de la température extérieure, donc en fin de longue nuit le temps réel restant est en général plus long que l’estimation. Un chauffage qui s’allume et s’éteint peut fausser deux relevés espacés de quelques minutes : espacez-les sur un cycle complet.",
+  ],
   readingTitle: "Interpréter le résultat",
   readingIntro:
     "L’estimation suppose que l’espace continue de se refroidir au rythme mesuré. Servez-vous-en pour juger de l’urgence de la nuit : une heure ou deux, il faut agir maintenant ; un jour ou plus, revérifiez plus tard.",
@@ -39,6 +46,11 @@ const fr: FreezeTimeCalculatorMessages = {
       question: "Ce calcul peut-il se faire automatiquement ?",
       answer:
         "Oui. ProbeHarbor effectue le même calcul en continu à partir des relevés de votre capteur, quelle que soit l’offre, et l’affiche sous forme de compte à rebours avant le gel, avec une alerte quand l’espace atteint votre seuil.",
+    },
+    {
+      question: "Pourquoi aucune estimation ne s’affiche ?",
+      answer:
+        "Soit les relevés sont espacés de moins de 15 minutes, soit l’espace ne se refroidit pas : il se réchauffe, ou perd moins d’environ 0,03 °C par heure, donc une ligne droite n’atteint jamais votre seuil. Refaites un relevé plus tard et réessayez.",
     },
   ],
   calculator: {

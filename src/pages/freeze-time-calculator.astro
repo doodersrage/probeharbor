@@ -60,6 +60,13 @@ const schema = [
       locale={locale === "en" ? undefined : LOCALE_META[locale].intl}
     />
 
+    <section class="card" id="how-it-works">
+      <h2 class="card-title">{t.howTitle}</h2>
+      {t.howParagraphs.map((text, i) => (
+        <p class:list={[i === t.howParagraphs.length - 1 ? "mb-0" : "mb-3"]}>{text}</p>
+      ))}
+    </section>
+
     <section class="card">
       <h2 class="card-title">{t.readingTitle}</h2>
       <p class="mb-3">{t.readingIntro}</p>

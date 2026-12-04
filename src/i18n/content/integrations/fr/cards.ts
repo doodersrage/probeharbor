@@ -51,7 +51,7 @@ export default {
     summary:
       "Collectez GET /api/v1/metrics avec une clé API du dashboard ; téléchargez le JSON du tableau de bord Grafana fourni depuis Dashboard → Share.",
     tier: "Clé API Pro",
-    cta: "API HTTP (métriques)",
+    cta: "Guide Grafana (en anglais)",
     secondaryLabel: "Documentation du tableau de bord Grafana",
   },
   influx: {

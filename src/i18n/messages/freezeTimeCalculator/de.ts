@@ -10,6 +10,13 @@ const de: FreezeTimeCalculatorMessages = {
   lede: "Lies jetzt ein Thermometer im Raum ab, vergleiche es mit einem früheren Messwert und sieh, wie viele Stunden ungefähr bleiben, bis der Raum bei der aktuellen Abkühlrate deine Frostschwelle erreicht.",
   startFree: "Kostenlos starten",
   howLongLink: "Wie lange Rohre zum Einfrieren brauchen",
+  howTitle: "So wird die Schätzung berechnet",
+  howParagraphs: [
+    "Verbleibende Stunden = (Temperatur jetzt − Schwelle) ÷ verlorene Grad pro Stunde. Die Rate stammt aus deinen zwei Messwerten: wie stark die Temperatur zwischen ihnen gefallen ist, geteilt durch die Zeit dazwischen.",
+    "Beispiel: Ein Kriechkeller zeigte vor einer Stunde 6,5 °C und zeigt jetzt 5 °C, deine Schwelle ist 2 °C. Er verliert 1,5 °C pro Stunde und hat noch 3 °C Abstand, die Schätzung ist also 2 Stunden.",
+    "Die beiden Messwerte müssen mindestens 15 Minuten auseinanderliegen. Wird der Raum wärmer oder kühlt er um weniger als etwa 0,03 °C pro Stunde ab, gibt es keinen Countdown, weil der Trend die Schwelle nie erreicht. Liegt er schon an oder unter der Schwelle, sagt das Tool das stattdessen.",
+    "Eine gerade Linie ist bewusst ein einfaches Modell. Ein Raum kühlt langsamer ab, je näher er der Außentemperatur kommt, daher ist die tatsächlich verbleibende Zeit spät in einer langen Nacht meist länger als die Schätzung. Eine Heizung, die an- und ausgeht, kann zwei Messwerte im Abstand weniger Minuten irreführend machen: Lege sie über einen ganzen Zyklus.",
+  ],
   readingTitle: "Das Ergebnis lesen",
   readingIntro:
     "Die Schätzung geht davon aus, dass der Raum mit der gemessenen Rate weiter abkühlt. Nutze sie, um einzuschätzen, wie dringend es heute Nacht ist: Ein bis zwei Stunden heißt jetzt handeln, ein Tag oder mehr heißt später noch einmal nachsehen.",
@@ -39,6 +46,11 @@ const de: FreezeTimeCalculatorMessages = {
       question: "Geht das auch automatisch?",
       answer:
         "Ja. ProbeHarbor macht dieselbe Rechnung in jedem Tarif laufend aus den Messwerten deines Sensors und zeigt sie als Frost-Countdown-Uhr an, mit einem Alarm, sobald der Raum deine Schwelle erreicht.",
+    },
+    {
+      question: "Warum wird keine Schätzung angezeigt?",
+      answer:
+        "Entweder liegen die Messwerte weniger als 15 Minuten auseinander, oder der Raum kühlt nicht ab: Er wird wärmer oder verliert weniger als etwa 0,03 °C pro Stunde, sodass eine gerade Linie deine Schwelle nie erreicht. Miss später noch einmal und versuch es erneut.",
     },
   ],
   calculator: {

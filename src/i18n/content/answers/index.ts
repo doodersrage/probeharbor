@@ -1,5 +1,6 @@
 import { type Answer, answers, getAnswersRelatedTo } from "../../../lib/answers";
-import type { Locale } from "../../locales";
+import { DEFAULT_LOCALE, type Locale } from "../../locales";
+import { isEnglishOnlyPath } from "../../routes";
 import { type DeepPartial, translateList } from "../../translate";
 import { keyedOverlays } from "../collect";
 
@@ -8,8 +9,14 @@ export type AnswerOverlay = Record<string, DeepPartial<Answer>>;
 
 const overlays = () => keyedOverlays<DeepPartial<Answer>>("answers");
 
+/**
+ * Answers in `locale`. Answers not yet translated (English-only paths) are
+ * left out of other locales, so a Spanish page never lists an English title.
+ */
 export function getLocalizedAnswers(locale: Locale): Answer[] {
-  return translateList(locale, answers, overlays(), (a) => a.slug);
+  const available =
+    locale === DEFAULT_LOCALE ? answers : answers.filter((a) => !isEnglishOnlyPath(a.path));
+  return translateList(locale, available, overlays(), (a) => a.slug);
 }
 
 export function getLocalizedAnswer(slug: string, locale: Locale): Answer | undefined {

@@ -72,7 +72,8 @@ const es: LayoutMessages = {
       terms: "Términos",
     },
     copyright: "Copyright © {year} ProbeHarbor. Todos los derechos reservados.",
-    englishOnlyNote: "La privacidad, los términos y la referencia de la API HTTP están en inglés.",
+    englishOnlyNote:
+      "La privacidad, los términos, la referencia de la API HTTP y algunas guías nuevas están en inglés.",
   },
 };
 

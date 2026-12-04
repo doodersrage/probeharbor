@@ -98,6 +98,7 @@ export default {
       { label: "Transmission cellulaire (Particle Boron)" },
       { label: "Comment créer une alerte gel dans Home Assistant ?" },
       { label: "ProbeHarbor vs YoLink" },
+      { label: "Comment être alerté quand un capteur ne répond plus ? (en anglais)" },
     ],
   },
   "remote-cabin-temperature-monitoring": {
@@ -197,6 +198,7 @@ export default {
       { label: "Liste des pièces du kit antigel ESP32" },
       { label: "Où placer une sonde antigel dans un vide sanitaire ?" },
       { label: "Comment créer une alerte gel avec ESPHome ?" },
+      { label: "Pourquoi mon DS18B20 affiche-t-il -127 ou 85 °C ? (en anglais)" },
     ],
     sources: [
       {
