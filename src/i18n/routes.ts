@@ -5,7 +5,17 @@ import { DEFAULT_LOCALE, LOCALES, localizePath, type Locale } from "./locales";
  * Public pages that stay English-only. Legal text is binding in English, and
  * the HTTP API reference is code-heavy developer documentation.
  */
-const ENGLISH_ONLY_PATHS = new Set(["/privacy", "/terms", "/docs/api"]);
+const LEGAL_AND_API_PATHS = ["/privacy", "/terms", "/docs/api"];
+
+/**
+ * New pages published in English first. Each is translated once it earns
+ * search impressions; until then /es/… and the other locale URLs redirect to
+ * the English page, the sitemap lists it once, and it gets no hreflang.
+ * Remove a path from here when its translations land.
+ */
+export const UNTRANSLATED_PATHS: readonly string[] = ["/answers/ds18b20-reads-minus-127-or-85"];
+
+const ENGLISH_ONLY_PATHS = new Set([...LEGAL_AND_API_PATHS, ...UNTRANSLATED_PATHS]);
 
 /**
  * Sign-in pages served under a locale prefix too (/es/signin), so links from
@@ -28,7 +38,7 @@ export function getLocalizablePaths(): string[] {
   return [...getLocalizableSet()];
 }
 
-/** Legal pages and the API reference: always English. */
+/** Legal pages, the API reference and pages not yet translated: always English. */
 export function isEnglishOnlyPath(path: string): boolean {
   return ENGLISH_ONLY_PATHS.has(path);
 }

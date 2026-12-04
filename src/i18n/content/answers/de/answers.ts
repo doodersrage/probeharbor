@@ -591,6 +591,7 @@ export default {
       { label: "Teileliste für das ESP32-Frost-Kit" },
       { label: "Wohin gehört ein Frostfühler im Kriechkeller?" },
       { label: "Wie baue ich einen Frostalarm mit ESPHome?" },
+      { label: "Warum zeigt mein DS18B20 -127 oder 85 °C an? (auf Englisch)" },
     ],
     sources: [
       { label: "Wasserdichter digitaler Temperatursensor DS18B20: technische Daten (Adafruit)" },

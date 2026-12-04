@@ -591,6 +591,7 @@ export default {
       { label: "Lista de peças do kit de congelamento com ESP32" },
       { label: "Onde colocar um sensor de congelamento no porão baixo?" },
       { label: "Como montar um alerta de congelamento com ESPHome?" },
+      { label: "Por que meu DS18B20 mostra -127 ou 85 °C? (em inglês)" },
     ],
     sources: [
       {

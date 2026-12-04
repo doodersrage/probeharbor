@@ -197,6 +197,7 @@ export default {
       { label: "Lista de piezas del kit ESP32 contra heladas" },
       { label: "¿Dónde poner un sensor de congelación en el espacio bajo el piso?" },
       { label: "¿Cómo creo una alerta de congelación con ESPHome?" },
+      { label: "¿Por qué mi DS18B20 marca -127 u 85 °C? (en inglés)" },
     ],
     sources: [
       {

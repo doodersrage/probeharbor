@@ -763,6 +763,10 @@ export const answers: Answer[] = [
         label: "How do I build a freeze alert with ESPHome?",
         href: "/answers/esphome-freeze-alert",
       },
+      {
+        label: "Why does my DS18B20 read -127 or 85°C?",
+        href: "/answers/ds18b20-reads-minus-127-or-85",
+      },
     ],
     sources: [
       {
@@ -948,6 +952,97 @@ sensor:
       {
         label: "Frozen pipes: prevention and thawing (American Red Cross)",
         url: "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/frozen-pipes.html",
+      },
+    ],
+  },
+  {
+    slug: "ds18b20-reads-minus-127-or-85",
+    path: "/answers/ds18b20-reads-minus-127-or-85",
+    question: "Why does my DS18B20 read -127 or 85°C?",
+    description:
+      "-127°C means the sensor didn't answer; 85°C is its power-on value, so no conversion finished. Neither is a temperature. Causes, fixes, and how to filter them.",
+    shortAnswer:
+      "Neither is a real temperature. -127°C (-196.6°F) is the DallasTemperature library's error code for a sensor that didn't answer or sent corrupted data, usually wiring, the pull-up resistor, or power. 85°C (185°F) is the value the DS18B20 holds at power-on, so reading it means no temperature conversion finished, usually because the sensor lost power or was read too early.",
+    datePublished: "2026-12-04",
+    sections: [
+      {
+        heading: "What -127 means",
+        paragraphs: [
+          "The Arduino DallasTemperature library defines DEVICE_DISCONNECTED_C as -127 (-196.6°F). getTempC() returns it when it can't read the sensor: nothing answers on the 1-Wire bus, the data read back is all zeros, or its CRC check fails, even after retries. getTempCByIndex() also returns it when there is no sensor at that index.",
+          "The usual causes are a loose or swapped wire, a missing pull-up resistor on the data line, or the wrong data pin in the sketch. The library decides it is -127; the sensor never measured it.",
+        ],
+      },
+      {
+        heading: "What 85 means",
+        paragraphs: [
+          "The DS18B20 datasheet gives +85°C as the power-on reset value of the temperature register. Until the sensor completes a conversion, a read returns 85°C (185°F). Seeing it means the sensor restarted or never finished converting: a brown-out on the supply, a read before the conversion finished, or parasite power without the strong pull-up the datasheet requires during conversions.",
+          "A 12-bit conversion takes up to 750ms. The library waits for it by default; if you turned that off with setWaitForConversion(false), wait yourself before reading.",
+          "From DallasTemperature 4.0.6 (February 2026), the library recognises the power-on value and getTempC() reports it as -127 instead of 85. Older versions return 85. The ProbeHarbor probe firmware pins the 3.x library, so it can still see 85.",
+        ],
+      },
+      {
+        heading: "How to fix it",
+        paragraphs: [
+          "Wire the data line with a 4.7kΩ pull-up to the supply voltage (3.3V on an ESP32), as in the datasheet's circuits. Power the probe from VDD (three wires) rather than parasite mode, which needs a strong pull-up during every conversion.",
+          "Check the pin number in the sketch, and reseat or replace any screw terminals or joints on the probe cable.",
+          'In the sketch, treat both values as "no reading" and send nothing rather than sending them as temperatures:',
+        ],
+        code: `sensors.requestTemperatures();  // waits for the conversion by default
+float c = sensors.getTempCByIndex(0);
+if (c == DEVICE_DISCONNECTED_C) {  // -127: no answer or a bad CRC
+  Serial.println("DS18B20 not responding");
+  return;  // skip this reading
+}
+if (c == 85.0f) {  // power-on value: no conversion finished
+  Serial.println("DS18B20 returned its power-on value");
+  return;
+}`,
+      },
+      {
+        heading: "Why it matters for a freeze alarm",
+        paragraphs: [
+          "Sent as a temperature, -127°C looks like a deep freeze and fires every freeze alert. 85°C looks like a fire, and it would hide a real freeze. ProbeHarbor rejects both values at ingest (-196.6°F and 185°F, after unit conversion): they are not stored, and the alert check ignores them. The payload checker reports them as DS18B20 error values.",
+          "The ProbeHarbor Arduino sketches and the probe firmware skip -127 before sending.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I just filter out 85 in code?",
+        answer:
+          "Yes, for freeze monitoring: a real 85°C reading is far outside anything a pipe probe should see. Fix the cause as well, because a sensor that keeps returning its power-on value isn't measuring anything.",
+      },
+      {
+        question: "Why does it read -127 only some of the time?",
+        answer:
+          "Every read is checked with a CRC, and a read that fails it (after the library's retries) comes back as -127. Intermittent -127 means some reads arrive corrupted or not at all, which points at a marginal connection or a missing pull-up rather than a dead sensor.",
+      },
+    ],
+    related: [
+      {
+        label: "DS18B20 or DHT22: which sensor is better for freeze monitoring?",
+        href: "/answers/ds18b20-vs-dht22-freeze-sensor",
+      },
+      { label: "ESP32 freeze kit parts list", href: "/about/esp32-freeze-kit" },
+      { label: "Payload checker", href: "/payload-checker" },
+    ],
+    sources: [
+      {
+        label: "DS18B20 datasheet, 19-7487 Rev 6 (Analog Devices / Maxim), pages 6, 9 and 12",
+        url: "https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf",
+      },
+      {
+        label: "DallasTemperature 4.0.6 error codes (DallasTemperature.h)",
+        url: "https://github.com/milesburton/Arduino-Temperature-Control-Library/blob/v4.0.6/DallasTemperature.h",
+      },
+      {
+        label:
+          "DallasTemperature 4.0.6: getTempC, isConnected and the power-on check (DallasTemperature.cpp)",
+        url: "https://github.com/milesburton/Arduino-Temperature-Control-Library/blob/v4.0.6/DallasTemperature.cpp",
+      },
+      {
+        label: "ESP32 Bench: ProbeHarbor probe wiring and parts",
+        url: "https://esp32bench.dev/projects/probeharbor-probe/",
       },
     ],
   },

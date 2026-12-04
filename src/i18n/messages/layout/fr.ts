@@ -73,7 +73,7 @@ const fr: LayoutMessages = {
     },
     copyright: "Copyright © {year} ProbeHarbor. Tous droits réservés.",
     englishOnlyNote:
-      "La politique de confidentialité, les conditions et la référence de l’API HTTP sont en anglais.",
+      "La politique de confidentialité, les conditions, la référence de l’API HTTP et certains guides récents sont en anglais.",
   },
 };
 

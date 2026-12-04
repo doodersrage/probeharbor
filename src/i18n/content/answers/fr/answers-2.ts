@@ -197,6 +197,7 @@ export default {
       { label: "Liste des pièces du kit antigel ESP32" },
       { label: "Où placer une sonde antigel dans un vide sanitaire ?" },
       { label: "Comment créer une alerte gel avec ESPHome ?" },
+      { label: "Pourquoi mon DS18B20 affiche-t-il -127 ou 85 °C ? (en anglais)" },
     ],
     sources: [
       {
