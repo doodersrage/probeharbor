@@ -27,7 +27,7 @@ Leak, power, and motion sensors haven't been checked through a controller yet.
 ## Install
 
 1. Install [Matterbridge](https://matterbridge.io/)
-2. Clone `https://github.com/doodersrage/probeharbor-matter`, `npm install && npm run build`, then `matterbridge --add .`
+2. Clone `https://github.com/doodersrage/probeharbor-matter`, `npm install && npm link matterbridge && npm run build`, then `matterbridge --add .` (`npm link matterbridge` uses the Matterbridge already installed on the host; the plugin doesn't list it as a dependency because Matterbridge refuses plugins that do)
 3. Create a **family live** share link under Dashboard → Share (Free includes one)
 4. Paste the token into plugin config (`host` defaults to `https://probeharbor.dev`)
 5. Pair the Matterbridge QR code in Apple Home / Google Home / Alexa
