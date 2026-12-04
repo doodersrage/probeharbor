@@ -87,15 +87,16 @@ const transferTargets = userHouseholds.households.filter(
   (h) => h.household_id !== household.householdId,
 );
 
-const thermostatConnections =
-  entitlements.canUseThermostatIntegration && household.householdId
-    ? await listConnectionsForHousehold(household.householdId)
-    : [];
+// Connections are listed on any plan so they can be disconnected after a
+// downgrade; live readings (which use the stored token) are Pro only (#17).
+const thermostatConnections = household.householdId
+  ? await listConnectionsForHousehold(household.householdId)
+  : [];
 const availableThermostatProviders = listConfiguredThermostatProviders();
 const thermostatConnectionsWithSnapshots = await Promise.all(
   thermostatConnections.map(async (connection) => {
     const result =
-      household.householdId
+      entitlements.canUseThermostatIntegration && household.householdId
         ? await fetchThermostatContextWithStatus(household.householdId, connection.provider, locale)
         : { snapshot: null };
     return {

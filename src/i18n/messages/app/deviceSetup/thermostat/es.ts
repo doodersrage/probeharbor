@@ -50,6 +50,9 @@ const es: DeviceSetupThermostatMessages = {
     connect: "Conectar",
     unavailable: "No disponible",
     ownerOnly: "Solo propietario/miembro",
+    connectedStatus: "Conectado",
+    planLapsedNote:
+      "Las lecturas del termostato requieren Pro, así que no se muestran aquí. Propietarios y miembros pueden desconectarlo en cualquier momento.",
   },
 };
 

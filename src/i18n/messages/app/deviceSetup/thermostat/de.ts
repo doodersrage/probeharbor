@@ -51,6 +51,9 @@ const de: DeviceSetupThermostatMessages = {
     connect: "Verbinden",
     unavailable: "Nicht verfügbar",
     ownerOnly: "Nur Eigentümer/Mitglieder",
+    connectedStatus: "Verbunden",
+    planLapsedNote:
+      "Thermostat-Messwerte erfordern Pro und werden deshalb hier nicht angezeigt. Eigentümer und Mitglieder können die Verbindung jederzeit trennen.",
   },
 };
 

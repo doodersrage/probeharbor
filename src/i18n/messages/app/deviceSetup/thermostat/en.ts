@@ -52,6 +52,9 @@ const en = {
     connect: "Connect",
     unavailable: "Unavailable",
     ownerOnly: "Owner/member only",
+    connectedStatus: "Connected",
+    planLapsedNote:
+      "Thermostat readings need Pro, so they aren't shown here. Owners and members can disconnect it at any time.",
   },
 };
 

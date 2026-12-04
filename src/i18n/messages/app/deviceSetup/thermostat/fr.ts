@@ -50,6 +50,9 @@ const fr: DeviceSetupThermostatMessages = {
     connect: "Connecter",
     unavailable: "Indisponible",
     ownerOnly: "Propriétaire/membre uniquement",
+    connectedStatus: "Connecté",
+    planLapsedNote:
+      "Les relevés du thermostat nécessitent Pro, ils ne sont donc pas affichés ici. Propriétaires et membres peuvent le déconnecter à tout moment.",
   },
 };
 

@@ -9,6 +9,7 @@ import { fmt, getLocale } from "../i18n";
 import { deviceSetupThermostatMessages } from "../i18n/messages/app/deviceSetup/thermostat";
 import { formatTemperature } from "../lib/temperatureFormat";
 import { formatThermostatBrands } from "../lib/thermostatPrompts";
+import { thermostatCardView } from "../lib/thermostatCard";
 
 interface Props {
   entitled: boolean;
@@ -37,14 +38,17 @@ const PROVIDER_LABEL: Record<ThermostatProvider, string> = {
   ecobee: "Ecobee",
 };
 
-const ALL_PROVIDERS: ThermostatProvider[] = ["ecobee", "nest"];
-
-/** Show configured providers, plus any already-connected ones (so disconnect stays available). */
-const visibleProviders = ALL_PROVIDERS.filter(
-  (provider) =>
-    availableProviders.includes(provider) ||
-    connections.some((c) => c.provider === provider),
+/**
+ * Pro: configured providers plus any already connected. Not on Pro: only
+ * existing connections (no readings), so they can always be disconnected
+ * after a downgrade; Connect stays Pro-only (issue #17).
+ */
+const view = thermostatCardView(
+  entitled,
+  availableProviders,
+  connections.map((c) => c.provider),
 );
+const visibleProviders = view.kind === "full" ? view.providers : [];
 
 const connectedThermostat = entitled
   ? Astro.url.searchParams.get("thermostat_connected")
@@ -63,12 +67,20 @@ function formatMode(mode: string | null): string | null {
   return t.modes[mode.toLowerCase()] ?? mode.charAt(0).toUpperCase() + mode.slice(1).toLowerCase();
 }
 
-const showCard = entitled
-  ? visibleProviders.length > 0
-  : availableProviders.length > 0;
+/** Confirm a disconnect even when the card then turns into the upgrade prompt or hides. */
+const disconnectedWithoutPlan = (() => {
+  if (entitled) return null;
+  const value = Astro.url.searchParams.get("thermostat_disconnected");
+  return value === "nest" || value === "ecobee" ? PROVIDER_LABEL[value] : null;
+})();
 ---
-{showCard && (
-  entitled ? (
+{disconnectedWithoutPlan && (
+  <p class="text-sm text-[var(--color-text-muted)] mb-4" role="status">
+    {fmt(t.disconnected, { provider: disconnectedWithoutPlan })}
+  </p>
+)}
+{view.kind !== "hidden" && (
+  view.kind === "full" ? (
     <DashboardCard id="thermostat-integration">
       <h2 class="card-title">{t.title}</h2>
       <p class="card-subtitle mb-4">{t.intro}</p>
@@ -151,10 +163,36 @@ const showCard = entitled
       </div>
     </DashboardCard>
   ) : (
-    <UpgradeNudge
-      feature="thermostat_integration"
-      tier={tier}
-      params={{ brands: formatThermostatBrands(availableProviders, getLocale(Astro)) ?? "" }}
-    />
+    <>
+      {view.kind === "connectedWithoutPlan" && (
+        <DashboardCard id="thermostat-integration">
+          <h2 class="card-title">{t.title}</h2>
+          <p class="card-subtitle mb-4">{t.planLapsedNote}</p>
+          <div class="space-y-4">
+            {view.providers.map((provider) => (
+              <div class="flex items-center justify-between gap-4 rounded-lg border border-[var(--color-border)] p-3">
+                <div>
+                  <p class="mb-0 font-medium">{PROVIDER_LABEL[provider]}</p>
+                  <p class="mb-0 text-sm text-[var(--color-text-muted)]">{t.connectedStatus}</p>
+                </div>
+                {canManage && (
+                  <form action={`/api/integrations/${provider}/disconnect`} method="post">
+                    <input type="hidden" name="redirect" value={THERMOSTAT_CARD_PATH} />
+                    <button type="submit" class="btn-secondary">{t.disconnect}</button>
+                  </form>
+                )}
+              </div>
+            ))}
+          </div>
+        </DashboardCard>
+      )}
+      {(view.kind === "upgrade" || (view.kind === "connectedWithoutPlan" && view.showUpgrade)) && (
+        <UpgradeNudge
+          feature="thermostat_integration"
+          tier={tier}
+          params={{ brands: formatThermostatBrands(availableProviders, getLocale(Astro)) ?? "" }}
+        />
+      )}
+    </>
   )
 )}

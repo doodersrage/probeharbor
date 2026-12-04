@@ -50,6 +50,9 @@ const ptBr: DeviceSetupThermostatMessages = {
     connect: "Conectar",
     unavailable: "Indisponível",
     ownerOnly: "Só proprietário/membro",
+    connectedStatus: "Conectado",
+    planLapsedNote:
+      "As leituras do termostato exigem o Pro, por isso não aparecem aqui. Proprietários e membros podem desconectá-lo a qualquer momento.",
   },
 };
 
