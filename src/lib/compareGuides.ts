@@ -904,14 +904,14 @@ export const compareGuides: CompareGuide[] = [
     slug: "shelly",
     path: "/compare/shelly",
     title: "ProbeHarbor vs Shelly H&T",
-    seoTitle: "Shelly H&T for freeze alerts: limits and alternatives",
-    headline: "ProbeHarbor vs Shelly H&T Gen3 for freeze alerts",
+    seoTitle: "Shelly H&T in a freezing garage? Build a DIY pipe probe",
+    headline: "Shelly H&T Gen3 vs a DIY freeze probe for unheated spaces",
     description:
-      "Shelly H&T Gen3 is a good $40.99 room sensor, but Shelly rates it for 32–105°F, so it is not built for a freezing garage. How a pipe probe differs.",
+      "Shelly rates the H&T Gen3 for 32–105°F, so it isn't built for a garage that freezes. A $25 ESP32 pipe probe is. What each covers, build steps, and limits.",
     competitor: "Shelly H&T",
     summary:
-      "The Shelly H&T Gen3 is a tidy $40.99 Wi‑Fi room sensor with a display, MQTT, and webhooks. Shelly rates it for 32°F to 105°F, though, which rules it out for spaces that actually freeze. ProbeHarbor uses a probe rated far below freezing, mounted on the pipe.",
-    lede: "The Shelly H&T Gen3 costs $40.99, runs about a year on four AA batteries or from USB‑C, shows temperature and humidity on an e-paper display, and speaks Wi‑Fi, MQTT, and webhooks. It is a good sensor for a heated room. Shelly lists its ambient working temperature as 0°C to 40°C (32°F to 105°F) and 30–70% humidity, so an unheated garage or crawlspace in a cold snap is outside what it is rated for. ProbeHarbor is built for those spaces: a waterproof DS18B20 probe rated to −67°F on the pipe, with freeze, leak, and outage alerts and forecast warnings. If you already run Shelly gear indoors, its readings can reach ProbeHarbor through Home Assistant or MQTT.",
+      "The Shelly H&T Gen3 is a tidy Wi‑Fi room sensor with an e-paper display, MQTT, and webhooks, but Shelly rates it for 32°F to 105°F, which rules it out for spaces that actually freeze. A DIY ESP32 with a probe rated far below freezing, on the pipe, is built for that job.",
+    lede: "The Shelly H&T Gen3 runs about a year on four AA batteries or from USB‑C, shows temperature and humidity on an e-paper display, and speaks Wi‑Fi, MQTT, and webhooks; Shelly Cloud can send push and email notifications when it goes offline or its battery runs low. It is a good sensor for a heated room. Shelly lists its operating range as 0°C to 40°C (32°F to 105°F) and 30–70% humidity, though, so an unheated garage or crawlspace in a cold snap is outside what it is rated for. The DIY answer is an ESP32 with a waterproof DS18B20 probe, rated to −67°F, on the pipe, reporting to ProbeHarbor. Shelly sensors in heated rooms can still feed ProbeHarbor through Home Assistant.",
     whenProbeHarbor: [
       "The space can drop below 32°F, which is outside the Shelly H&T's rated range",
       "You want the reading at the pipe, under the insulation, not the air in the room",
@@ -920,9 +920,22 @@ export const compareGuides: CompareGuide[] = [
     ],
     whenOther: [
       "You are monitoring a heated room: a basement, utility room, or living space",
-      "You want a battery sensor with a display and no wiring",
-      "You already use the Shelly app, Home Assistant, or MQTT and will build the alert yourself",
-      "Humidity in a conditioned space matters more than pipe temperature",
+      "You want a finished battery sensor with a display and no wiring",
+      "You already use Home Assistant or MQTT and will write the temperature automation yourself",
+      "Offline and low-battery notifications from Shelly Cloud are enough",
+    ],
+    diySteps: [
+      'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts.',
+      'Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta), which sends your Wi‑Fi and device key over USB and confirms the first reading.',
+      "Strap the probe to the coldest pipe, under the insulation if there is any, and keep the board somewhere drier and warmer than the probe.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert, so a dead board or a Wi‑Fi drop is reported too.",
+      'Keep your Shelly H&Ts in heated rooms. Home Assistant\'s Shelly integration reads them locally, and <code>thermaltrace.push</code> can send those readings to ProbeHarbor too (see the <a class="text-link" href="/integrations/home-assistant#push">Home Assistant guide</a>).',
+    ],
+    limitations: [
+      "No display at the sensor: you read the probe in the app or dashboard.",
+      "The board needs USB power; the H&T runs about a year on AA batteries.",
+      "No humidity unless you add a DHT22; the H&T measures both.",
+      "SMS and webhook alerts need Pro ($10 a month).",
     ],
     rows: [
       {
@@ -930,7 +943,6 @@ export const compareGuides: CompareGuide[] = [
         probeharbor: "DIY: ESP32 / Pico / Arduino + DS18B20 or DHT22",
         other: "Finished Wi‑Fi sensor with e-paper display",
       },
-      { capability: "Up-front cost", probeharbor: "About $25 in parts per probe", other: "$40.99" },
       {
         capability: "Rated working temperature",
         probeharbor: "DS18B20 probe: −67°F to 257°F",
@@ -947,9 +959,15 @@ export const compareGuides: CompareGuide[] = [
         other: "4 AA batteries (about 1 year) or USB‑C",
       },
       {
+        capability: "Alerts",
+        probeharbor: "Freeze threshold by email, push, chat apps; SMS on Pro; outage alert",
+        other:
+          "Shelly Cloud: offline and low-battery push or email; temperature thresholds via Actions",
+      },
+      {
         capability: "Local integrations",
         probeharbor: "Home Assistant (HACS), ESPHome, MQTT bridge",
-        other: "MQTT and webhooks (URL actions)",
+        other: "MQTT and webhooks (URL actions); Home Assistant integration",
       },
       {
         capability: "Leak / flood contacts",
@@ -961,25 +979,33 @@ export const compareGuides: CompareGuide[] = [
       {
         question: "Can a Shelly H&T be used in an unheated garage?",
         answer:
-          "Shelly lists the H&T Gen3's ambient working temperature as 0°C to 40°C (32°F to 105°F). A garage that drops below freezing is outside that range, so it is the wrong tool for a freeze alarm there.",
+          "Shelly lists the H&T Gen3's operating temperature as 0°C to 40°C (32°F to 105°F). A garage that drops below freezing is outside that range, so it is the wrong tool for a freeze alarm there.",
+      },
+      {
+        question: "Does the Shelly H&T send temperature alerts?",
+        answer:
+          "Shelly Cloud has push and email toggles for offline, low battery, and device problems. Over- or under-temperature is set up as an Action that calls a web address when a threshold is crossed, and Shelly notes that Actions need an internet connection.",
       },
       {
         question: "Can a Shelly device send readings to ProbeHarbor?",
         answer:
-          "Yes. The simplest route for an H&T is through Home Assistant or MQTT, which ProbeHarbor has an integration and a bridge recipe for. The ESPHome and Shelly recipes guide at probeharbor.dev/about/esphome-shelly-recipes covers posting directly from Shelly Plus and Gen2 modules.",
-      },
-      {
-        question: "Is a Shelly H&T cheaper than a ProbeHarbor probe?",
-        answer:
-          "No. The H&T Gen3 is $40.99; an ESP32 with a waterproof DS18B20 is about $25 in parts. The Shelly is finished and battery powered, which is what the extra money buys.",
+          "Yes. The simplest route for an H&T is through Home Assistant, whose Shelly integration reads it locally, then the thermaltrace.push service. The ESPHome and Shelly recipes guide at probeharbor.dev/about/esphome-shelly-recipes covers posting directly from Shelly Plus and Gen2 modules.",
       },
     ],
     sources: {
-      checkedOn: "October 2026",
+      checkedOn: "December 2026",
       links: [
         {
-          label: "Shelly H&T Gen3 product page and specifications ($40.99)",
-          url: "https://us.shelly.com/products/shelly-h-t-gen3-matte-white",
+          label: "Shelly H&T Gen3 specifications (Shelly knowledge base)",
+          url: "https://kb.shelly.cloud/knowledge-base/shelly-h-t-gen3",
+        },
+        {
+          label: "Shelly H&T Gen3 notifications and actions",
+          url: "https://kb.shelly.cloud/knowledge-base/shelly-h-t-gen3-device-smart-control",
+        },
+        {
+          label: "Home Assistant: Shelly integration",
+          url: "https://www.home-assistant.io/integrations/shelly/",
         },
         {
           label: "Waterproof DS18B20 technical specs (Adafruit)",

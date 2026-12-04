@@ -817,13 +817,13 @@ export default {
   },
   shelly: {
     title: "ProbeHarbor vs Shelly H&T",
-    seoTitle: "Shelly H&T para alertas de helada: límites y alternativas",
-    headline: "ProbeHarbor vs Shelly H&T Gen3 para alertas de helada",
+    seoTitle: "¿Shelly H&T en un garaje que se congela? Monta una sonda casera",
+    headline: "Shelly H&T Gen3 vs una sonda casera contra heladas para espacios sin calefacción",
     description:
-      "El Shelly H&T Gen3 es un buen sensor de ambiente de 40,99 US$, pero su rango es 0–40 °C: no sirve en un garaje que se congela. Así se diferencia una sonda.",
+      "Shelly especifica el H&T Gen3 para 0–40 °C, así que no sirve en un garaje que se congela. Una sonda ESP32 de 25 US$ en la tubería sí. Pasos y límites.",
     summary:
-      "El Shelly H&T Gen3 es un sensor Wi‑Fi de ambiente bien hecho de 40,99 US$, con pantalla, MQTT y webhooks. Pero Shelly lo especifica para 0 °C a 40 °C (32 °F a 105 °F), lo que lo descarta para espacios que de verdad se congelan. ProbeHarbor usa una sonda especificada muy por debajo de cero, montada sobre la tubería.",
-    lede: "El Shelly H&T Gen3 cuesta 40,99 US$, funciona alrededor de un año con cuatro pilas AA o por USB‑C, muestra la temperatura y la humedad en una pantalla de tinta electrónica y habla Wi‑Fi, MQTT y webhooks. Es un buen sensor para una habitación con calefacción. Shelly indica una temperatura ambiente de funcionamiento de 0 °C a 40 °C (32 °F a 105 °F) y una humedad del 30–70 %, así que un garaje o sótano sin calefacción durante una ola de frío queda fuera de su rango. ProbeHarbor está hecho para esos espacios: una sonda DS18B20 impermeable especificada hasta −55 °C (−67 °F) sobre la tubería, con alertas de helada, fugas y desconexión, y avisos por pronóstico. Si ya usas dispositivos Shelly en interiores, sus lecturas pueden llegar a ProbeHarbor a través de Home Assistant o MQTT.",
+      "El Shelly H&T Gen3 es un sensor Wi‑Fi de ambiente bien hecho, con pantalla de tinta electrónica, MQTT y webhooks, pero Shelly lo especifica para 0 °C a 40 °C, lo que lo descarta para espacios que de verdad se congelan. Un ESP32 casero con una sonda clasificada muy por debajo de cero, en la tubería, está hecho para eso.",
+    lede: "El Shelly H&T Gen3 funciona alrededor de un año con cuatro pilas AA o por USB‑C, muestra temperatura y humedad en una pantalla de tinta electrónica y habla Wi‑Fi, MQTT y webhooks; Shelly Cloud puede enviar notificaciones push y por correo cuando se desconecta o se le agotan las pilas. Es un buen sensor para una sala con calefacción. Pero Shelly indica un rango de funcionamiento de 0 °C a 40 °C y 30–70 % de humedad, así que un garaje o sótano sin calefacción en una ola de frío queda fuera de su clasificación. La solución casera es un ESP32 con una sonda DS18B20 impermeable, clasificada hasta −55 °C, en la tubería, que envía a ProbeHarbor. Los Shelly de las salas con calefacción pueden seguir enviando a ProbeHarbor a través de Home Assistant.",
     whenProbeHarbor: [
       "El espacio puede bajar de 0 °C (32 °F), fuera del rango especificado del Shelly H&T",
       "Quieres la lectura en la tubería, bajo el aislamiento, no la del aire de la habitación",
@@ -831,10 +831,23 @@ export default {
       "Quieres que los miembros del hogar reciban las alertas mediante invitaciones al hogar",
     ],
     whenOther: [
-      "Vigilas una habitación con calefacción: un sótano acondicionado, un cuarto de servicio o la vivienda",
-      "Quieres un sensor a pilas con pantalla y sin cables",
-      "Ya usas la app de Shelly, Home Assistant o MQTT y vas a crear la alerta tú mismo",
-      "La humedad de un espacio climatizado te importa más que la temperatura de las tuberías",
+      "Vigilas una sala con calefacción: un sótano, un cuarto de servicio o la vivienda",
+      "Quieres un sensor a pilas terminado, con pantalla y sin cables",
+      "Ya usas Home Assistant o MQTT y escribirás tú la automatización de temperatura",
+      "Te bastan las notificaciones de desconexión y batería baja de Shelly Cloud",
+    ],
+    diySteps: [
+      'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas.',
+      'Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta), que envía tu Wi‑Fi y la clave del dispositivo por USB y confirma la primera lectura.',
+      "Sujeta la sonda a la tubería más fría, bajo el aislante si lo hay, y deja la placa en un sitio más seco y templado que la sonda.",
+      "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída, para que también se avise si la placa o el Wi‑Fi dejan de responder.",
+      'Deja tus Shelly H&T en las salas con calefacción. La integración Shelly de Home Assistant los lee en local, y <code>thermaltrace.push</code> puede enviar esas lecturas a ProbeHarbor (ver la <a class="text-link" href="/integrations/home-assistant#push">guía de Home Assistant</a>).',
+    ],
+    limitations: [
+      "No hay pantalla en el sensor: la sonda se consulta en la app o el panel.",
+      "La placa necesita alimentación USB; el H&T funciona alrededor de un año con pilas AA.",
+      "No mide humedad salvo que añadas un DHT22; el H&T mide ambas.",
+      "Las alertas por SMS y webhook requieren Pro (10 US$ al mes).",
     ],
     rows: [
       {
@@ -843,19 +856,14 @@ export default {
         other: "Sensor Wi‑Fi terminado con pantalla de tinta electrónica",
       },
       {
-        capability: "Coste inicial",
-        probeharbor: "Unos 25 US$ en piezas por sonda",
-        other: "40,99 US$",
-      },
-      {
-        capability: "Temperatura de funcionamiento especificada",
-        probeharbor: "Sonda DS18B20: −55 °C a 125 °C (−67 °F a 257 °F)",
-        other: "0 °C a 40 °C (32 °F a 105 °F)",
+        capability: "Temperatura de funcionamiento",
+        probeharbor: "Sonda DS18B20: −55 °C a 125 °C",
+        other: "0 °C a 40 °C",
       },
       {
         capability: "Sonda montada en la tubería",
         probeharbor: "Sí (DS18B20 impermeable sobre la tubería)",
-        other: "No; mide el aire junto al dispositivo",
+        other: "No; mide el aire en el propio aparato",
       },
       {
         capability: "Alimentación",
@@ -863,38 +871,55 @@ export default {
         other: "4 pilas AA (alrededor de 1 año) o USB‑C",
       },
       {
+        capability: "Alertas",
+        probeharbor:
+          "Umbral de helada por correo, push y apps de chat; SMS en Pro; alerta de caída",
+        other:
+          "Shelly Cloud: push o correo por desconexión y batería baja; umbrales de temperatura mediante Actions",
+      },
+      {
         capability: "Integraciones locales",
         probeharbor: "Home Assistant (HACS), ESPHome, puente MQTT",
-        other: "MQTT y webhooks (acciones URL)",
+        other: "MQTT y webhooks (acciones URL); integración con Home Assistant",
       },
       {
         capability: "Sensores de fuga / inundación",
         probeharbor: "Sí, alertan automáticamente al mojarse",
-        other: "No en este dispositivo",
+        other: "No en este aparato",
       },
     ],
     faqs: [
       {
         question: "¿Se puede usar un Shelly H&T en un garaje sin calefacción?",
         answer:
-          "Shelly indica para el H&T Gen3 una temperatura ambiente de funcionamiento de 0 °C a 40 °C (32 °F a 105 °F). Un garaje que baja de cero queda fuera de ese rango, así que no es la herramienta adecuada para una alarma de helada ahí.",
+          "Shelly indica para el H&T Gen3 una temperatura de funcionamiento de 0 °C a 40 °C. Un garaje que baja de cero queda fuera de ese rango, así que no es la herramienta adecuada para una alarma de helada allí.",
+      },
+      {
+        question: "¿El Shelly H&T envía alertas de temperatura?",
+        answer:
+          "Shelly Cloud tiene opciones de push y correo para desconexión, batería baja y fallos del aparato. Las alertas por temperatura alta o baja se configuran como una Action que llama a una dirección web al cruzar un umbral, y Shelly indica que las Actions requieren conexión a internet.",
       },
       {
         question: "¿Un dispositivo Shelly puede enviar lecturas a ProbeHarbor?",
         answer:
-          "Sí. La vía más sencilla para un H&T es a través de Home Assistant o MQTT, para los que ProbeHarbor tiene una integración y una receta de puente. La guía de recetas de ESPHome y Shelly en probeharbor.dev/about/esphome-shelly-recipes explica cómo enviar directamente desde módulos Shelly Plus y Gen2.",
-      },
-      {
-        question: "¿Un Shelly H&T es más barato que una sonda de ProbeHarbor?",
-        answer:
-          "No. El H&T Gen3 cuesta 40,99 US$; un ESP32 con un DS18B20 impermeable cuesta unos 25 US$ en piezas. El Shelly viene terminado y funciona con pilas, que es lo que paga la diferencia.",
+          "Sí. La vía más sencilla para un H&T es Home Assistant, cuya integración Shelly lo lee en local, y después el servicio thermaltrace.push. La guía de recetas ESPHome y Shelly en probeharbor.dev/about/esphome-shelly-recipes explica cómo enviar directamente desde módulos Shelly Plus y Gen2.",
       },
     ],
     sources: {
-      checkedOn: "octubre de 2026",
+      checkedOn: "diciembre de 2026",
       links: [
-        { label: "Página de producto y especificaciones del Shelly H&T Gen3 (40,99 US$)" },
-        { label: "Especificaciones técnicas del DS18B20 impermeable (Adafruit)" },
+        {
+          label: "Especificaciones del Shelly H&T Gen3 (base de conocimiento de Shelly)",
+        },
+        {
+          label: "Notificaciones y acciones del Shelly H&T Gen3",
+        },
+        {
+          label: "Home Assistant: integración Shelly",
+        },
+        {
+          label: "Especificaciones técnicas del DS18B20 impermeable (Adafruit)",
+        },
       ],
     },
   },

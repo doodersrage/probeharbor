@@ -816,13 +816,13 @@ export default {
   },
   shelly: {
     title: "ProbeHarbor vs. Shelly H&T",
-    seoTitle: "Shelly H&T für Frostalarme: Grenzen und Alternativen",
-    headline: "ProbeHarbor vs. Shelly H&T Gen3 für Frostalarme",
+    seoTitle: "Shelly H&T in der frostigen Garage? Lieber ein DIY-Rohrfühler",
+    headline: "Shelly H&T Gen3 vs DIY-Frostfühler für unbeheizte Räume",
     description:
-      "Shelly H&T Gen3: guter Raumsensor für 40,99 US$, aber nur für 0–40 °C ausgelegt, nicht für eine Garage mit Frost. So unterscheidet sich ein Rohrfühler.",
+      "Shelly gibt den H&T Gen3 für 0–40 °C an, er ist also nicht für eine Garage mit Frost gebaut. Ein ESP32-Rohrfühler für 25 $ schon. Abdeckung, Schritte, Grenzen.",
     summary:
-      "Der Shelly H&T Gen3 ist ein ordentlicher WLAN-Raumsensor für 40,99 US$ mit Display, MQTT und Webhooks. Shelly gibt ihn allerdings nur für 0 °C bis 40 °C (32 °F bis 105 °F) an, was ihn für Räume ausschließt, in denen es wirklich friert. ProbeHarbor nutzt einen Fühler, der weit unter den Gefrierpunkt ausgelegt ist, direkt am Rohr.",
-    lede: "Der Shelly H&T Gen3 kostet 40,99 US$, läuft rund ein Jahr mit vier AA-Batterien oder über USB‑C, zeigt Temperatur und Luftfeuchte auf einem E-Paper-Display und spricht WLAN, MQTT und Webhooks. Für einen beheizten Raum ist er ein guter Sensor. Shelly gibt als Umgebungs-Betriebstemperatur 0 °C bis 40 °C (32 °F bis 105 °F) und 30–70 % Luftfeuchte an, eine unbeheizte Garage oder ein Kriechkeller bei einer Kältewelle liegt also außerhalb seiner Spezifikation. ProbeHarbor ist für genau diese Räume gebaut: ein wasserdichter DS18B20-Fühler, ausgelegt bis −55 °C (−67 °F), direkt am Rohr, mit Frost-, Leck- und Ausfallalarmen und Prognosewarnungen. Wenn du drinnen schon Shelly-Geräte nutzt, können deren Messwerte über Home Assistant oder MQTT zu ProbeHarbor gelangen.",
+      "Der Shelly H&T Gen3 ist ein ordentlicher WLAN-Raumsensor mit E-Paper-Display, MQTT und Webhooks, aber Shelly gibt ihn nur für 0 °C bis 40 °C an, womit er für Räume mit echtem Frost ausscheidet. Ein DIY-ESP32 mit einem weit unter null ausgelegten Fühler am Rohr ist genau dafür gebaut.",
+    lede: "Der Shelly H&T Gen3 läuft rund ein Jahr mit vier AA-Batterien oder über USB‑C, zeigt Temperatur und Luftfeuchte auf einem E-Paper-Display und spricht WLAN, MQTT und Webhooks; Shelly Cloud kann Push- und E-Mail-Benachrichtigungen schicken, wenn er offline geht oder die Batterien schwach werden. Für einen beheizten Raum ist er ein guter Sensor. Shelly nennt als Betriebsbereich aber 0 °C bis 40 °C und 30–70 % Luftfeuchte; eine unbeheizte Garage oder ein Kriechkeller in einer Kältewelle liegt also außerhalb seiner Spezifikation. Die DIY-Lösung ist ein ESP32 mit wasserdichtem DS18B20-Fühler, ausgelegt bis −55 °C, am Rohr, der an ProbeHarbor meldet. Shelly-Sensoren in beheizten Räumen können über Home Assistant trotzdem an ProbeHarbor liefern.",
     whenProbeHarbor: [
       "Der Raum kann unter 0 °C (32 °F) fallen, also außerhalb des spezifizierten Bereichs des Shelly H&T",
       "Du willst den Messwert am Rohr unter der Dämmung, nicht die Raumluft",
@@ -831,25 +831,33 @@ export default {
     ],
     whenOther: [
       "Du überwachst einen beheizten Raum: Keller, Hauswirtschaftsraum oder Wohnbereich",
-      "Du willst einen Batteriesensor mit Display und ohne Kabel",
-      "Du nutzt schon die Shelly-App, Home Assistant oder MQTT und baust den Alarm selbst",
-      "Die Luftfeuchte in einem beheizten Raum ist dir wichtiger als die Rohrtemperatur",
+      "Du willst einen fertigen Batteriesensor mit Display und ohne Verkabelung",
+      "Du nutzt schon Home Assistant oder MQTT und schreibst die Temperatur-Automation selbst",
+      "Offline- und Batteriewarnungen von Shelly Cloud reichen dir",
+    ],
+    diySteps: [
+      'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile.',
+      'Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta). Er überträgt WLAN und Geräteschlüssel per USB und bestätigt den ersten Messwert.',
+      "Befestige den Fühler am kältesten Rohr, unter der Dämmung, falls vorhanden, und bring das Board trockener und wärmer unter als den Fühler.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein, damit auch ein ausgefallenes Board oder WLAN gemeldet wird.",
+      'Lass deine Shelly H&Ts in beheizten Räumen. Die Shelly-Integration von Home Assistant liest sie lokal, und <code>thermaltrace.push</code> kann diese Messwerte auch an ProbeHarbor schicken (siehe <a class="text-link" href="/integrations/home-assistant#push">Home-Assistant-Anleitung</a>).',
+    ],
+    limitations: [
+      "Kein Display am Sensor: Den Fühler liest du in der App oder im Dashboard ab.",
+      "Das Board braucht USB-Strom; der H&T läuft rund ein Jahr mit AA-Batterien.",
+      "Ohne DHT22 keine Luftfeuchte; der H&T misst beides.",
+      "SMS- und Webhook-Alarme brauchen Pro (10 $ im Monat).",
     ],
     rows: [
       {
         capability: "Hardware",
-        probeharbor: "Eigenbau: ESP32 / Pico / Arduino + DS18B20 oder DHT22",
+        probeharbor: "DIY: ESP32 / Pico / Arduino + DS18B20 oder DHT22",
         other: "Fertiger WLAN-Sensor mit E-Paper-Display",
       },
       {
-        capability: "Anschaffungskosten",
-        probeharbor: "Rund 25 US$ Teile pro Fühler",
-        other: "40,99 US$",
-      },
-      {
-        capability: "Spezifizierte Betriebstemperatur",
-        probeharbor: "DS18B20-Fühler: −55 °C bis 125 °C (−67 °F bis 257 °F)",
-        other: "0 °C bis 40 °C (32 °F bis 105 °F)",
+        capability: "Betriebstemperatur",
+        probeharbor: "DS18B20-Fühler: −55 °C bis 125 °C",
+        other: "0 °C bis 40 °C",
       },
       {
         capability: "Fühler am Rohr",
@@ -858,42 +866,58 @@ export default {
       },
       {
         capability: "Stromversorgung",
-        probeharbor: "USB am Board",
+        probeharbor: "USB-Strom am Board",
         other: "4 AA-Batterien (rund 1 Jahr) oder USB‑C",
+      },
+      {
+        capability: "Alarme",
+        probeharbor: "Frostschwelle per E-Mail, Push, Chat-Apps; SMS mit Pro; Ausfallalarm",
+        other:
+          "Shelly Cloud: Push oder E-Mail bei Offline und schwacher Batterie; Temperaturschwellen über Actions",
       },
       {
         capability: "Lokale Integrationen",
         probeharbor: "Home Assistant (HACS), ESPHome, MQTT-Bridge",
-        other: "MQTT und Webhooks (URL-Aktionen)",
+        other: "MQTT und Webhooks (URL-Aktionen); Home-Assistant-Integration",
       },
       {
-        capability: "Leck-/Wasserkontakte",
-        probeharbor: "Ja, automatischer Alarm bei Nässe",
+        capability: "Leck-/Hochwasserkontakte",
+        probeharbor: "Ja, Alarm automatisch bei Nässe",
         other: "Nicht bei diesem Gerät",
       },
     ],
     faqs: [
       {
-        question: "Kann man einen Shelly H&T in einer unbeheizten Garage verwenden?",
+        question: "Kann man einen Shelly H&T in einer unbeheizten Garage nutzen?",
         answer:
-          "Shelly gibt für den H&T Gen3 eine Umgebungs-Betriebstemperatur von 0 °C bis 40 °C (32 °F bis 105 °F) an. Eine Garage, in der es friert, liegt außerhalb dieses Bereichs, für einen Frostalarm dort ist er also das falsche Werkzeug.",
+          "Shelly gibt für den H&T Gen3 eine Betriebstemperatur von 0 °C bis 40 °C an. Eine Garage, die unter null fällt, liegt außerhalb dieses Bereichs; für einen Frostalarm dort ist er das falsche Werkzeug.",
+      },
+      {
+        question: "Sendet der Shelly H&T Temperaturalarme?",
+        answer:
+          "Shelly Cloud hat Push- und E-Mail-Schalter für Offline, schwache Batterie und Geräteprobleme. Über- oder Unterschreiten einer Temperatur richtest du als Action ein, die beim Überschreiten einer Schwelle eine Webadresse aufruft, und laut Shelly brauchen Actions eine Internetverbindung.",
       },
       {
         question: "Kann ein Shelly-Gerät Messwerte an ProbeHarbor senden?",
         answer:
-          "Ja. Für einen H&T führt der einfachste Weg über Home Assistant oder MQTT, wofür ProbeHarbor eine Integration und eine Bridge-Anleitung hat. Die Anleitung zu ESPHome- und Shelly-Rezepten unter probeharbor.dev/about/esphome-shelly-recipes beschreibt den direkten Versand von Shelly-Plus- und Gen2-Modulen.",
-      },
-      {
-        question: "Ist ein Shelly H&T günstiger als ein ProbeHarbor-Fühler?",
-        answer:
-          "Nein. Der H&T Gen3 kostet 40,99 US$; ein ESP32 mit wasserdichtem DS18B20 kommt auf rund 25 US$ an Teilen. Der Shelly ist fertig und batteriebetrieben, dafür zahlst du den Aufpreis.",
+          "Ja. Der einfachste Weg für einen H&T führt über Home Assistant, dessen Shelly-Integration ihn lokal liest, und dann über den Dienst thermaltrace.push. Die Anleitung mit ESPHome- und Shelly-Rezepten unter probeharbor.dev/about/esphome-shelly-recipes erklärt das direkte Senden von Shelly-Plus- und Gen2-Modulen.",
       },
     ],
     sources: {
-      checkedOn: "Oktober 2026",
+      checkedOn: "Dezember 2026",
       links: [
-        { label: "Shelly H&T Gen3 Produktseite und technische Daten (40,99 US$)" },
-        { label: "Wasserdichter DS18B20, technische Daten (Adafruit)" },
+        {
+          label: "Technische Daten des Shelly H&T Gen3 (Shelly-Wissensdatenbank)",
+        },
+        {
+          label: "Benachrichtigungen und Actions beim Shelly H&T Gen3",
+        },
+        {
+          label: "Home Assistant: Shelly-Integration",
+        },
+        {
+          label: "Technische Daten des wasserdichten DS18B20 (Adafruit)",
+        },
       ],
     },
   },
