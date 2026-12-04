@@ -27,11 +27,11 @@ const fr: OverviewNudgesMessages = {
     doorDraft: "Tester un courant d’air",
   },
   nest: {
-    title: "Nest ou Ecobee ?",
+    title: "Vous avez un thermostat {brands} ?",
     bodyEntitled:
-      "Connectez Nest/Ecobee dans Appareils → Flux pull pour voir la température intérieure de la maison à côté de vos sondes.",
+      "Connectez {brands} dans Appareils → Flux pull pour voir la température intérieure de la maison à côté de vos sondes.",
     bodyNotEntitled:
-      "L’OAuth thermostat pour Nest/Ecobee est inclus dans Pro. Avec Free/Member, vous pouvez quand même envoyer la température climatique depuis Home Assistant comme référence intérieure.",
+      "L’OAuth thermostat pour {brands} est inclus dans Pro. Avec Free/Member, vous pouvez quand même envoyer la température climatique depuis Home Assistant comme référence intérieure.",
     open: "Ouvrir Flux pull et thermostats",
     guide: "Guide OAuth thermostat",
     viewPro: "Voir Pro",

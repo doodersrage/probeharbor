@@ -413,7 +413,7 @@ const NUDGE_CONFIG: Record<
   },
   thermostat_integration: {
     targetTier: "pro",
-    title: "Connect your Nest or Ecobee",
+    title: "Connect your {brands}",
     body: "Pro shows your house thermostat's reading and setpoint alongside this probe, and adds that context to freeze alerts.",
     anchor: "thermostat-integration",
   },

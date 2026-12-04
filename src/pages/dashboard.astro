@@ -75,6 +75,8 @@ import {
 } from "../lib/heatingInsights";
 import HeatingInsightsCard from "../components/HeatingInsightsCard.astro";
 import { listConnectionsForHousehold } from "../lib/thermostatConnections";
+import { listConfiguredThermostatProviders } from "../lib/thermostatOAuth";
+import { formatThermostatBrands } from "../lib/thermostatPrompts";
 import {
   fetchThermostatContextWithStatus,
 } from "../lib/thermostatCorrelation";
@@ -767,7 +769,10 @@ const showProbeSimulatorNudge =
   !onboardingDismissed &&
   !showDemoPullNudge;
 
+// Only offer the thermostat nudge when this deployment can connect a provider (issue #16).
+const thermostatBrandsLabel = formatThermostatBrands(listConfiguredThermostatProviders(), getLocale(Astro));
 const showNestConnectNudge =
+  thermostatBrandsLabel !== null &&
   canEdit &&
   !firstRunFocus &&
   thermostatConnections.length === 0 &&
@@ -1496,6 +1501,7 @@ const onboardingProps = {
             <NestConnectNudge
               show={showNestInDigest}
               nestEntitled={entitlements.canUseThermostatIntegration}
+              brands={thermostatBrandsLabel ?? ""}
             />
             <OverviewPwaNudge show={showPwaInDigest} />
             <DashboardAndroidNudge show={showAndroidInDigest} />

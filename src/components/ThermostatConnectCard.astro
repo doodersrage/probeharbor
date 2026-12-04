@@ -8,6 +8,7 @@ import type { ThermostatSnapshot, ThermostatFetchError } from "../lib/thermostat
 import { fmt, getLocale } from "../i18n";
 import { deviceSetupThermostatMessages } from "../i18n/messages/app/deviceSetup/thermostat";
 import { formatTemperature } from "../lib/temperatureFormat";
+import { formatThermostatBrands } from "../lib/thermostatPrompts";
 
 interface Props {
   entitled: boolean;
@@ -127,9 +128,6 @@ const showCard = entitled
                 ) : (
                   <p class="mb-0 text-sm text-[var(--color-text-muted)]">{t.notConnected}</p>
                 )}
-                {provider === "ecobee" && !canConnect && !connection && (
-                  <p class="mb-0 mt-2 text-xs text-[var(--color-text-muted)]" set:html={t.ecobeeClosedHtml} />
-                )}
               </div>
               {canManage ? (
                 connection ? (
@@ -153,6 +151,10 @@ const showCard = entitled
       </div>
     </DashboardCard>
   ) : (
-    <UpgradeNudge feature="thermostat_integration" tier={tier} />
+    <UpgradeNudge
+      feature="thermostat_integration"
+      tier={tier}
+      params={{ brands: formatThermostatBrands(availableProviders, getLocale(Astro)) ?? "" }}
+    />
   )
 )}

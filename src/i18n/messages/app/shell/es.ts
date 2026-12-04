@@ -171,7 +171,7 @@ const es: ShellMessages = {
         body: "Pro genera un resumen imprimible de congelación/fugas con los CSV de lecturas y eventos de alerta correspondientes para el periodo que elijas.",
       },
       thermostat_integration: {
-        title: "Conecta tu Nest o Ecobee",
+        title: "Conecta tu {brands}",
         body: "Pro muestra la lectura y la consigna del termostato de la casa junto a esta sonda, y añade ese contexto a las alertas de congelación.",
       },
     },

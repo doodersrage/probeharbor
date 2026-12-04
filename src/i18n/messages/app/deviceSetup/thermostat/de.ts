@@ -5,6 +5,8 @@ const de: DeviceSetupThermostatMessages = {
     title: "Innenreferenz",
     introHtml:
       "Wähle einen Temperaturfühler, der die Innenluft im <strong>Haus</strong> abbildet, wenn kein Nest verbunden ist – zum Beispiel einen ESP32 im Flur oder einen Messwert, den Home Assistant sendet (Ecobee, Honeywell usw.). Die Diagramme in Übersicht und Verlauf nutzen ihn als Haus-Fühler-Vergleich.",
+    ecobeeHintHtml:
+      'Keine direkte ecobee-Verbindung hier? Binde das Thermostat in <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a> ein, sende seine Temperatur an ProbeHarbor und wähle es unten als Referenzsensor.',
     saved: "Innenreferenz gespeichert.",
     sensorLabel: "Referenzsensor",
     noneOption: "Keiner, nur Thermostat verwenden",
@@ -45,8 +47,6 @@ const de: DeviceSetupThermostatMessages = {
     },
     noLiveReading: "Verbunden – aktueller Messwert gerade nicht abrufbar.",
     notConnected: "Nicht verbunden",
-    ecobeeClosedHtml:
-      'Die Ecobee-Entwicklerregistrierung ist geschlossen: Sende die Innentemperatur über <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a> und wähle sie oben unter <a class="text-link" href="#indoor-reference">Innenreferenz</a> aus.',
     disconnect: "Trennen",
     connect: "Verbinden",
     unavailable: "Nicht verfügbar",

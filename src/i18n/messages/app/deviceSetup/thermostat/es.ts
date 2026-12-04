@@ -5,6 +5,8 @@ const es: DeviceSetupThermostatMessages = {
     title: "Referencia interior",
     introHtml:
       "Elige una sonda de temperatura que represente el aire interior de la <strong>casa</strong> cuando no tengas Nest conectado, por ejemplo un ESP32 en el pasillo o una lectura enviada desde Home Assistant (Ecobee, Honeywell, etc.). Los gráficos de Resumen e Historial la usan como contexto casa–sonda.",
+    ecobeeHintHtml:
+      '¿Sin conexión directa con ecobee aquí? Añade el termostato a <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a>, envía su temperatura a ProbeHarbor y elígelo abajo como sensor de referencia.',
     saved: "Referencia interior guardada.",
     sensorLabel: "Sensor de referencia",
     noneOption: "Ninguno, usar solo el termostato",
@@ -44,8 +46,6 @@ const es: DeviceSetupThermostatMessages = {
     },
     noLiveReading: "Conectado, pero ahora mismo no se pudo obtener una lectura en directo.",
     notConnected: "No conectado",
-    ecobeeClosedHtml:
-      'El registro de desarrolladores de Ecobee está cerrado: usa <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a> para enviar la temperatura interior y luego elígela en <a class="text-link" href="#indoor-reference">Referencia interior</a> arriba.',
     disconnect: "Desconectar",
     connect: "Conectar",
     unavailable: "No disponible",

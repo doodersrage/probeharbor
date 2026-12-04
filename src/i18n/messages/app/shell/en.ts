@@ -73,7 +73,7 @@ const nudges: Record<NudgeFeatureId, Nudge> = {
     body: "Pro builds a printable freeze/leak summary with matching readings and alert-event CSVs for a date range you choose.",
   },
   thermostat_integration: {
-    title: "Connect your Nest or Ecobee",
+    title: "Connect your {brands}",
     body: "Pro shows your house thermostat's reading and setpoint alongside this probe, and adds that context to freeze alerts.",
   },
 };

@@ -27,11 +27,11 @@ const es: OverviewNudgesMessages = {
     doorDraft: "Probar corriente de puerta",
   },
   nest: {
-    title: "¿Nest o Ecobee?",
+    title: "¿Tienes un termostato {brands}?",
     bodyEntitled:
-      "Conecta Nest/Ecobee en Dispositivos → Feeds pull para ver la temperatura interior de la casa junto a tus sondas.",
+      "Conecta {brands} en Dispositivos → Feeds pull para ver la temperatura interior de la casa junto a tus sondas.",
     bodyNotEntitled:
-      "El OAuth de termostato para Nest/Ecobee está en Pro. Con Free/Member puedes enviar la temperatura del clima desde Home Assistant como referencia interior.",
+      "El OAuth de termostato para {brands} está en Pro. Con Free/Member puedes enviar la temperatura del clima desde Home Assistant como referencia interior.",
     open: "Abrir feeds pull y termostatos",
     guide: "Guía de OAuth de termostato",
     viewPro: "Ver Pro",

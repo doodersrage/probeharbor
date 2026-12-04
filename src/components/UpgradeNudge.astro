@@ -18,9 +18,11 @@ interface Props {
   feature: NudgeFeatureId;
   tier: PlanTier;
   compact?: boolean;
+  /** Placeholder values for the title, e.g. { brands } for thermostat_integration. */
+  params?: Record<string, string>;
 }
 
-const { feature, tier, compact = false } = Astro.props;
+const { feature, tier, compact = false, params } = Astro.props;
 const nudge = getNudgeContent(tier, feature);
 if (!nudge) return null;
 
@@ -55,6 +57,7 @@ if (locale !== "en") {
     ),
   });
 }
+if (params) title = fmt(title, params);
 
 const checkoutPlan =
   nudge.targetTier === "member"

@@ -1,20 +1,22 @@
 ---
-import { getLocale } from "../../i18n";
+import { fmt, getLocale } from "../../i18n";
 import { overviewNudgesMessages } from "../../i18n/messages/app/overview/nudges";
 
 interface Props {
   show: boolean;
   nestEntitled: boolean;
+  /** Configured providers as a list ("Nest or Ecobee", "Nest"); see formatThermostatBrands. */
+  brands: string;
 }
 
-const { show, nestEntitled } = Astro.props;
+const { show, nestEntitled, brands } = Astro.props;
 const t = overviewNudgesMessages(getLocale(Astro)).nest;
 ---
 {show && (
   <section class="card" id="nest-connect-nudge" aria-labelledby="nest-connect-nudge-title">
-    <h2 class="card-title" id="nest-connect-nudge-title">{t.title}</h2>
+    <h2 class="card-title" id="nest-connect-nudge-title">{fmt(t.title, { brands })}</h2>
     <p class="card-subtitle mb-4">
-      {nestEntitled ? t.bodyEntitled : t.bodyNotEntitled}
+      {fmt(nestEntitled ? t.bodyEntitled : t.bodyNotEntitled, { brands })}
     </p>
     <div class="flex flex-wrap gap-3">
       <a class="btn-secondary" href="/dashboard/devices?view=setup&tab=thermostat#thermostat-connect">

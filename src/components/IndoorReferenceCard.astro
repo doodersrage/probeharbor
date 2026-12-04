@@ -10,14 +10,17 @@ interface Props {
   selectedSensorId: string | null;
   saved?: boolean;
   error?: string | null;
+  /** ecobee can't be connected directly on this deployment: point to the Home Assistant route. */
+  showEcobeeHint?: boolean;
 }
 
-const { canManage, options, selectedSensorId, saved, error } = Astro.props;
+const { canManage, options, selectedSensorId, saved, error, showEcobeeHint = false } = Astro.props;
 const t = deviceSetupThermostatMessages(getLocale(Astro)).indoor;
 ---
 <DashboardCard id="indoor-reference">
   <h2 class="card-title">{t.title}</h2>
   <p class="card-subtitle mb-4" set:html={t.introHtml} />
+  {showEcobeeHint && <p class="text-sm mb-4" set:html={t.ecobeeHintHtml} />}
   {saved && (
     <p class="alert-success text-sm mb-4" role="status">{t.saved}</p>
   )}

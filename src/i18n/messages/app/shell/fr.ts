@@ -172,7 +172,7 @@ const fr: ShellMessages = {
         body: "Pro génère un récapitulatif gel/fuite imprimable, avec les CSV des mesures et des alertes correspondantes, pour la période de votre choix.",
       },
       thermostat_integration: {
-        title: "Connectez votre Nest ou Ecobee",
+        title: "Connectez votre {brands}",
         body: "Pro affiche la mesure et la consigne du thermostat de la maison à côté de cette sonde, et ajoute ce contexte aux alertes de gel.",
       },
     },

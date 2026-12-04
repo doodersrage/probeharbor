@@ -8,6 +8,8 @@ import DemoPullQuickStart from "../DemoPullQuickStart";
 import { getExampleFeedUrl } from "../../lib/exampleFeed";
 import { SETUP_VIA_DEVICE_NAMES, type SetupVia } from "../../lib/firstDevicePaths";
 import { withQuery } from "../../lib/siteUrl";
+import type { ThermostatProvider } from "../../lib/thermostatConnections";
+import { thermostatBrands } from "../../lib/thermostatPrompts";
 import { getLocale } from "../../i18n";
 import { devicesSetupMessages } from "../../i18n/messages/app/devices/setup";
 import { deviceSetupPullMessages } from "../../i18n/messages/app/deviceSetup/pull";
@@ -17,9 +19,12 @@ interface Props {
   atDeviceLimit: boolean;
   redirectTo: string;
   nestEntitled: boolean;
+  /** Thermostat providers this deployment can connect; the link is hidden when there are none. */
+  thermostatProviders: ThermostatProvider[];
 }
 
-const { canEdit, atDeviceLimit, redirectTo, nestEntitled } = Astro.props;
+const { canEdit, atDeviceLimit, redirectTo, nestEntitled, thermostatProviders } = Astro.props;
+const thermostatLabel = thermostatBrands(thermostatProviders).join(" / ");
 const locale = getLocale(Astro);
 const t = devicesSetupMessages(locale).firstRun;
 const demoText = deviceSetupPullMessages(locale).demo;
@@ -112,10 +117,14 @@ const createFor = (via: SetupVia) => ({
 
   <p class="mt-4 mb-0 text-sm text-[var(--color-text-muted)]">
     {t.also} <a class="text-link" href="/dashboard/devices?view=setup&tab=pull">{t.jsonFeed}</a>
-    {" · "}
-    <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#thermostat-connect">
-      Nest / Ecobee{nestEntitled ? "" : " (Pro)"}
-    </a>
+    {thermostatLabel && (
+      <>
+        {" · "}
+        <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#thermostat-connect">
+          {thermostatLabel}{nestEntitled ? "" : " (Pro)"}
+        </a>
+      </>
+    )}
     {" · "}
     <a class="text-link" href="/leak-puck">{t.leakPucks}</a>
     {" · "}

@@ -29,11 +29,11 @@ const en = {
     doorDraft: "Try door draft",
   },
   nest: {
-    title: "Nest or Ecobee?",
+    title: "Have a {brands} thermostat?",
     bodyEntitled:
-      "Connect Nest/Ecobee under Devices → Pull feeds for indoor house context alongside your probes.",
+      "Connect {brands} under Devices → Pull feeds for indoor house context alongside your probes.",
     bodyNotEntitled:
-      "Thermostat OAuth for Nest/Ecobee is on Pro. Free/Member can still push climate temperature from Home Assistant as an Indoor reference.",
+      "Thermostat OAuth for {brands} is on Pro. Free/Member can still push climate temperature from Home Assistant as an Indoor reference.",
     open: "Open Pull feeds & thermostats",
     guide: "Thermostat OAuth guide",
     viewPro: "View Pro",

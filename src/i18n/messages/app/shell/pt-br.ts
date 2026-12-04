@@ -171,7 +171,7 @@ const ptBr: ShellMessages = {
         body: "O Pro gera um resumo imprimível de congelamento/vazamento com os CSVs de leituras e eventos de alerta correspondentes para o período que você escolher.",
       },
       thermostat_integration: {
-        title: "Conecte seu Nest ou Ecobee",
+        title: "Conecte seu {brands}",
         body: "O Pro mostra a leitura e o setpoint do termostato da casa ao lado desta sonda e adiciona esse contexto aos alertas de congelamento.",
       },
     },

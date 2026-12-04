@@ -171,7 +171,7 @@ const de: ShellMessages = {
         body: "Pro erstellt eine druckbare Frost-/Leck-Zusammenfassung mit passenden Messwerten und Alarmereignissen als CSV für einen Zeitraum deiner Wahl.",
       },
       thermostat_integration: {
-        title: "Nest oder Ecobee verbinden",
+        title: "{brands} verbinden",
         body: "Pro zeigt Messwert und Sollwert deines Hausthermostats neben diesem Fühler und ergänzt diesen Kontext in Frostalarmen.",
       },
     },

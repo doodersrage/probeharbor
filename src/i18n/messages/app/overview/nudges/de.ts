@@ -27,11 +27,11 @@ const de: OverviewNudgesMessages = {
     doorDraft: "Zugluft testen",
   },
   nest: {
-    title: "Nest oder Ecobee?",
+    title: "Hast du ein Thermostat von {brands}?",
     bodyEntitled:
-      "Verbinde Nest/Ecobee unter Geräte → Pull-Feeds, um neben deinen Fühlern auch die Innentemperatur im Haus zu sehen.",
+      "Verbinde {brands} unter Geräte → Pull-Feeds, um neben deinen Fühlern auch die Innentemperatur im Haus zu sehen.",
     bodyNotEntitled:
-      "Thermostat-OAuth für Nest/Ecobee gibt es im Tarif Pro. Mit Free/Member kannst du die Klimatemperatur trotzdem aus Home Assistant als Innenreferenz senden.",
+      "Thermostat-OAuth für {brands} gibt es im Tarif Pro. Mit Free/Member kannst du die Klimatemperatur trotzdem aus Home Assistant als Innenreferenz senden.",
     open: "Pull-Feeds & Thermostate öffnen",
     guide: "Anleitung Thermostat-OAuth",
     viewPro: "Pro ansehen",

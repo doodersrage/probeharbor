@@ -7,6 +7,8 @@ const en = {
     title: "Indoor reference",
     introHtml:
       "Pick a temperature probe to represent <strong>house</strong> indoor air when you do not have Nest connected, for example a hallway ESP32 or a reading pushed from Home Assistant (Ecobee, Honeywell, etc.). Overview and history charts use this for house–probe context.",
+    ecobeeHintHtml:
+      'No direct ecobee connection here? Add the thermostat to <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a>, push its temperature to ProbeHarbor, then pick it as the reference sensor below.',
     saved: "Indoor reference saved.",
     sensorLabel: "Reference sensor",
     noneOption: "None, use thermostat only",
@@ -46,8 +48,6 @@ const en = {
     } as Record<string, string>,
     noLiveReading: "Connected -- couldn't fetch a live reading right now.",
     notConnected: "Not connected",
-    ecobeeClosedHtml:
-      'Ecobee developer signups are closed: use <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant</a> to push indoor temp, then pick it under <a class="text-link" href="#indoor-reference">Indoor reference</a> above.',
     disconnect: "Disconnect",
     connect: "Connect",
     unavailable: "Unavailable",

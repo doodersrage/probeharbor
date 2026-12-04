@@ -87,6 +87,7 @@ const t = deviceSetupPullMessages(locale);
       selectedSensorId={indoorReferenceSensorId}
       saved={indoorRefSaved}
       error={indoorRefError}
+      showEcobeeHint={!availableThermostatProviders.includes("ecobee")}
     />
     )}
       </>
