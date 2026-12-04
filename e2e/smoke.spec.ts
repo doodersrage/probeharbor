@@ -221,7 +221,11 @@ test.describe("public smoke", () => {
   test("thermostat OAuth operator guide loads", async ({ page }) => {
     await page.goto("/about/thermostat-oauth");
     await expect(page.getByRole("heading", { name: /Nest & Ecobee thermostat OAuth/i })).toBeVisible();
-    await expect(page.getByText("probeharbor.dev/api/integrations/nest/callback")).toBeVisible();
+    // A self-hoster page: the hosted service doesn't offer the connection.
+    await expect(
+      page.getByRole("note").filter({ hasText: "probeharbor.dev does not offer this connection." }),
+    ).toBeVisible();
+    await expect(page.getByText("https://YOUR_SITE/api/integrations/nest/callback")).toBeVisible();
   });
 
   test("portfolio requires sign-in", async ({ page }) => {
