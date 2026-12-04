@@ -8,7 +8,7 @@
  *
  *   node scripts/postdeploy-i18n-check.mjs [base-url]   default https://probeharbor.dev
  *
- * Exit 1 lists what is wrong. Update EXPECT when the checked pages change.
+ * Exit 1 lists what is wrong. Update EXPECT / TEXT_EXPECT when the checked pages change.
  */
 
 const BASE = (process.argv[2] ?? "https://probeharbor.dev").replace(/\/+$/, "");
@@ -109,6 +109,175 @@ const EXPECT = {
   },
 };
 
+/**
+ * Pages whose wording changed with the Nest/ecobee sweep (hosted service has no
+ * direct thermostat connection). Per locale: text that must appear (FAQ
+ * entries as "question answer-start", which also catches a question paired
+ * with the wrong answer) and old wording that must be gone. "en" has no prefix.
+ */
+const TEXT_EXPECT = {
+  "/pricing": {
+    en: {
+      contains: [
+        "Nest & ecobee via Home Assistant",
+        "House context from a thermostat (indoor reference via Home Assistant)",
+      ],
+      absent: ["Nest thermostat connection", "Nest house context", "Nest (or indoor reference)"],
+    },
+    es: {
+      contains: [
+        "Nest y ecobee vía Home Assistant",
+        "Contexto de la casa desde un termostato (referencia interior vía Home Assistant)",
+      ],
+      absent: [
+        "Conexión con termostatos Nest",
+        "contexto de la casa con Nest",
+        "con Nest (o referencia",
+      ],
+    },
+    fr: {
+      contains: [
+        "Nest et ecobee via Home Assistant",
+        "Contexte maison depuis un thermostat (référence intérieure via Home Assistant)",
+      ],
+      absent: [
+        "Connexion aux thermostats Nest",
+        "contexte de la maison via Nest",
+        "via Nest (ou une",
+      ],
+    },
+    de: {
+      contains: [
+        "Nest & ecobee über Home Assistant",
+        "Hauskontext von einem Thermostat (Innenreferenz über Home Assistant)",
+      ],
+      absent: [
+        "Anbindung von Nest-Thermostaten",
+        "Hauskontext über Nest",
+        "per Nest (oder Innenreferenz)",
+      ],
+    },
+    "pt-br": {
+      contains: [
+        "Nest e ecobee via Home Assistant",
+        "Contexto da casa a partir de um termostato (referência interna via Home Assistant)",
+      ],
+      absent: ["Conexão com termostatos Nest", "contexto da casa via Nest"],
+    },
+  },
+  "/integrations/home-assistant": {
+    en: {
+      contains: [
+        "Nest through Home Assistant",
+        "How do I show my Nest or ecobee thermostat's indoor temperature? Through Home Assistant, on any plan.",
+      ],
+      absent: ["Nest OAuth (Pro", "Pro households can connect Nest"],
+    },
+    es: {
+      contains: [
+        "Nest mediante Home Assistant",
+        "¿Cómo veo la temperatura interior de mi termostato Nest o ecobee? A través de Home Assistant, en cualquier plan.",
+      ],
+      absent: ["Nest OAuth (Pro", "los hogares Pro pueden conectar Nest"],
+    },
+    fr: {
+      contains: [
+        "Nest via Home Assistant",
+        "Comment afficher la température intérieure de mon thermostat Nest ou ecobee ? Via Home Assistant, quelle que soit l’offre.",
+      ],
+      absent: ["Nest OAuth (Pro", "les foyers Pro peuvent connecter Nest"],
+    },
+    de: {
+      contains: [
+        "Nest über Home Assistant",
+        "Wie zeige ich die Innentemperatur meines Nest- oder ecobee-Thermostats an? Über Home Assistant, in jedem Tarif.",
+      ],
+      absent: ["Nest-OAuth (Pro", "können Pro-Haushalte Nest"],
+    },
+    "pt-br": {
+      contains: [
+        "Nest pelo Home Assistant",
+        "Como vejo a temperatura interna do meu termostato Nest ou ecobee? Pelo Home Assistant, em qualquer plano.",
+      ],
+      absent: ["Nest OAuth (Pro", "podem conectar o Nest"],
+    },
+  },
+  "/integrations": {
+    en: {
+      contains: ["Any plan (through Home Assistant)"],
+      absent: ["Pro (enabled on probeharbor.dev)"],
+    },
+    es: {
+      contains: ["Cualquier plan (vía Home Assistant)"],
+      absent: ["Pro (activo en probeharbor.dev)"],
+    },
+    fr: {
+      contains: ["Toutes les offres (via Home Assistant)"],
+      absent: ["Pro (activé sur probeharbor.dev)"],
+    },
+    de: {
+      contains: ["Jeder Tarif (über Home Assistant)"],
+      absent: ["Pro (auf probeharbor.dev aktiviert)"],
+    },
+    "pt-br": {
+      contains: ["Qualquer plano (via Home Assistant)"],
+      absent: ["Pro (habilitado no probeharbor.dev)"],
+    },
+  },
+  "/about/thermostat-oauth": {
+    en: {
+      contains: [
+        "probeharbor.dev does not offer this connection.",
+        "Which thermostats connect to ProbeHarbor? On probeharbor.dev, none directly",
+      ],
+      absent: [
+        "Pro households can connect a Nest",
+        "https://probeharbor.dev/api/integrations/nest/callback",
+      ],
+    },
+    es: {
+      contains: [
+        "probeharbor.dev no ofrece esta conexión.",
+        "¿Qué termostatos se conectan con ProbeHarbor? En probeharbor.dev, ninguno de forma directa",
+      ],
+      absent: [
+        "Los hogares Pro pueden conectar un termostato",
+        "https://probeharbor.dev/api/integrations/nest/callback",
+      ],
+    },
+    fr: {
+      contains: [
+        "probeharbor.dev ne propose pas cette connexion.",
+        "Quels thermostats se connectent à ProbeHarbor ? Sur probeharbor.dev, aucun directement",
+      ],
+      absent: [
+        "Les foyers Pro peuvent connecter un thermostat",
+        "https://probeharbor.dev/api/integrations/nest/callback",
+      ],
+    },
+    de: {
+      contains: [
+        "probeharbor.dev bietet diese Verbindung nicht an.",
+        "Welche Thermostate lassen sich mit ProbeHarbor verbinden? Auf probeharbor.dev keines direkt",
+      ],
+      absent: [
+        "Pro-Haushalte können ein",
+        "https://probeharbor.dev/api/integrations/nest/callback",
+      ],
+    },
+    "pt-br": {
+      contains: [
+        "O probeharbor.dev não oferece esta conexão.",
+        "Quais termostatos se conectam ao ProbeHarbor? No probeharbor.dev, nenhum diretamente",
+      ],
+      absent: [
+        "Residências Pro podem conectar um termostato",
+        "https://probeharbor.dev/api/integrations/nest/callback",
+      ],
+    },
+  },
+};
+
 const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function decode(entity, name) {
   if (name.startsWith("#x")) return String.fromCodePoint(Number.parseInt(name.slice(2), 16));
@@ -165,6 +334,36 @@ for (const [pagePath, spec] of Object.entries(EXPECT)) {
         problems.push(`table row ${e.rowAt[0] + 1}: ${JSON.stringify(rows[e.rowAt[0]] ?? null)}`);
       for (const needle of spec.absent ?? [])
         if (page.includes(needle)) problems.push(`unexpected "${needle}"`);
+    }
+    if (problems.length) failed++;
+    console.log(
+      `${problems.length ? "FAIL" : "ok  "} ${url}${problems.map((p) => `\n     - ${p}`).join("")}`,
+    );
+  }
+}
+for (const [pagePath, spec] of Object.entries(TEXT_EXPECT)) {
+  for (const [locale, e] of Object.entries(spec)) {
+    const url = `${BASE}${locale === "en" ? "" : `/${locale}`}${pagePath}`;
+    const problems = [];
+    let body = "";
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": "probeharbor-postdeploy-check", "cache-control": "no-cache" },
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (res.status !== 200) problems.push(`HTTP ${res.status}`);
+      const page = await res.text();
+      const lang = locale === "pt-br" ? "pt-BR" : locale;
+      if (!page.includes(`lang="${lang}"`)) problems.push(`html lang is not ${lang}`);
+      body = text(page.slice(page.indexOf("<body")));
+    } catch (error) {
+      problems.push(`fetch failed: ${error.message}`);
+    }
+    if (body) {
+      for (const want of e.contains)
+        if (!body.includes(want)) problems.push(`missing ${JSON.stringify(want)}`);
+      for (const old of e.absent)
+        if (body.includes(old)) problems.push(`still has ${JSON.stringify(old)}`);
     }
     if (problems.length) failed++;
     console.log(
