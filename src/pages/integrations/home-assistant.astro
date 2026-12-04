@@ -196,12 +196,12 @@ const schema = [
       <p class="card-subtitle mb-4">{t.exampleLede}</p>
       <pre class="text-xs overflow-x-auto mb-0"><code>{`automation:
   - alias: Snooze ProbeHarbor while door open
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: cover.garage_door
         to: "open"
-    action:
-      - service: thermaltrace.snooze
+    actions:
+      - action: thermaltrace.snooze
         data:
           hours: 4`}</code></pre>
     </section>
