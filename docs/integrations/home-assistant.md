@@ -64,11 +64,12 @@ automation:
     action:
       - service: thermaltrace.push
         data:
-          sensors:
-            - key: house_indoor
-              kind: temperature
-              value: "{{ state_attr('climate.living_room', 'current_temperature') }}"
-              unit: F
+          payload:
+            sensors:
+              - key: house_indoor
+                kind: temperature
+                value: "{{ state_attr('climate.living_room', 'current_temperature') | float }}"
+                unit: F
 ```
 
 Product page: [probeharbor.dev/integrations/home-assistant#indoor-temperature](https://probeharbor.dev/integrations/home-assistant#indoor-temperature)

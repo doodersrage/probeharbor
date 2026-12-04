@@ -141,11 +141,12 @@ const schema = [
     action:
       - service: thermaltrace.push
         data:
-          sensors:
-            - key: house_indoor
-              kind: temperature
-              value: "{{ state_attr('climate.living_room', 'current_temperature') }}"
-              unit: F`}</code></pre>
+          payload:
+            sensors:
+              - key: house_indoor
+                kind: temperature
+                value: "{{ state_attr('climate.living_room', 'current_temperature') | float }}"
+                unit: F`}</code></pre>
       <p class="mb-0 text-sm text-[var(--color-text-muted)]" set:html={t.planBFootHtml} />
     </section>
 
