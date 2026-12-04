@@ -320,13 +320,13 @@ export default {
     description:
       "Die Nest-Sicherheitstemperatur schützt das beheizte Haus. Für eine unbeheizte Garage baust du einen ESP32-Fühler für 25 $. Abdeckung, Schritte, Grenzen.",
     summary:
-      "Die Heiz-Sicherheitstemperatur von Nest ist standardmäßig an: Wird es im Haus zu kalt, schaltet Nest die Heizung ein und benachrichtigt dein Handy. Eine Garage unter dem Gefrierpunkt kann sie nicht überwachen. Ein ESP32-Fühler für 25 $ schon, und mit Pro fügt ProbeHarbor jedem Frostalarm den Nest-Messwert hinzu.",
+      "Die Heiz-Sicherheitstemperatur von Nest ist standardmäßig an: Wird es im Haus zu kalt, schaltet Nest die Heizung ein und benachrichtigt dein Handy. Eine Garage unter dem Gefrierpunkt kann sie nicht überwachen. Ein ESP32-Fühler für 25 $ schon, und mit Home Assistant kannst du den Nest-Messwert daneben anzeigen.",
     lede: "Ein Nest-Thermostat schützt den beheizten Teil des Hauses bereits. Seine Heiz-Sicherheitstemperatur ist standardmäßig aktiv: Kühlt das Haus bis dahin ab, schaltet Nest die Heizung ein, auch wenn das Thermostat auf Aus steht, und schickt eine Benachrichtigung an dein Handy. Nicht überwachen kann es eine unbeheizte Garage, einen Kriechkeller oder eine Werkstatt. Nest-Temperatursensoren sind für 0 °C bis 40 °C und nur für Innenräume ausgelegt, und laut Google wird die Benachrichtigung nicht gesendet, solange dein WLAN ausgefallen ist. Die DIY-Lösung ist ein ESP32 mit wasserdichtem Fühler am Garagenrohr, etwa 25 $ an Teilen, der an ProbeHarbor meldet. Lass die Sicherheitstemperatur in jedem Fall an: Sie ist es, die die Heizung einschaltet.",
     whenProbeHarbor: [
       "Du hast eine Garage, einen Kriechkeller oder eine Werkstatt außerhalb des beheizten Bereichs, wo Nest keinen dafür ausgelegten Sensor hat",
       "Du willst einen Alarm direkt vom Rohr, per E-Mail, Chat-App oder SMS, nicht nur eine Handy-Benachrichtigung",
       "Du willst erfahren, wenn der Fühler verstummt, auch wenn das WLAN zu Hause ausgefallen ist",
-      "Du hast schon Nest und willst seinen Messwert neben jedem Frostalarm",
+      "Dein Nest ist schon in Home Assistant, und du willst seinen Messwert neben dem Garagenfühler",
     ],
     whenOther: [
       "Alle Rohre liegen im beheizten Haus: Die Sicherheitstemperatur schaltet die Heizung schon ein und benachrichtigt dein Handy, ohne Mehrkosten",
@@ -338,13 +338,13 @@ export default {
       'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile. Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta).',
       "Befestige den Fühler am kältesten Rohr in Garage oder Kriechkeller und versorge das Board an einem trockenen Ort über ein USB-Netzteil.",
       "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein. Er wird von den ProbeHarbor-Servern gesendet, wenn der Fühler nicht mehr meldet, und erreicht dein Handy deshalb auch bei ausgefallenem Heim-WLAN.",
-      "Verbinde mit Pro dein Nest unter Dashboard → Devices → Thermostat. Jeder Frostalarm enthält dann eine Zeile mit Temperatur, Sollwert und Heizmodus des Hausthermostats, damit du eine kalte Garage von einem Heizungsausfall unterscheiden kannst.",
+      'Um das Haus neben der Garage zu sehen, binde Nest mit der Nest-Integration in Home Assistant ein (bei Google Device Access registrierst du dich selbst: einmalig 5 US$). Schick dann die Thermostattemperatur mit <code>thermaltrace.push</code> an ProbeHarbor und wähle sie unter Dashboard → Devices → Thermostat als Innenreferenz; die <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home-Assistant-Anleitung</a> enthält das YAML. Sie erscheint in Overview und History; Frostalarme enthalten sie nicht.',
       "Lass die Heiz-Sicherheitstemperatur von Nest an. ProbeHarbor alarmiert nur; die Heizung schaltet Nest ein.",
     ],
     limitations: [
       "ProbeHarbor kann die Heizung nicht einschalten. Es sagt dir Bescheid; Nest handelt.",
-      "Die Nest-Verbindung liest nur das Thermostat. Googles Device Access stellt Nest-Temperatursensoren nicht bereit.",
-      "Nest-Verbindung und SMS-Alarme gibt es mit Pro. E-Mail- und Chat-Alarme für den Fühler sind kostenlos.",
+      "Für den Nest-Messwert brauchst du Home Assistant und eine eigene Registrierung bei Google Device Access (einmalig 5 US$).",
+      "SMS-Alarme gibt es mit Pro. E-Mail- und Chat-Alarme für den Fühler sind kostenlos.",
       "Das Board braucht USB-Strom. Bei Stromausfall meldet es nicht mehr; ProbeHarbor schickt den Ausfallalarm, aber Messwerte gibt es erst wieder mit Strom, außer du ergänzt eine USB-Powerbank.",
       "Du baust und platzierst den Fühler selbst; ein Nest wird einmal installiert.",
     ],
@@ -381,8 +381,8 @@ export default {
         other: "Nicht angegeben",
       },
       {
-        capability: "Thermostatwert im Frostalarm",
-        probeharbor: "Ja mit Pro: Temperatur, Sollwert, Modus",
+        capability: "Hauswert neben dem Fühler",
+        probeharbor: "Über Home Assistant, in Overview und History",
         other: "N/A",
       },
       {
@@ -410,7 +410,7 @@ export default {
       {
         question: "Kann ProbeHarbor meinen Nest-Messwert anzeigen?",
         answer:
-          "Ja, mit Pro. Verbinde Nest, dann enthält jeder Frostalarm Temperatur, Sollwert und Heizmodus des Hausthermostats. Googles Device Access stellt Nest-Temperatursensoren nicht bereit, daher erscheint nur der Messwert des Thermostats selbst.",
+          "Über Home Assistant. Binde Nest in Home Assistant ein (bei Google Device Access registrierst du dich selbst, einmalig 5 US$), schick die Thermostattemperatur mit dem Dienst thermaltrace.push und wähle sie als Innenreferenz. Sie erscheint in Overview und History neben dem Garagenfühler; Frostalarme enthalten sie nicht.",
       },
     ],
     sources: {

@@ -321,13 +321,13 @@ export default {
     description:
       "La température de sécurité Nest protège la maison chauffée. Pour un garage non chauffé, construisez une sonde ESP32 à 25 $. Couverture, étapes et limites.",
     summary:
-      "La température de sécurité de chauffage de Nest, activée par défaut, rallume le chauffage et prévient votre téléphone quand la maison devient trop froide. Elle ne peut pas surveiller un garage qui passe sous zéro. Une sonde ESP32 à 25 $ le peut, et sur Pro ProbeHarbor ajoute la mesure de votre Nest à chaque alerte gel.",
+      "La température de sécurité de chauffage de Nest, activée par défaut, rallume le chauffage et prévient votre téléphone quand la maison devient trop froide. Elle ne peut pas surveiller un garage qui passe sous zéro. Une sonde ESP32 à 25 $ le peut, et si vous utilisez Home Assistant, vous pouvez afficher la mesure de votre Nest à côté.",
     lede: "Un thermostat Nest protège déjà la partie chauffée de la maison. Sa température de sécurité de chauffage est activée par défaut : quand la maison descend jusqu’à elle, Nest rallume le chauffage, même si le thermostat est sur Arrêt, et envoie une notification à votre téléphone. Ce qu’il ne peut pas surveiller, c’est un garage, un vide sanitaire ou un atelier non chauffé. Les capteurs de température Nest sont prévus pour 0 °C à 40 °C, en intérieur uniquement, et Google indique que la notification n’est pas envoyée si votre Wi‑Fi est coupé. La réponse DIY : un ESP32 avec une sonde étanche sur le tuyau du garage, environ 25 $ de pièces, qui envoie à ProbeHarbor. Gardez la température de sécurité activée dans tous les cas : c’est elle qui rallume le chauffage.",
     whenProbeHarbor: [
       "Vous avez un garage, un vide sanitaire ou un atelier hors de la zone chauffée, où Nest n’a aucun capteur prévu pour ça",
       "Vous voulez une alerte venant du tuyau lui-même, par e-mail, messagerie ou SMS, pas seulement une notification sur le téléphone",
       "Vous voulez être prévenu quand la sonde se tait, même si le Wi‑Fi de la maison est coupé",
-      "Vous avez déjà un Nest et voulez sa mesure à côté de chaque alerte gel",
+      "Votre Nest est déjà dans Home Assistant et vous voulez sa mesure à côté de la sonde du garage",
     ],
     whenOther: [
       "Tous vos tuyaux sont dans la maison chauffée : la température de sécurité rallume déjà le chauffage et prévient votre téléphone, sans surcoût",
@@ -339,13 +339,13 @@ export default {
       'Achetez un ESP32, une sonde DS18B20 étanche et une résistance de 4,7 kΩ, environ 25 $ au total ; le <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 antigel</a> donne la liste exacte. Installez le firmware depuis Chrome ou Edge avec le <a class="text-link" href="/flash">flasheur web</a> (bêta).',
       "Fixez la sonde sur le tuyau le plus froid du garage ou du vide sanitaire et alimentez la carte avec un chargeur USB dans un endroit sec.",
       "Dans Dashboard → Alerts, réglez un seuil de gel entre 34 °F et 38 °F (1–3 °C) et activez l’alerte de coupure. Elle part des serveurs de ProbeHarbor quand la sonde cesse d’envoyer, donc elle atteint votre téléphone même si le Wi‑Fi de la maison est coupé.",
-      "Sur Pro, connectez Nest dans Dashboard → Devices → Thermostat. Chaque alerte gel ajoute alors une ligne avec la température, la consigne et le mode de chauffage du thermostat de la maison, pour distinguer un garage froid d’une panne de chauffage.",
+      'Pour voir la maison à côté du garage, ajoutez Nest à Home Assistant avec son intégration Nest (vous vous inscrivez vous-même à Google Device Access : 5 $ US, une seule fois). Envoyez ensuite la température du thermostat à ProbeHarbor avec <code>thermaltrace.push</code> et choisissez-la comme référence intérieure dans Dashboard → Devices → Thermostat ; le <a class="text-link" href="/integrations/home-assistant#indoor-temperature">guide Home Assistant</a> donne le YAML. Elle apparaît dans Overview et History ; les alertes gel ne l’incluent pas.',
       "Laissez la température de sécurité de chauffage de Nest activée. ProbeHarbor ne fait qu’alerter ; c’est Nest qui rallume le chauffage.",
     ],
     limitations: [
       "ProbeHarbor ne peut pas rallumer le chauffage. Il vous prévient ; Nest agit.",
-      "La connexion Nest ne lit que le thermostat. Device Access de Google ne donne pas accès aux capteurs de température Nest.",
-      "La connexion Nest et les alertes SMS sont sur Pro. Les alertes de la sonde par e-mail et messagerie sont gratuites.",
+      "Voir la mesure du Nest nécessite Home Assistant et votre propre inscription à Google Device Access (5 $ US, une fois).",
+      "Les alertes SMS sont sur Pro. Les alertes de la sonde par e-mail et messagerie sont gratuites.",
       "La carte a besoin d’une alimentation USB. En cas de coupure de courant elle cesse d’envoyer ; ProbeHarbor envoie l’alerte de coupure, mais les mesures s’arrêtent jusqu’au retour du courant sauf si vous ajoutez une batterie USB.",
       "Vous construisez et placez la sonde vous-même ; un Nest s’installe une fois.",
     ],
@@ -382,8 +382,8 @@ export default {
         other: "Non mentionné",
       },
       {
-        capability: "Mesure du thermostat dans les alertes gel",
-        probeharbor: "Oui sur Pro : température, consigne, mode",
+        capability: "Mesure de la maison à côté de la sonde",
+        probeharbor: "Via Home Assistant, dans Overview et History",
         other: "N/A",
       },
       {
@@ -411,7 +411,7 @@ export default {
       {
         question: "ProbeHarbor peut-il afficher la mesure de mon Nest ?",
         answer:
-          "Oui, sur Pro. Connectez Nest et chaque alerte gel ajoute la température, la consigne et le mode de chauffage du thermostat de la maison. Device Access de Google ne donne pas accès aux capteurs de température Nest, donc seule la mesure du thermostat lui-même apparaît.",
+          "Via Home Assistant. Ajoutez Nest à Home Assistant (vous vous inscrivez vous-même à Google Device Access, 5 $ US une fois), envoyez la température du thermostat avec le service thermaltrace.push et choisissez-la comme référence intérieure. Elle apparaît dans Overview et History à côté de la sonde du garage ; les alertes gel ne l’incluent pas.",
       },
     ],
     sources: {

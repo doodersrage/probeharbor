@@ -190,7 +190,11 @@ const schema = [
         {guide.slug === "diy-mqtt" && (
           <a class="btn-secondary" href="/about/mqtt-bridge">{t.mqttBridge}</a>
         )}
-        {(guide.slug === "nest" || guide.slug === "ecobee") && (
+        {/* Nest: the hosted connection is not offered until its Device Access terms are confirmed. */}
+        {guide.slug === "nest" && (
+          <a class="btn-secondary" href="/integrations/home-assistant#indoor-temperature">{t.haButton}</a>
+        )}
+        {guide.slug === "ecobee" && (
           <a class="btn-secondary" href="/dashboard/devices?view=setup&tab=thermostat#thermostat-integration">
             {fmt(t.connectThermostat, { brand: guide.competitor.replace(" Thermostat", "") })}
           </a>

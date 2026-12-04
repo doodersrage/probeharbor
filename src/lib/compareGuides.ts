@@ -369,14 +369,14 @@ export const compareGuides: CompareGuide[] = [
       "Nest's Safety Temperature protects the heated house. For an unheated garage, build a $25 ESP32 probe. What each covers, setup steps, and limits.",
     competitor: "Nest Thermostat",
     summary:
-      "Nest's heating Safety Temperature, on by default, turns the heat on and notifies your phone when the house gets too cold. It can't watch a garage that drops below freezing. A $25 ESP32 probe can, and on Pro ProbeHarbor adds your Nest reading to each freeze alert.",
+      "Nest's heating Safety Temperature, on by default, turns the heat on and notifies your phone when the house gets too cold. It can't watch a garage that drops below freezing. A $25 ESP32 probe can, and if you run Home Assistant you can show your Nest reading beside it.",
     lede: "A Nest thermostat already guards the heated part of the house. Its heating Safety Temperature is on by default: when the house cools to it, Nest turns the heat on, even if the thermostat is set to Off, and sends a notification to your phone. What it can't watch is an unheated garage, crawlspace, or shop. Nest Temperature Sensors are rated 32°F to 104°F for indoor use only, and Google says the notification is not sent while your Wi‑Fi is down. The DIY answer is an ESP32 with a waterproof probe on the garage pipe, about $25 in parts, reporting to ProbeHarbor. Keep the Safety Temperature on either way: it is what turns the heat on.",
     photoId: "crawlspace",
     whenProbeHarbor: [
       "You have a garage, crawlspace, or shop outside the heated house, where Nest has no rated sensor",
       "You want an alert from the pipe itself, by email, chat apps, or SMS, not only a phone notification",
       "You want to hear about it when the probe goes quiet, even if your home Wi‑Fi is down",
-      "You already have Nest and want its reading next to each freeze alert",
+      "You already have Nest in Home Assistant and want its reading beside the garage probe",
     ],
     whenOther: [
       "All your pipes are inside the heated house: the Safety Temperature already turns the heat on and notifies your phone, at no extra cost",
@@ -388,13 +388,13 @@ export const compareGuides: CompareGuide[] = [
       'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts. Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta).',
       "Strap the probe to the coldest pipe in the garage or crawlspace and power the board from a USB supply somewhere dry.",
       "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert. It is sent from ProbeHarbor's servers when the probe stops reporting, so it reaches your phone even when your home Wi‑Fi is down.",
-      "On Pro, connect Nest under Dashboard → Devices → Thermostat. Each freeze alert then adds one line with the house thermostat's temperature, setpoint, and heating mode, so you can tell a cold garage from a heating failure.",
+      'To see the house beside the garage, add Nest to Home Assistant with its Nest integration (you register for Google Device Access yourself: a one-time US$5 fee). Then push the thermostat\'s temperature into ProbeHarbor with <code>thermaltrace.push</code> and pick it as the indoor reference under Dashboard → Devices → Thermostat; the <a class="text-link" href="/integrations/home-assistant#indoor-temperature">Home Assistant guide</a> has the YAML. It appears on Overview and History; freeze alerts don\'t include it.',
       "Leave Nest's heating Safety Temperature on. ProbeHarbor only alerts; Nest is what turns the heat on.",
     ],
     limitations: [
       "ProbeHarbor can't turn the heat on. It tells you; Nest acts.",
-      "The Nest connection reads the thermostat only. Google's Device Access does not expose Nest Temperature Sensors.",
-      "The Nest connection and SMS alerts are on Pro. Email and chat-app alerts for the probe are free.",
+      "Seeing the Nest reading needs Home Assistant and your own Google Device Access registration (US$5, one time).",
+      "SMS alerts are on Pro. Email and chat-app alerts for the probe are free.",
       "The board needs USB power. In a power cut it stops reporting; ProbeHarbor sends the outage alert, but readings stop until power returns unless you add a USB battery pack.",
       "You build and place the probe yourself; a Nest is installed once.",
     ],
@@ -430,8 +430,8 @@ export const compareGuides: CompareGuide[] = [
         other: "Not listed",
       },
       {
-        capability: "Thermostat reading on freeze alerts",
-        probeharbor: "Yes on Pro: temperature, setpoint, mode",
+        capability: "House reading beside the probe",
+        probeharbor: "Via Home Assistant, on Overview and History",
         other: "N/A",
       },
       {
@@ -459,7 +459,7 @@ export const compareGuides: CompareGuide[] = [
       {
         question: "Can ProbeHarbor show my Nest reading?",
         answer:
-          "Yes, on Pro. Connect Nest and each freeze alert adds the house thermostat's temperature, setpoint, and heating mode. Google's Device Access doesn't expose Nest Temperature Sensors, so only the thermostat's own reading appears.",
+          "Through Home Assistant. Add Nest to Home Assistant (you register for Google Device Access yourself, US$5 once), push the thermostat's temperature with the thermaltrace.push service, and choose it as the indoor reference. It appears on Overview and History next to the garage probe; freeze alerts don't include it.",
       },
     ],
     sources: {

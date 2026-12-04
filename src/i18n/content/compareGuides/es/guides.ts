@@ -321,13 +321,13 @@ export default {
     description:
       "La temperatura de seguridad de Nest protege la casa calefactada. Para un garaje sin calefacción, monta una sonda ESP32 de 25 US$. Cobertura, pasos y límites.",
     summary:
-      "La temperatura de seguridad de calefacción de Nest, activada de serie, enciende la calefacción y avisa a tu teléfono cuando la casa se enfría demasiado. No puede vigilar un garaje que baja de cero. Una sonda ESP32 de 25 US$ sí, y en Pro ProbeHarbor añade la lectura de tu Nest a cada alerta de helada.",
+      "La temperatura de seguridad de calefacción de Nest, activada de serie, enciende la calefacción y avisa a tu teléfono cuando la casa se enfría demasiado. No puede vigilar un garaje que baja de cero. Una sonda ESP32 de 25 US$ sí, y si usas Home Assistant puedes mostrar la lectura de tu Nest a su lado.",
     lede: "Un termostato Nest ya protege la parte con calefacción de la casa. Su temperatura de seguridad de calefacción viene activada de serie: cuando la casa se enfría hasta ella, Nest enciende la calefacción, aunque el termostato esté en Apagado, y envía una notificación a tu teléfono. Lo que no puede vigilar es un garaje, un sótano sin calefacción o un taller. Los sensores de temperatura Nest están clasificados para 0 °C a 40 °C y solo para interiores, y Google indica que la notificación no se envía si tu Wi‑Fi está caído. La solución casera es un ESP32 con una sonda impermeable en la tubería del garaje, unos 25 US$ en piezas, que envía a ProbeHarbor. Deja activada la temperatura de seguridad en cualquier caso: es lo que enciende la calefacción.",
     whenProbeHarbor: [
       "Tienes un garaje, sótano o taller fuera de la zona con calefacción, donde Nest no tiene un sensor clasificado",
       "Quieres una alerta desde la propia tubería, por correo, apps de chat o SMS, no solo una notificación en el teléfono",
       "Quieres enterarte cuando la sonda deja de enviar, aunque el Wi‑Fi de casa esté caído",
-      "Ya tienes Nest y quieres su lectura junto a cada alerta de helada",
+      "Ya tienes Nest en Home Assistant y quieres su lectura junto a la sonda del garaje",
     ],
     whenOther: [
       "Todas tus tuberías están dentro de la casa con calefacción: la temperatura de seguridad ya enciende la calefacción y avisa a tu teléfono, sin coste extra",
@@ -339,13 +339,13 @@ export default {
       'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas. Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta).',
       "Sujeta la sonda a la tubería más fría del garaje o del sótano y alimenta la placa con un cargador USB en un lugar seco.",
       "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída. La envían los servidores de ProbeHarbor cuando la sonda deja de informar, así que llega a tu teléfono aunque el Wi‑Fi de casa esté caído.",
-      "En Pro, conecta Nest en Dashboard → Devices → Thermostat. Cada alerta de helada añade entonces una línea con la temperatura, la consigna y el modo de calefacción del termostato de la casa, para distinguir un garaje frío de un fallo de la calefacción.",
+      'Para ver la casa junto al garaje, añade Nest a Home Assistant con su integración Nest (te registras tú en Google Device Access: un pago único de 5 US$). Después envía la temperatura del termostato a ProbeHarbor con <code>thermaltrace.push</code> y elígela como referencia interior en Dashboard → Devices → Thermostat; la <a class="text-link" href="/integrations/home-assistant#indoor-temperature">guía de Home Assistant</a> tiene el YAML. Aparece en Overview y History; las alertas de helada no la incluyen.',
       "Deja activada la temperatura de seguridad de calefacción de Nest. ProbeHarbor solo avisa; Nest es lo que enciende la calefacción.",
     ],
     limitations: [
       "ProbeHarbor no puede encender la calefacción. Te avisa; Nest actúa.",
-      "La conexión con Nest solo lee el termostato. Device Access de Google no da acceso a los sensores de temperatura Nest.",
-      "La conexión con Nest y las alertas por SMS están en Pro. Las alertas de la sonda por correo y apps de chat son gratis.",
+      "Ver la lectura de Nest requiere Home Assistant y tu propio registro en Google Device Access (5 US$, una vez).",
+      "Las alertas por SMS están en Pro. Las alertas de la sonda por correo y apps de chat son gratis.",
       "La placa necesita alimentación USB. Si se va la luz deja de informar; ProbeHarbor envía la alerta de caída, pero no hay lecturas hasta que vuelva la luz salvo que añadas una batería USB.",
       "La sonda la montas y colocas tú; un Nest se instala una vez.",
     ],
@@ -382,8 +382,8 @@ export default {
         other: "No figura",
       },
       {
-        capability: "Lectura del termostato en las alertas",
-        probeharbor: "Sí en Pro: temperatura, consigna, modo",
+        capability: "Lectura de la casa junto a la sonda",
+        probeharbor: "Mediante Home Assistant, en Overview y History",
         other: "N/A",
       },
       {
@@ -411,7 +411,7 @@ export default {
       {
         question: "¿ProbeHarbor puede mostrar la lectura de mi Nest?",
         answer:
-          "Sí, en Pro. Conecta Nest y cada alerta de helada añade la temperatura, la consigna y el modo de calefacción del termostato de la casa. Device Access de Google no da acceso a los sensores de temperatura Nest, así que solo aparece la lectura del propio termostato.",
+          "A través de Home Assistant. Añade Nest a Home Assistant (te registras tú en Google Device Access, 5 US$ una vez), envía la temperatura del termostato con el servicio thermaltrace.push y elígela como referencia interior. Aparece en Overview y History junto a la sonda del garaje; las alertas de helada no la incluyen.",
       },
     ],
     sources: {
