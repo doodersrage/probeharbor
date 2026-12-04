@@ -51,7 +51,7 @@ export default {
     summary:
       "Frag GET /api/v1/metrics mit einem Dashboard-API-Schlüssel ab; das mitgelieferte Grafana-Dashboard-JSON lädst du unter Dashboard → Share herunter.",
     tier: "Pro-API-Schlüssel",
-    cta: "HTTP-API (Metriken)",
+    cta: "Grafana-Anleitung (auf Englisch)",
     secondaryLabel: "Doku zum Grafana-Dashboard",
   },
   influx: {

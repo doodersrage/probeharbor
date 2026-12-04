@@ -296,7 +296,7 @@ const es: IntegrationsMessages = {
       "Autoalojado: reemplaza el host en la URL de Telegraf. Quienes usan VictoriaMetrics pueden cambiar la salida por Prometheus remote write (hay un ejemplo comentado en la configuración).",
     grafanaTitle: "Grafana sigue funcionando",
     grafanaCopyHtml:
-      '¿Prefieres dashboards a una TSDB de largo plazo? Importa <a class="text-link" href="/grafana/probeharbor-dashboard.json" download>probeharbor-dashboard.json</a> con una fuente de datos Prometheus que apunte a la misma URL de métricas.',
+      '¿Prefieres dashboards a una TSDB de largo plazo? Importa <a class="text-link" href="/grafana/probeharbor-dashboard.json" download>probeharbor-dashboard.json</a> en Grafana, con una fuente de datos Prometheus cuya URL sea el servidor Prometheus que consulta la URL de métricas, no la URL de métricas en sí. Paso a paso: <a class="text-link" href="/integrations/grafana">guía de Grafana</a> (en inglés).',
     faqTitle: "Preguntas frecuentes sobre Influx",
     faqLede: "Recolección con Telegraf, claves Pro y VictoriaMetrics.",
   },

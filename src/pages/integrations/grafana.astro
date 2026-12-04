@@ -1,0 +1,164 @@
+---
+export const prerender = false;
+
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import FaqSection from "../../components/FaqSection.astro";
+import OtherIntegrations from "../../components/OtherIntegrations.astro";
+import {
+  getBreadcrumbSchema,
+  getFaqPageSchema,
+  resolvePageUrl,
+  resolveSiteUrl,
+} from "../../lib/schemaMarkup";
+import {
+  GRAFANA_DASHBOARD_JSON_URL,
+  GRAFANA_FAQS,
+  GRAFANA_INTEGRATION_PAGE,
+  GRAFANA_PAGE_DESCRIPTION,
+  GRAFANA_PAGE_TITLE,
+} from "../../lib/grafanaIntegration";
+import { INTEGRATIONS_HUB_PAGE } from "../../lib/homeAssistantIntegration";
+import { INFLUX_INTEGRATION_PAGE } from "../../lib/influxIntegration";
+import { DEV_DOCS_BASE } from "../../lib/integrationsHub";
+import { getAuthFromCookies } from "../../lib/auth";
+
+// English first (UNTRANSLATED_PATHS): /es/integrations/grafana and the other
+// locale URLs redirect here.
+const { user } = await getAuthFromCookies(Astro.cookies);
+const siteUrl = resolveSiteUrl(Astro.site);
+const pageUrl = resolvePageUrl(siteUrl, GRAFANA_INTEGRATION_PAGE);
+const schema = [
+  getBreadcrumbSchema(siteUrl, [
+    { name: "Home", path: "/" },
+    { name: "Integrations", path: INTEGRATIONS_HUB_PAGE },
+    { name: "Grafana", path: GRAFANA_INTEGRATION_PAGE },
+  ]),
+  getFaqPageSchema(pageUrl, GRAFANA_FAQS),
+].filter(Boolean) as Record<string, unknown>[];
+
+const scrapeConfig = `# prometheus.yml
+scrape_configs:
+  - job_name: probeharbor
+    scrape_interval: 1m
+    metrics_path: /api/v1/metrics
+    scheme: https
+    static_configs:
+      - targets: ["probeharbor.dev"]
+    authorization:
+      type: Bearer
+      credentials: <your-api-key>`;
+
+const sample = `# TYPE probeharbor_sensor_value gauge
+probeharbor_sensor_value{device="Crawlspace",key="temp1",kind="temperature"} 41.2 1764892800000
+probeharbor_sensor_value{device="Crawlspace",key="temp1",kind="humidity"} 68 1764892800000`;
+---
+<Layout
+  title={GRAFANA_PAGE_TITLE}
+  description={GRAFANA_PAGE_DESCRIPTION}
+  schema={schema}
+  speakableSelectors={[".page-header-title", ".page-header-lede", ".faq-answer"]}
+>
+  <div class="page-shell page-stack">
+    <PageHeader
+      kicker="Dashboards"
+      title="Graph your sensors in Grafana"
+      lede="Prometheus scrapes ProbeHarbor's metrics endpoint, Grafana queries Prometheus, and a ready-made dashboard graphs temperature, humidity and leak sensors."
+    >
+      <a slot="actions" class="btn-primary" href={GRAFANA_DASHBOARD_JSON_URL} download>
+        Download the dashboard JSON
+      </a>
+      <a slot="actions" class="btn-secondary" href={user ? "/dashboard/share" : "/register?next=/dashboard/share"}>
+        {user ? "Create an API key" : "Create an account"}
+      </a>
+      <a slot="actions" class="btn-ghost" href="/docs/api#metrics">HTTP API</a>
+      <a slot="actions" class="btn-ghost" href={INTEGRATIONS_HUB_PAGE}>All integrations</a>
+    </PageHeader>
+
+    <section class="card" id="pro">
+      <h2 class="card-title">Needs Pro</h2>
+      <p class="text-sm mb-0">
+        The metrics endpoint, <code>GET /api/v1/metrics</code>, is part of the Pro API. Every call
+        checks the household owner's current plan: without Pro it returns <code>403</code>
+        <code>&#123; "error": "API access needs a Pro plan" &#125;</code>, so a key created on Pro stops
+        working after a downgrade. Device ingest keys are separate and keep working on every plan.
+      </p>
+    </section>
+
+    <section class="card" id="setup">
+      <h2 class="card-title">Set it up</h2>
+      <ol class="text-sm space-y-2 pl-5 list-decimal mb-4">
+        <li>
+          Create an API key under <strong>Dashboard → Share → API</strong>. Read-only, the default,
+          is enough for metrics.
+        </li>
+        <li>
+          Add ProbeHarbor as a scrape target in Prometheus, or in a compatible scraper such as
+          VictoriaMetrics, with the key as a Bearer token:
+        </li>
+      </ol>
+      <pre class="text-xs overflow-x-auto mb-4"><code>{scrapeConfig}</code></pre>
+      <ol start="3" class="text-sm space-y-2 pl-5 list-decimal mb-0">
+        <li>
+          In Grafana, add a Prometheus data source whose URL is your Prometheus server (for a local
+          one, <code>http://localhost:9090</code>), not the ProbeHarbor metrics URL.
+        </li>
+        <li>
+          Import <a class="text-link" href={GRAFANA_DASHBOARD_JSON_URL} download>probeharbor-dashboard.json</a>
+          under Dashboards → New → Import and pick that data source. It has three panels: temperature
+          (°F), humidity (%) and flood / leak.
+        </li>
+      </ol>
+    </section>
+
+    <section class="card" id="what-you-get">
+      <h2 class="card-title">What the endpoint returns</h2>
+      <p class="text-sm mb-3">
+        One gauge, <code>probeharbor_sensor_value</code>, with one line per sensor: its latest
+        numeric reading, labelled <code>device</code>, <code>key</code> and <code>kind</code>
+        (<code>temperature</code>, <code>humidity</code>, <code>flood</code>, …), and stamped with the
+        time it was recorded, in milliseconds. Sensors without a numeric value are left out.
+        Temperatures are in °F whatever your display setting. Example (values for illustration):
+      </p>
+      <pre class="text-xs overflow-x-auto mb-0"><code>{sample}</code></pre>
+    </section>
+
+    <section class="card" id="limits">
+      <h2 class="card-title">Before you rely on it</h2>
+      <ul class="text-sm space-y-2 pl-5 list-disc mb-0">
+        <li>
+          Only the latest reading is served, so Prometheus holds only what it scraped. Readings
+          from before you started aren't backfilled.
+        </li>
+        <li>
+          Each sample carries its own timestamp. Prometheus keeps showing such a series for 5
+          minutes by default, then drops it
+          (<a class="text-link" href="https://prometheus.io/docs/prometheus/latest/querying/basics/#staleness" rel="noreferrer">Prometheus: staleness</a>).
+          A probe that reports less often than that shows as gaps between its readings, not as a
+          continuous line.
+        </li>
+        <li>
+          Scraping faster than your probes report adds nothing new; once a minute is plenty.
+        </li>
+        <li>
+          Grafana alerting is separate from ProbeHarbor's freeze, leak and offline alerts, which keep
+          running whether or not you use Grafana.
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" id="more">
+      <h2 class="card-title">Related</h2>
+      <ul class="text-sm space-y-1 mb-0">
+        <li><a class="text-link" href={INFLUX_INTEGRATION_PAGE}>InfluxDB, Telegraf and VictoriaMetrics</a>: the same endpoint into a long-term store.</li>
+        <li><a class="text-link" href="/docs/api#metrics">HTTP API: GET /api/v1/metrics</a>, key scopes and error codes.</li>
+        <li><a class="text-link" href={`${DEV_DOCS_BASE}/integrations/grafana`} target="_blank" rel="noreferrer">Developer docs: Grafana ↗</a></li>
+        <li><a class="text-link" href="/answers/sensor-offline-alert">How do I get an alert when a sensor goes offline?</a></li>
+      </ul>
+    </section>
+
+    <OtherIntegrations currentPath={GRAFANA_INTEGRATION_PAGE} />
+
+    <FaqSection title="Grafana FAQ" faqs={GRAFANA_FAQS} />
+  </div>
+</Layout>

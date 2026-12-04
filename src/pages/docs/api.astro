@@ -257,7 +257,7 @@ const mqttCurl = `curl -X POST "${siteUrl}/api/ingest/mqtt" \\
         Every <code>/api/v1</code> call checks the household owner's current plan: without Pro it returns
         <code>403</code> <code>&#123; "error": "API access needs a Pro plan" &#125;</code>, and creating a device past
         the plan's limit returns <code>403</code> with <code>"code": "device_limit"</code>.
-        Grafana notes:
+        Grafana: <a class="text-link" href="/integrations/grafana">setup guide</a> ·
         <a class="text-link" href={`${DEV_DOCS_BASE}/integrations/grafana`} target="_blank" rel="noreferrer">developer docs ↗</a>
       </p>
     </section>
