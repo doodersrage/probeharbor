@@ -20,6 +20,13 @@ const en = {
   lede: "Read a thermometer in the space now, compare it with a reading from earlier, and see roughly how many hours are left before it reaches your freeze threshold at the current cooling rate.",
   startFree: "Start free",
   howLongLink: "How long pipes take to freeze",
+  howTitle: "How the estimate works",
+  howParagraphs: [
+    "Hours left = (temperature now − threshold) ÷ degrees lost per hour. The rate comes from your two readings: how much the temperature fell between them, divided by the time between them.",
+    "Example: a crawlspace read 44°F an hour ago and reads 41°F now, and your threshold is 35°F. It is losing 3°F an hour with 6°F to go, so the estimate is 2 hours.",
+    "The two readings must be at least 15 minutes apart. If the space is warming, or cooling by less than 0.05°F an hour, there is no countdown, because the trend never reaches the threshold. At or below the threshold, it says so instead.",
+    "A straight line is a deliberately simple model. A space cools more slowly as it nears the outdoor temperature, so late in a long night the real time left is usually longer than the estimate. A heater cycling on and off can make two readings a few minutes apart misleading: space them across a full cycle.",
+  ],
   readingTitle: "Reading the result",
   readingIntro:
     "The estimate assumes the space keeps cooling at the rate you measured. Use it to decide how urgent tonight is: an hour or two means act now, a day or more means check again later.",
@@ -49,6 +56,11 @@ const en = {
       question: "Can this run automatically?",
       answer:
         "Yes. ProbeHarbor does the same calculation continuously from your sensor's readings on every plan and shows it as a time-to-freeze clock, with an alert when the space reaches your threshold.",
+    },
+    {
+      question: "Why does it show no estimate?",
+      answer:
+        "Either the readings are less than 15 minutes apart, or the space isn't cooling: it is warming, or losing less than 0.05°F an hour, so a straight line never reaches your threshold. Take a new reading later and try again.",
     },
   ] as AboutFaqItem[],
   calculator: FREEZE_TIME_CALCULATOR_TEXT as FreezeTimeCalculatorText,

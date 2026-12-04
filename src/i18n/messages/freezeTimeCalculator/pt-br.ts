@@ -10,6 +10,13 @@ const ptBr: FreezeTimeCalculatorMessages = {
   lede: "Leia agora um termômetro no espaço, compare com uma leitura anterior e veja aproximadamente quantas horas faltam até ele chegar ao seu limite de congelamento no ritmo atual de resfriamento.",
   startFree: "Comece grátis",
   howLongLink: "Quanto tempo os canos levam para congelar",
+  howTitle: "Como a estimativa é calculada",
+  howParagraphs: [
+    "Horas restantes = (temperatura agora − limite) ÷ graus perdidos por hora. O ritmo vem das suas duas leituras: quanto a temperatura caiu entre elas, dividido pelo tempo entre elas.",
+    "Exemplo: um porão marcava 6,5 °C uma hora atrás e marca 5 °C agora, e o seu limite é 2 °C. Ele perde 1,5 °C por hora e faltam 3 °C, então a estimativa é de 2 horas.",
+    "As duas leituras precisam ter pelo menos 15 minutos de intervalo. Se o espaço está esquentando, ou esfriando menos de cerca de 0,03 °C por hora, não há contagem regressiva, porque a tendência nunca chega ao limite. No limite ou abaixo dele, a ferramenta avisa isso.",
+    "Uma linha reta é um modelo simples de propósito. Um espaço esfria mais devagar à medida que se aproxima da temperatura externa, então no fim de uma noite longa o tempo real restante costuma ser maior que a estimativa. Um aquecedor que liga e desliga pode tornar enganosas duas leituras com poucos minutos de intervalo: espace-as o bastante para cobrir um ciclo completo.",
+  ],
   readingTitle: "Como ler o resultado",
   readingIntro:
     "A estimativa supõe que o espaço continua esfriando no ritmo que você mediu. Use-a para decidir o quanto esta noite é urgente: uma ou duas horas significa agir agora; um dia ou mais significa conferir de novo mais tarde.",
@@ -39,6 +46,11 @@ const ptBr: FreezeTimeCalculatorMessages = {
       question: "Dá para fazer isso automaticamente?",
       answer:
         "Sim. O ProbeHarbor faz o mesmo cálculo continuamente com as leituras do seu sensor em todos os planos e mostra o resultado como um relógio de tempo até o congelamento, com um alerta quando o espaço chega ao seu limite.",
+    },
+    {
+      question: "Por que não aparece nenhuma estimativa?",
+      answer:
+        "Ou as leituras têm menos de 15 minutos de intervalo, ou o espaço não está esfriando: está esquentando, ou perdendo menos de cerca de 0,03 °C por hora, então uma linha reta nunca chega ao seu limite. Faça outra leitura mais tarde e tente de novo.",
     },
   ],
   calculator: {

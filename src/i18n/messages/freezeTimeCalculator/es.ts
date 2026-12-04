@@ -10,6 +10,13 @@ const es: FreezeTimeCalculatorMessages = {
   lede: "Lee ahora un termómetro en el espacio, compáralo con una lectura anterior y calcula aproximadamente cuántas horas quedan hasta que llegue a tu umbral de helada al ritmo de enfriamiento actual.",
   startFree: "Empieza gratis",
   howLongLink: "Cuánto tardan en congelarse las tuberías",
+  howTitle: "Cómo se calcula",
+  howParagraphs: [
+    "Horas restantes = (temperatura actual − umbral) ÷ grados perdidos por hora. El ritmo sale de tus dos lecturas: cuánto bajó la temperatura entre ellas, dividido por el tiempo entre ellas.",
+    "Ejemplo: un sótano marcaba 6,5 °C hace una hora y ahora marca 5 °C, y tu umbral es 2 °C. Pierde 1,5 °C por hora y le faltan 3 °C, así que la estimación es de 2 horas.",
+    "Las dos lecturas deben estar separadas al menos 15 minutos. Si el espacio se está calentando, o se enfría menos de unos 0,03 °C por hora, no hay cuenta atrás, porque la tendencia nunca llega al umbral. En el umbral o por debajo, lo indica en su lugar.",
+    "Una línea recta es un modelo simple a propósito. Un espacio se enfría más despacio a medida que se acerca a la temperatura exterior, así que al final de una noche larga el tiempo real suele ser mayor que la estimación. Una calefacción que se enciende y se apaga puede hacer engañosas dos lecturas separadas por pocos minutos: espácialas lo suficiente para cubrir un ciclo completo.",
+  ],
   readingTitle: "Cómo interpretar el resultado",
   readingIntro:
     "La estimación supone que el espacio sigue enfriándose al ritmo que mediste. Úsala para decidir cuán urgente es esta noche: una o dos horas significa actuar ya; un día o más, volver a comprobar más tarde.",
@@ -39,6 +46,11 @@ const es: FreezeTimeCalculatorMessages = {
       question: "¿Puede hacerse automáticamente?",
       answer:
         "Sí. ProbeHarbor hace el mismo cálculo de forma continua con las lecturas de tu sensor en todos los planes y lo muestra como un reloj de tiempo hasta la helada, con una alerta cuando el espacio llega a tu umbral.",
+    },
+    {
+      question: "¿Por qué no muestra ninguna estimación?",
+      answer:
+        "O las lecturas están separadas menos de 15 minutos, o el espacio no se está enfriando: se calienta, o pierde menos de unos 0,03 °C por hora, así que una línea recta nunca llega a tu umbral. Toma otra lectura más tarde y vuelve a probar.",
     },
   ],
   calculator: {
