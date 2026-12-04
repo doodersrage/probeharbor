@@ -38,6 +38,7 @@ scrape_configs:
       <code class="text-xs break-all">{metricsUrl}</code>
       <Fragment set:html={t.step2TailHtml} />
     </li>
+    <li set:html={t.step3DataSourceHtml} />
     <li>
       {t.step3Lead}
       <a class="text-link" href="/grafana/probeharbor-dashboard.json" download>
@@ -53,6 +54,7 @@ scrape_configs:
     <p class="form-label mb-1">{t.snippetLabel}</p>
     <pre class="text-xs overflow-x-auto mb-0"><code>{scrapeSnippet}</code></pre>
   </div>
+  <p class="mb-2 text-sm" set:html={t.guideHtml} />
   <p class="mb-0 text-sm text-[var(--color-text-muted)]">
     {t.jsonUrlLabel}
     <code class="text-xs break-all">{dashboardJsonUrl}</code>

@@ -147,15 +147,19 @@ const de: ShareMessages = {
   grafana: {
     title: "Grafana-Einrichtungsassistent",
     introHtml:
-      "Rufe <code>probeharbor_sensor_value</code> mit einem Pro-API-Schlüssel von ProbeHarbor ab und importiere dann das mitgelieferte Dashboard-JSON.",
+      "Prometheus ruft <code>probeharbor_sensor_value</code> mit einem Pro-API-Schlüssel von ProbeHarbor ab, Grafana liest die Werte aus Prometheus. Danach importierst du das mitgelieferte Dashboard-JSON.",
     step1: "Erstelle oben einen API-Schlüssel (Präfix {prefix}).",
     prefixPending: "wird nach dem Erstellen angezeigt",
-    step2Lead: "In Grafana unter Connections → Data sources → Add Prometheus als URL",
-    step2TailHtml:
-      "eintragen und den Header <code>Authorization: Bearer &lt;your-api-key&gt;</code> hinzufügen.",
+    step2Lead:
+      "Füge die Scrape-Konfiguration unten in Prometheus ein (oder in einen kompatiblen Scraper wie VictoriaMetrics). Sie fragt",
+    step2TailHtml: "mit deinem Schlüssel als Bearer-Token ab.",
+    step3DataSourceHtml:
+      "Trage in Grafana unter Connections → Data sources → Add Prometheus als URL deinen Prometheus-Server ein (zum Beispiel <code>http://localhost:9090</code>), nicht die Metrik-URL von ProbeHarbor.",
     step3Lead: "Lade",
     step3Tail: "herunter und importiere es über Dashboards → New → Import.",
     step4: "Optional: Panels pro Fühler-Bezeichnung oder Gerätename im Haushalt duplizieren.",
+    guideHtml:
+      'Schritt für Schritt: <a class="text-link" href="/integrations/grafana">Grafana-Anleitung</a> (auf Englisch).',
     snippetLabel: "Scrape-Konfiguration (Ausschnitt)",
     jsonUrlLabel: "Dashboard-JSON-URL für Automatisierungen:",
   },

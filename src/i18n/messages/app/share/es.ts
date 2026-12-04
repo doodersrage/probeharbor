@@ -145,14 +145,19 @@ const es: ShareMessages = {
   grafana: {
     title: "Asistente de configuración de Grafana",
     introHtml:
-      "Obtén <code>probeharbor_sensor_value</code> de ProbeHarbor con una clave de API Pro e importa el JSON del panel incluido.",
+      "Prometheus obtiene <code>probeharbor_sensor_value</code> de ProbeHarbor con una clave de API Pro y Grafana lo lee de Prometheus. Después importa el JSON del panel incluido.",
     step1: "Crea una clave de API arriba (prefijo {prefix}).",
     prefixPending: "se muestra al crearla",
-    step2Lead: "En Grafana → Connections → Data sources → Add Prometheus, pon como URL",
-    step2TailHtml: "y añade el encabezado <code>Authorization: Bearer &lt;your-api-key&gt;</code>.",
+    step2Lead:
+      "Añade la configuración de scrape de abajo a Prometheus (o a un recolector compatible como VictoriaMetrics). Consulta",
+    step2TailHtml: "con tu clave como token Bearer.",
+    step3DataSourceHtml:
+      "En Grafana → Connections → Data sources → Add Prometheus, pon como URL la de tu servidor Prometheus (por ejemplo <code>http://localhost:9090</code>), no la URL de métricas de ProbeHarbor.",
     step3Lead: "Descarga",
     step3Tail: "e impórtalo en Dashboards → New → Import.",
     step4: "Opcional: duplica paneles por etiqueta de sonda o por nombre de dispositivo del hogar.",
+    guideHtml:
+      'Paso a paso: <a class="text-link" href="/integrations/grafana">guía de Grafana</a> (en inglés).',
     snippetLabel: "Fragmento de configuración de scrape",
     jsonUrlLabel: "URL del JSON del panel para automatizaciones:",
   },
