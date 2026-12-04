@@ -52,6 +52,27 @@ const es: IntegrationsMessages = {
     ],
     addsFootHtml:
       'Dos direcciones, usa una o ambas: envía entidades de Home Assistant a ProbeHarbor para recibir alertas externas (el YAML se genera con tu clave en <a class="text-link" href="/dashboard/devices">Dashboard → Devices</a> cuando eliges Home Assistant), e importa las sondas de ProbeHarbor en Home Assistant como entidades con la integración HACS de abajo. Contexto: <a class="text-link" href="/answers/home-assistant-freeze-alert">cómo configurar una alerta de heladas en Home Assistant</a> y <a class="text-link" href="/answers/wifi-freeze-alarm-power-outage">qué pasa durante un corte de luz</a>.',
+    pushTitle: "Enviar sensores de Home Assistant a ProbeHarbor",
+    pushLede:
+      "Esta es la vía de alertas externas: Home Assistant envía las lecturas a ProbeHarbor y ProbeHarbor manda las alertas de heladas, fugas y silencio. Usa el rest_command integrado de Home Assistant, así que aquí la integración de HACS es opcional.",
+    pushStepsHtml: [
+      'En <a class="text-link" href="/dashboard/devices">Dashboard → Devices</a>, añade un dispositivo push y elige Home Assistant. ProbeHarbor genera el YAML de abajo con la URL de ingesta de ese dispositivo ya incluida.',
+      "Pega el bloque <code>rest_command</code> en <code>configuration.yaml</code> y la automatización en <code>automations.yaml</code>, y sustituye <code>sensor.garage_temperature</code> y <code>sensor.garage_humidity</code> por los id de tus entidades.",
+      "Reinicia Home Assistant (o recarga el YAML). El dispositivo muestra su primera lectura tras la siguiente ejecución de cinco minutos.",
+      'En <a class="text-link" href="/dashboard/alerts">Dashboard → Alerts</a>, fija un umbral de heladas y activa la alerta de caída, que te avisa cuando dejan de llegar lecturas durante las horas que elijas.',
+    ],
+    pushYamlCaption: "YAML generado (el panel rellena tu URL de ingesta real):",
+    pushFootHtml:
+      "Las claves planas como <code>temp1</code> se leen en °F, por eso la plantilla convierte los sensores en °C antes de enviarlos. La URL de ingesta contiene la clave del dispositivo: guárdala en <code>secrets.yaml</code> y no en una configuración compartida. Para enviar sensores con tipo (fuga, puerta, corriente), usa <code>thermaltrace.push</code> de la integración de HACS con un <code>payload</code>, como en el ejemplo de temperatura interior más abajo.",
+    limitsTitle: "Limitaciones",
+    limitsItemsHtml: [
+      '<strong>El envío desde Home Assistant necesita su conexión a internet.</strong> Si se va la luz o internet, dejan de llegar lecturas. ProbeHarbor detecta el silencio (lo comprueba cada 15 minutos, con un margen de caída que fijas desde 30 minutos; por defecto, 2 horas), pero no puede saber la temperatura durante ese intervalo. Para tener lecturas durante un corte, pon una sonda en otra conexión, como la <a class="text-link" href="/about/cellular-ingest">red celular</a>, con batería de respaldo.',
+      "<strong>Es un servicio en la nube.</strong> Las lecturas que envías salen de tu red y la integración de HACS consulta ProbeHarbor por internet (Home Assistant la clasifica como cloud polling). No es una integración solo local.",
+      "<strong>Las entidades de HACS llevan el retraso del intervalo de consulta</strong> (5 minutos por defecto). Las alertas de ProbeHarbor se evalúan cuando llegan las lecturas, no cuando consulta Home Assistant.",
+      "<strong>Límite de frecuencia:</strong> hasta 60 peticiones de ingesta por minuto por clave de dispositivo. La automatización generada envía una cada 5 minutos.",
+      "<strong>Límites del plan:</strong> las alertas por SMS, los webhooks salientes hacia Home Assistant y los servicios entrantes de snooze/vacation/status requieren Pro.",
+      "<strong>El dominio del servicio es <code>thermaltrace</code></strong>, el nombre anterior del producto, que se mantiene para que las automatizaciones existentes sigan funcionando: los servicios son <code>thermaltrace.push</code>, <code>thermaltrace.snooze</code>, etc.",
+    ],
     installTitle: "Instalar con HACS",
     installStep1Html:
       "En Home Assistant, abre <strong>HACS</strong> y busca <strong>ProbeHarbor</strong>",

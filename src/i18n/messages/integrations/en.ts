@@ -56,6 +56,27 @@ const en = {
     ],
     addsFootHtml:
       'Two directions, use either or both: push entities from Home Assistant to ProbeHarbor for off-site alerts (YAML is generated with your key under <a class="text-link" href="/dashboard/devices">Dashboard → Devices</a> when you pick Home Assistant), and pull ProbeHarbor probes into Home Assistant as entities with the HACS integration below. Background: <a class="text-link" href="/answers/home-assistant-freeze-alert">setting up a freeze alert in Home Assistant</a> and <a class="text-link" href="/answers/wifi-freeze-alarm-power-outage">what happens in a power outage</a>.',
+    pushTitle: "Send Home Assistant sensors to ProbeHarbor",
+    pushLede:
+      "This is the off-site alert path: Home Assistant posts readings to ProbeHarbor, and ProbeHarbor sends the freeze, leak, and silence alerts. It uses Home Assistant's built-in rest_command, so the HACS integration is optional here.",
+    pushStepsHtml: [
+      'Under <a class="text-link" href="/dashboard/devices">Dashboard → Devices</a>, add a push device and choose Home Assistant. ProbeHarbor generates the YAML below with that device\'s ingest URL filled in.',
+      "Paste the <code>rest_command</code> block into <code>configuration.yaml</code> and the automation into <code>automations.yaml</code>, then replace <code>sensor.garage_temperature</code> and <code>sensor.garage_humidity</code> with your own entity ids.",
+      "Restart Home Assistant (or reload YAML). The device shows its first reading after the next five-minute run.",
+      'Under <a class="text-link" href="/dashboard/alerts">Dashboard → Alerts</a>, set a freeze threshold and turn on the outage alert, which tells you when readings stop arriving for the number of hours you choose.',
+    ],
+    pushYamlCaption: "Generated YAML (the dashboard fills in your real ingest URL):",
+    pushFootHtml:
+      "Flat keys such as <code>temp1</code> are read as °F, so the template converts °C sensors before sending. The ingest URL contains the device key: keep it in <code>secrets.yaml</code> rather than in a shared config. To send typed sensors (leak, door, power) instead, use <code>thermaltrace.push</code> from the HACS integration with a <code>payload</code>, as in the indoor temperature example below.",
+    limitsTitle: "Limitations",
+    limitsItemsHtml: [
+      '<strong>Pushing from Home Assistant needs its internet connection.</strong> If the power or internet goes out, readings stop. ProbeHarbor notices the silence (it checks every 15 minutes, against an outage window you set from 30 minutes up; the default is 2 hours) but cannot know the temperature during the gap. For readings during an outage, put a probe on a separate connection such as <a class="text-link" href="/about/cellular-ingest">cellular</a>, with battery backup.',
+      "<strong>It is a cloud service.</strong> Readings you send leave your network, and the HACS integration polls ProbeHarbor over the internet (Home Assistant lists it as cloud polling). It is not a local-only integration.",
+      "<strong>HACS entities lag by the polling interval</strong> (5 minutes by default). ProbeHarbor's own alerts are evaluated when readings arrive, not when Home Assistant polls.",
+      "<strong>Rate limit:</strong> up to 60 ingest requests per minute per device key. The generated automation sends one every 5 minutes.",
+      "<strong>Plan limits:</strong> SMS alerts, outbound webhooks into Home Assistant, and the inbound snooze/vacation/status services need Pro.",
+      "<strong>The service domain is <code>thermaltrace</code></strong>, the product's former name, kept so existing automations keep working: services are <code>thermaltrace.push</code>, <code>thermaltrace.snooze</code>, and so on.",
+    ],
     installTitle: "Install via HACS",
     installStep1Html:
       "In Home Assistant, open <strong>HACS</strong> and search for <strong>ProbeHarbor</strong>",

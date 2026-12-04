@@ -5,6 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import FaqSection from "../../components/FaqSection.astro";
 import OtherIntegrations from "../../components/OtherIntegrations.astro";
+import { buildHomeAssistantPushYaml } from "../../lib/firstDevicePaths";
 import {
   getBreadcrumbSchema,
   resolvePageUrl,
@@ -35,6 +36,9 @@ const m = integrationsMessages(locale);
 const t = m.ha;
 const taglines = getLocalizedIntegrationTaglines(locale);
 const haFaqs = getLocalizedMarketingFaqs("homeAssistant", locale);
+// Same generator as Dashboard → Devices, with a placeholder key, so the guide
+// and the dashboard cannot drift apart.
+const pushYaml = buildHomeAssistantPushYaml(`${siteUrl}/api/ingest/YOUR_DEVICE_KEY`);
 const schema = [
   getBreadcrumbSchema(siteUrl, [
     { name: m.breadcrumbHome, path: "/" },
@@ -80,6 +84,17 @@ const schema = [
         {t.addsItemsHtml.map((item) => <li set:html={item} />)}
       </ul>
       <p class="mb-0 text-sm text-[var(--color-text-muted)]" set:html={t.addsFootHtml} />
+    </section>
+
+    <section class="card" id="push">
+      <h2 class="card-title">{t.pushTitle}</h2>
+      <p class="card-subtitle mb-4">{t.pushLede}</p>
+      <ol class="text-sm space-y-2 pl-5 list-decimal mb-4">
+        {t.pushStepsHtml.map((step) => <li set:html={step} />)}
+      </ol>
+      <p class="text-sm mb-2">{t.pushYamlCaption}</p>
+      <pre class="text-xs overflow-x-auto mb-4"><code>{pushYaml}</code></pre>
+      <p class="mb-0 text-sm text-[var(--color-text-muted)]" set:html={t.pushFootHtml} />
     </section>
 
     <section class="card">
@@ -185,6 +200,13 @@ const schema = [
       - service: thermaltrace.snooze
         data:
           hours: 4`}</code></pre>
+    </section>
+
+    <section class="card" id="limitations">
+      <h2 class="card-title">{t.limitsTitle}</h2>
+      <ul class="text-sm space-y-2 mb-0">
+        {t.limitsItemsHtml.map((item) => <li set:html={item} />)}
+      </ul>
     </section>
 
     <OtherIntegrations currentPath="/integrations/home-assistant" />

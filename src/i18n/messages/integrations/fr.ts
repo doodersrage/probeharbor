@@ -52,6 +52,27 @@ const fr: IntegrationsMessages = {
     ],
     addsFootHtml:
       'Deux sens, utilisez l’un, l’autre ou les deux : envoyez des entités de Home Assistant vers ProbeHarbor pour les alertes externes (le YAML est généré avec votre clé dans <a class="text-link" href="/dashboard/devices">Dashboard → Devices</a> quand vous choisissez Home Assistant), et récupérez les sondes ProbeHarbor dans Home Assistant sous forme d’entités grâce à l’intégration HACS ci-dessous. Pour aller plus loin : <a class="text-link" href="/answers/home-assistant-freeze-alert">configurer une alerte gel dans Home Assistant</a> et <a class="text-link" href="/answers/wifi-freeze-alarm-power-outage">ce qui se passe lors d’une coupure de courant</a>.',
+    pushTitle: "Envoyer les capteurs de Home Assistant vers ProbeHarbor",
+    pushLede:
+      "C’est la voie des alertes hors site : Home Assistant envoie les mesures à ProbeHarbor, et ProbeHarbor envoie les alertes de gel, de fuite et de silence. Elle utilise le rest_command intégré à Home Assistant ; l’intégration HACS est donc facultative ici.",
+    pushStepsHtml: [
+      'Dans <a class="text-link" href="/dashboard/devices">Dashboard → Devices</a>, ajoutez un appareil push et choisissez Home Assistant. ProbeHarbor génère le YAML ci-dessous avec l’URL d’ingestion de cet appareil déjà renseignée.',
+      "Collez le bloc <code>rest_command</code> dans <code>configuration.yaml</code> et l’automatisation dans <code>automations.yaml</code>, puis remplacez <code>sensor.garage_temperature</code> et <code>sensor.garage_humidity</code> par vos propres identifiants d’entité.",
+      "Redémarrez Home Assistant (ou rechargez le YAML). L’appareil affiche sa première mesure après l’exécution suivante, toutes les cinq minutes.",
+      'Dans <a class="text-link" href="/dashboard/alerts">Dashboard → Alerts</a>, fixez un seuil de gel et activez l’alerte de coupure, qui vous prévient quand les mesures cessent d’arriver pendant le nombre d’heures choisi.',
+    ],
+    pushYamlCaption: "YAML généré (le tableau de bord insère votre véritable URL d’ingestion) :",
+    pushFootHtml:
+      "Les clés simples comme <code>temp1</code> sont lues en °F ; le modèle convertit donc les capteurs en °C avant l’envoi. L’URL d’ingestion contient la clé de l’appareil : gardez-la dans <code>secrets.yaml</code> plutôt que dans une configuration partagée. Pour envoyer des capteurs typés (fuite, porte, alimentation), utilisez <code>thermaltrace.push</code> de l’intégration HACS avec un <code>payload</code>, comme dans l’exemple de température intérieure plus bas.",
+    limitsTitle: "Limites",
+    limitsItemsHtml: [
+      '<strong>L’envoi depuis Home Assistant dépend de sa connexion internet.</strong> Si le courant ou internet tombe, les mesures s’arrêtent. ProbeHarbor remarque le silence (vérification toutes les 15 minutes, selon un délai de coupure que vous réglez à partir de 30 minutes ; 2 heures par défaut), mais ne peut pas connaître la température pendant l’interruption. Pour garder des mesures pendant une coupure, placez une sonde sur une autre connexion, par exemple <a class="text-link" href="/about/cellular-ingest">cellulaire</a>, avec une batterie de secours.',
+      "<strong>C’est un service cloud.</strong> Les mesures envoyées quittent votre réseau, et l’intégration HACS interroge ProbeHarbor par internet (Home Assistant la classe en cloud polling). Ce n’est pas une intégration purement locale.",
+      "<strong>Les entités HACS ont le retard de l’intervalle d’interrogation</strong> (5 minutes par défaut). Les alertes de ProbeHarbor sont évaluées à l’arrivée des mesures, pas au moment où Home Assistant interroge.",
+      "<strong>Limite de débit :</strong> jusqu’à 60 requêtes d’ingestion par minute et par clé d’appareil. L’automatisation générée en envoie une toutes les 5 minutes.",
+      "<strong>Limites du forfait :</strong> les alertes SMS, les webhooks sortants vers Home Assistant et les services entrants snooze/vacation/status nécessitent Pro.",
+      "<strong>Le domaine du service est <code>thermaltrace</code></strong>, l’ancien nom du produit, conservé pour que les automatisations existantes continuent de fonctionner : les services sont <code>thermaltrace.push</code>, <code>thermaltrace.snooze</code>, etc.",
+    ],
     installTitle: "Installation via HACS",
     installStep1Html:
       "Dans Home Assistant, ouvrez <strong>HACS</strong> et cherchez <strong>ProbeHarbor</strong>",
