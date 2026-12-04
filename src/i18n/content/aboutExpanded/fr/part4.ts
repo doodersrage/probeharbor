@@ -233,7 +233,7 @@ export default {
     },
     { text: `Contact de porte Shelly` },
     {
-      html: `Sur un Shelly Plus / Gen2, déclenchez un POST HTTP quand l’entrée de la porte de garage change d’état. Utilisez <code>kind: door</code> avec <code>bool: true</code> quand elle est ouverte et <code>false</code> quand elle est fermée. Associez la clé (par exemple <code>garage_door</code>) dans Devices.`,
+      html: `Sur un Shelly Plus / Gen2, déclenchez un POST HTTP quand l’entrée de la porte de garage change d’état. Utilisez <code>kind: door</code> avec <code>bool: true</code> quand elle est ouverte et <code>false</code> quand elle est fermée. Associez la clé (par exemple <code>garage_door</code>) dans Devices. Vous envisagez un Shelly H&amp;T comme capteur de gel ? Voir <a class="text-link" href="/compare/shelly">ProbeHarbor vs Shelly H&amp;T</a>.`,
     },
     {},
     { text: `Que faire des données porte + température` },
@@ -422,7 +422,7 @@ export default {
 
   "personal-weather-stations": [
     {
-      html: `Les identifiants de ville OpenWeather suffisent pour une prévision régionale approximative. Si une station <strong>Ambient Weather</strong> ou <strong>WeatherFlow Tempest</strong> tourne déjà dans votre jardin, ProbeHarbor peut lire la température et l’humidité extérieures de <em>votre</em> terrain, et utiliser ses coordonnées pour les alertes de gel NWS (US) et de prévision.`,
+      html: `Les identifiants de ville OpenWeather suffisent pour une prévision régionale approximative. Si une station <strong>Ambient Weather</strong> ou <strong>WeatherFlow Tempest</strong> tourne déjà dans votre jardin, ProbeHarbor peut lire la température et l’humidité extérieures de <em>votre</em> terrain, et utiliser ses coordonnées pour les alertes de gel NWS (US) et de prévision. Une Tempest suffit-elle à vous prévenir du gel des canalisations ? Voir <a class="text-link" href="/compare/tempest">ProbeHarbor vs Tempest</a>.`,
     },
     { text: `Dashboard → Settings` },
     {

@@ -2292,7 +2292,7 @@ export const expandedAboutContent: Record<string, AboutContentBlock[]> = {
     { type: "h2", text: "Shelly door contact" },
     {
       type: "p",
-      html: "On Shelly Plus / Gen2, fire an HTTP POST when the garage door input toggles. Use <code>kind: door</code> with <code>bool: true</code> when open and <code>false</code> when closed. Map the key (for example <code>garage_door</code>) under Devices.",
+      html: 'On Shelly Plus / Gen2, fire an HTTP POST when the garage door input toggles. Use <code>kind: door</code> with <code>bool: true</code> when open and <code>false</code> when closed. Map the key (for example <code>garage_door</code>) under Devices. Thinking of a Shelly H&amp;T as your freeze sensor? See <a class="text-link" href="/compare/shelly">ProbeHarbor vs Shelly H&amp;T</a>.',
     },
     {
       type: "pre",
@@ -2515,7 +2515,7 @@ export const expandedAboutContent: Record<string, AboutContentBlock[]> = {
   "personal-weather-stations": [
     {
       type: "p",
-      html: "OpenWeather city IDs are fine for a rough regional forecast. If you already run an <strong>Ambient Weather</strong> or <strong>WeatherFlow Tempest</strong> station in the yard, ProbeHarbor can read outdoor temp/humidity from <em>your</em> property, and use those coordinates for NWS and forecast freeze alerts.",
+      html: 'OpenWeather city IDs are fine for a rough regional forecast. If you already run an <strong>Ambient Weather</strong> or <strong>WeatherFlow Tempest</strong> station in the yard, ProbeHarbor can read outdoor temp/humidity from <em>your</em> property, and use those coordinates for NWS and forecast freeze alerts. Wondering whether a Tempest alone can warn you about frozen pipes? See <a class="text-link" href="/compare/tempest">ProbeHarbor vs Tempest</a>.',
     },
     { type: "h2", text: "Dashboard → Settings" },
     {

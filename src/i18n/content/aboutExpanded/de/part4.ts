@@ -236,7 +236,7 @@ export default {
     },
     { text: "Shelly-Türkontakt" },
     {
-      html: "Lass beim Shelly Plus / Gen2 einen HTTP-POST auslösen, wenn der Eingang für das Garagentor umschaltet. Verwende <code>kind: door</code> mit <code>bool: true</code> für offen und <code>false</code> für geschlossen. Ordne den Schlüssel (zum Beispiel <code>garage_door</code>) unter Devices zu.",
+      html: 'Lass beim Shelly Plus / Gen2 einen HTTP-POST auslösen, wenn der Eingang für das Garagentor umschaltet. Verwende <code>kind: door</code> mit <code>bool: true</code> für offen und <code>false</code> für geschlossen. Ordne den Schlüssel (zum Beispiel <code>garage_door</code>) unter Devices zu. Du überlegst, einen Shelly H&amp;T als Frostfühler zu nutzen? Siehe <a class="text-link" href="/compare/shelly">ProbeHarbor vs. Shelly H&amp;T</a>.',
     },
     {},
     { text: "Was du mit Tor- und Temperaturdaten anfängst" },
@@ -425,7 +425,7 @@ export default {
 
   "personal-weather-stations": [
     {
-      html: "Stadt-IDs von OpenWeather reichen für eine grobe regionale Vorhersage. Wenn du bereits eine <strong>Ambient Weather</strong>- oder <strong>WeatherFlow Tempest</strong>-Station im Garten betreibst, kann ProbeHarbor Außentemperatur und -feuchte von <em>deinem</em> Grundstück lesen und diese Koordinaten für NWS- und Vorhersage-Frostalarme nutzen.",
+      html: 'Stadt-IDs von OpenWeather reichen für eine grobe regionale Vorhersage. Wenn du bereits eine <strong>Ambient Weather</strong>- oder <strong>WeatherFlow Tempest</strong>-Station im Garten betreibst, kann ProbeHarbor Außentemperatur und -feuchte von <em>deinem</em> Grundstück lesen und diese Koordinaten für NWS- und Vorhersage-Frostalarme nutzen. Reicht eine Tempest allein, um vor eingefrorenen Leitungen zu warnen? Siehe <a class="text-link" href="/compare/tempest">ProbeHarbor vs. Tempest</a>.',
     },
     { text: "Dashboard → Settings" },
     {

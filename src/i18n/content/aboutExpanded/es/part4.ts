@@ -236,7 +236,7 @@ export default {
     },
     { text: "Contacto de puerta con Shelly" },
     {
-      html: "En Shelly Plus / Gen2, lanza un HTTP POST cuando cambie la entrada de la puerta del garaje. Usa <code>kind: door</code> con <code>bool: true</code> cuando esté abierta y <code>false</code> cuando esté cerrada. Asigna la clave (por ejemplo <code>garage_door</code>) en Devices.",
+      html: 'En Shelly Plus / Gen2, lanza un HTTP POST cuando cambie la entrada de la puerta del garaje. Usa <code>kind: door</code> con <code>bool: true</code> cuando esté abierta y <code>false</code> cuando esté cerrada. Asigna la clave (por ejemplo <code>garage_door</code>) en Devices. ¿Piensas usar un Shelly H&amp;T como sensor de heladas? Consulta <a class="text-link" href="/compare/shelly">ProbeHarbor vs Shelly H&amp;T</a>.',
     },
     {},
     { text: "Qué hacer con los datos de puerta y temperatura" },
@@ -425,7 +425,7 @@ export default {
 
   "personal-weather-stations": [
     {
-      html: "Los ID de ciudad de OpenWeather sirven para un pronóstico regional aproximado. Si ya tienes una estación <strong>Ambient Weather</strong> o <strong>WeatherFlow Tempest</strong> en el jardín, ProbeHarbor puede leer la temperatura y la humedad exteriores de <em>tu</em> propiedad y usar esas coordenadas para las alertas de heladas del NWS (EE. UU.) y del pronóstico.",
+      html: 'Los ID de ciudad de OpenWeather sirven para un pronóstico regional aproximado. Si ya tienes una estación <strong>Ambient Weather</strong> o <strong>WeatherFlow Tempest</strong> en el jardín, ProbeHarbor puede leer la temperatura y la humedad exteriores de <em>tu</em> propiedad y usar esas coordenadas para las alertas de heladas del NWS (EE. UU.) y del pronóstico. ¿Basta una Tempest para avisarte de tuberías congeladas? Consulta <a class="text-link" href="/compare/tempest">ProbeHarbor vs Tempest</a>.',
     },
     { text: "Dashboard → Settings" },
     {

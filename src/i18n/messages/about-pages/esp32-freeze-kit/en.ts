@@ -109,6 +109,9 @@ const en = {
       "Hardware accessories",
       "Probe mounting and enclosures",
       "Freeze season checklist",
+      "ProbeHarbor vs Temp Stick",
+      "ProbeHarbor vs SensorPush",
+      "ProbeHarbor vs YoLink",
     ],
   },
 };

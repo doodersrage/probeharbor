@@ -6,7 +6,7 @@ import type { Messages } from "./en";
 
 const de: Messages = {
   introHtml:
-    "Pro-Haushalte können ein <strong>Nest</strong>- oder <strong>Ecobee</strong>-Thermostat verbinden, sodass Innentemperatur und Sollwert im Dashboard neben den Fühlern in Dachboden, Kriechkeller und Werkstatt erscheinen und Frostalarme diesen Zusammenhang mitliefern. Nutzer verbinden sich über <strong>Dashboard → Temperature</strong>; diese Seite richtet sich an Betreiber, die OAuth auf einer selbst gehosteten oder produktiven Installation aktivieren.",
+    'Pro-Haushalte können ein <strong>Nest</strong>- oder <strong>Ecobee</strong>-Thermostat verbinden, sodass Innentemperatur und Sollwert im Dashboard neben den Fühlern in Dachboden, Kriechkeller und Werkstatt erscheinen und Frostalarme diesen Zusammenhang mitliefern. Nutzer verbinden sich über <strong>Dashboard → Temperature</strong>; diese Seite richtet sich an Betreiber, die OAuth auf einer selbst gehosteten oder produktiven Installation aktivieren. Thermostat oder eigener Frostfühler? Siehe <a class="text-link" href="/compare/nest">ProbeHarbor vs. Nest Thermostat</a> und <a class="text-link" href="/compare/ecobee">ProbeHarbor vs. Ecobee Thermostat</a>.',
   connectTitle: "Wann der Verbinden-Button erscheint",
   connectHtml:
     "Die Thermostat-Karte bleibt ausgeblendet, bis die Installation die Client-Zugangsdaten des Anbieters in den Worker-Secrets hat. Sobald die Secrets hochgeladen sind, sehen Pro-Verwalter für jeden konfigurierten Anbieter <strong>Connect</strong>.",

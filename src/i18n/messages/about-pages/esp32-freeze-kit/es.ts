@@ -111,6 +111,9 @@ const es: Esp32FreezeKitMessages = {
       "Accesorios de hardware",
       "Montaje de sondas y cajas",
       "Lista de control para la temporada de heladas",
+      "ProbeHarbor vs TempStick",
+      "ProbeHarbor vs SensorPush",
+      "ProbeHarbor vs YoLink",
     ],
   },
 };

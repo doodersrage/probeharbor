@@ -111,6 +111,9 @@ const ptBr: Esp32FreezeKitMessages = {
       "Acessórios de hardware",
       "Fixação de sondas e caixas",
       "Checklist da temporada de frio",
+      "ProbeHarbor vs TempStick",
+      "ProbeHarbor vs SensorPush",
+      "ProbeHarbor vs YoLink",
     ],
   },
 };

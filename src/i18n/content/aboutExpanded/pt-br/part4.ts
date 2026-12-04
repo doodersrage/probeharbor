@@ -182,7 +182,7 @@ export default {
     },
     { text: "Contato de porta Shelly" },
     {
-      html: "No Shelly Plus / Gen2, dispare um HTTP POST quando a entrada da porta da garagem mudar de estado. Use <code>kind: door</code> com <code>bool: true</code> quando aberta e <code>false</code> quando fechada. Mapeie a chave (por exemplo, <code>garage_door</code>) em Devices.",
+      html: 'No Shelly Plus / Gen2, dispare um HTTP POST quando a entrada da porta da garagem mudar de estado. Use <code>kind: door</code> com <code>bool: true</code> quando aberta e <code>false</code> quando fechada. Mapeie a chave (por exemplo, <code>garage_door</code>) em Devices. Pensando em usar um Shelly H&amp;T como sensor de congelamento? Veja <a class="text-link" href="/compare/shelly">ProbeHarbor vs Shelly H&amp;T</a>.',
     },
     {},
     { text: "O que fazer com os dados de porta + temperatura" },
@@ -371,7 +371,7 @@ export default {
 
   "personal-weather-stations": [
     {
-      html: "Os IDs de cidade do OpenWeather servem para uma previsão regional aproximada. Se você já tem uma estação <strong>Ambient Weather</strong> ou <strong>WeatherFlow Tempest</strong> no quintal, o ProbeHarbor pode ler a temperatura/umidade externa do <em>seu</em> imóvel e usar essas coordenadas para os alertas de congelamento do NWS (EUA) e da previsão.",
+      html: 'Os IDs de cidade do OpenWeather servem para uma previsão regional aproximada. Se você já tem uma estação <strong>Ambient Weather</strong> ou <strong>WeatherFlow Tempest</strong> no quintal, o ProbeHarbor pode ler a temperatura/umidade externa do <em>seu</em> imóvel e usar essas coordenadas para os alertas de congelamento do NWS (EUA) e da previsão. Uma Tempest sozinha basta para avisar sobre canos congelados? Veja <a class="text-link" href="/compare/tempest">ProbeHarbor vs Tempest</a>.',
     },
     { text: "Dashboard → Settings" },
     {

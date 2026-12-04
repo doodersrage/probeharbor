@@ -6,7 +6,7 @@ import type { Messages } from "./en";
 
 const ptBr: Messages = {
   introHtml:
-    "Residências Pro podem conectar um termostato <strong>Nest</strong> ou <strong>Ecobee</strong> para que a temperatura interna e o setpoint apareçam no painel ao lado das sondas do sótão, do porão e da oficina, e para que os alertas de congelamento tragam esse contexto. Os usuários se conectam em <strong>Dashboard → Temperature</strong>; esta página é para quem administra o site e ativa o OAuth em uma instalação própria ou de produção.",
+    'Residências Pro podem conectar um termostato <strong>Nest</strong> ou <strong>Ecobee</strong> para que a temperatura interna e o setpoint apareçam no painel ao lado das sondas do sótão, do porão e da oficina, e para que os alertas de congelamento tragam esse contexto. Os usuários se conectam em <strong>Dashboard → Temperature</strong>; esta página é para quem administra o site e ativa o OAuth em uma instalação própria ou de produção. Em dúvida entre um termostato e um sensor de congelamento dedicado? Veja <a class="text-link" href="/compare/nest">ProbeHarbor vs termostato Nest</a> e <a class="text-link" href="/compare/ecobee">ProbeHarbor vs termostato Ecobee</a>.',
   connectTitle: "Quando o botão de conexão aparece",
   connectHtml:
     "O cartão do termostato fica oculto até a instalação ter as credenciais de cliente do provedor nos secrets do Worker. Depois que os secrets são enviados, os administradores Pro veem <strong>Connect</strong> para cada provedor configurado.",
