@@ -9,6 +9,10 @@ describe("isTransientThermostatCollectError", () => {
     expect(isTransientThermostatCollectError("api_error")).toBe(true);
   });
 
+  it("skips a provider this deployment no longer has keys for", () => {
+    expect(isTransientThermostatCollectError("not_configured")).toBe(true);
+  });
+
   it("still fails hard on platform config errors", () => {
     expect(isTransientThermostatCollectError("no_project")).toBe(false);
     expect(isTransientThermostatCollectError("sdm_api_disabled")).toBe(false);

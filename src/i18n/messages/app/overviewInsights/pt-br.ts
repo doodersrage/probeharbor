@@ -191,7 +191,8 @@ const ptBr: OverviewInsightsMessages = {
   },
   thermostat: {
     hints: {
-      noProject: "NEST_PROJECT_ID não está configurado nesta implantação.",
+      notConfigured:
+        "As leituras do termostato não estão disponíveis neste site. As leituras anteriores continuam no seu histórico, e você pode desconectar o termostato em Dashboard → Devices.",
       nestNetwork: "Não foi possível acessar o Google Nest, tente novamente em um minuto.",
       sdmDisabledUrl:
         "Ative a Smart Device Management API no Google Cloud e depois atualize: {url}",

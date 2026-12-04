@@ -10,11 +10,18 @@ import { libTextMessages } from "../i18n/messages/app/libText";
 
 /**
  * Thermostat fetch failures that should not fail collect-history / page ops.
- * User-owned OAuth (reconnect) and upstream blips are soft; platform misconfig stays hard.
+ * User-owned OAuth (reconnect) and upstream blips are soft. A provider this
+ * deployment no longer offers (its keys removed) is a skip, not a failure:
+ * the household's existing connection simply isn't read. Other platform
+ * misconfig (the Smart Device Management API disabled) stays hard.
  */
 export function isTransientThermostatCollectError(error: string | null): boolean {
   return (
-    error === "network" || error === "api_auth" || error === "no_token" || error === "api_error"
+    error === "not_configured" ||
+    error === "network" ||
+    error === "api_auth" ||
+    error === "no_token" ||
+    error === "api_error"
   );
 }
 

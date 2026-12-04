@@ -167,6 +167,7 @@ describe("fetchEcobeeSnapshot", () => {
 describe("fetchThermostatContext", () => {
   it("returns null without ever calling the provider when there's no access token", async () => {
     vi.doMock("./thermostatOAuth", () => ({
+      listConfiguredThermostatProviders: () => ["ecobee", "nest"],
       resolveAccessTokenForHousehold: vi.fn().mockResolvedValue(null),
       forceRefreshAccessTokenForHousehold: vi.fn(),
     }));
@@ -182,6 +183,7 @@ describe("fetchThermostatContext", () => {
     vi.stubEnv("NEST_PROJECT_ID", "nest-project-uuid");
     const forceRefresh = vi.fn().mockResolvedValue("fresh-token");
     vi.doMock("./thermostatOAuth", () => ({
+      listConfiguredThermostatProviders: () => ["ecobee", "nest"],
       resolveAccessTokenForHousehold: vi.fn().mockResolvedValue("stale-token"),
       forceRefreshAccessTokenForHousehold: forceRefresh,
     }));
@@ -213,6 +215,7 @@ describe("fetchThermostatContext", () => {
   it("returns SDM API disabled hint when Nest returns SERVICE_DISABLED", async () => {
     vi.stubEnv("NEST_PROJECT_ID", "nest-project-uuid");
     vi.doMock("./thermostatOAuth", () => ({
+      listConfiguredThermostatProviders: () => ["ecobee", "nest"],
       resolveAccessTokenForHousehold: vi.fn().mockResolvedValue("token"),
       forceRefreshAccessTokenForHousehold: vi.fn(),
     }));

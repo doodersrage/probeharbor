@@ -60,6 +60,8 @@ export type NestSnapshotResult =
     };
 
 export type ThermostatFetchError =
+  /** This deployment has no OAuth keys for the provider (e.g. probeharbor.dev for Nest). */
+  | "not_configured"
   | "no_token"
   | "no_project"
   | "sdm_api_disabled"
@@ -102,7 +104,7 @@ function nestFetchFailureMessage(
   if (result.reason === "no_project") {
     return {
       fetchError: "no_project",
-      fetchHint: t.noProject,
+      fetchHint: t.notConfigured,
     };
   }
   if (result.reason === "network") {
@@ -248,9 +250,19 @@ export async function fetchThermostatContextWithStatus(
   locale: Locale = "en",
 ): Promise<ThermostatContextResult> {
   const hints = thermostatText(locale).hints;
-  const { resolveAccessTokenForHousehold, forceRefreshAccessTokenForHousehold } = await import(
-    "./thermostatOAuth"
-  );
+  const {
+    listConfiguredThermostatProviders,
+    resolveAccessTokenForHousehold,
+    forceRefreshAccessTokenForHousehold,
+  } = await import("./thermostatOAuth");
+  // Without the provider's keys nothing can be read or refreshed: say so before touching tokens.
+  if (!listConfiguredThermostatProviders().includes(provider)) {
+    return {
+      snapshot: null,
+      fetchError: "not_configured",
+      fetchHint: hints.notConfigured,
+    };
+  }
   const accessToken = await resolveAccessTokenForHousehold(householdId, provider);
   if (!accessToken) {
     return {
