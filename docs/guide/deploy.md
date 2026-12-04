@@ -148,6 +148,13 @@ npx wrangler rollback <version-id> --config dist/server/wrangler.json -m "reason
 - If the bad version came with a migration the old code can't handle, undo
   the migration first, using the SQL in its header comment, after checking
   what data the undo would drop.
+- Roll back both Workers together when a release changed translations:
+  `npx wrangler deployments list --config workers/i18n/wrangler.jsonc`, then
+  `npx wrangler rollback <version-id> --config workers/i18n/wrangler.jsonc -m "reason"`.
+  Translations merge by position, so a main Worker paired with the other
+  release's tables serves text in the wrong slots without an error (issue #15).
+  Main Worker isolates that already loaded tables keep them until they recycle.
+  Not rehearsed.
 
 ### Database backups (Layerbase)
 
@@ -348,6 +355,9 @@ minutes, alert on non-200) would add a faster check.
 - [ ] `/system-status` — healthy + recent cron runs
 - [ ] `/pricing` — amounts match Stripe (monthly/annual toggle)
 - [ ] `/compare`, `/docs/api`, case study CTAs → `/pricing`
+- [ ] `pnpm ops:i18n-check`: translated pages show the new translations in the right
+      slots (both Workers live). Update `EXPECT` in `scripts/postdeploy-i18n-check.mjs`
+      when a release changes translated list content.
 - [ ] Dashboard → **Ops** (admin) — email + channel smoke tests (SMS/push when configured)
 - [ ] Enable **NWS freeze alerts** under Alerts after migration
 - [ ] Save display prefs / alert settings (Actions) without full reload
