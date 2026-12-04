@@ -93,8 +93,8 @@ export default {
   prometheus: { category: "Integrações", label: "Métricas Prometheus + JSON do Grafana", ...paid },
   thermostat_integration: {
     category: "Integrações",
-    label: "Conexão com termostatos Nest",
-    ...paid,
+    label: "Contexto da casa a partir de um termostato (referência interna via Home Assistant)",
+    ...all,
   },
   multi_property: {
     category: "Residências",

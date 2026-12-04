@@ -242,9 +242,9 @@ export const PLAN_FEATURE_ROWS: PlanFeatureRow[] = [
   {
     id: "thermostat_integration",
     category: "Integrations",
-    label: "Nest thermostat connection",
-    free: "—",
-    member: "—",
+    label: "House context from a thermostat (indoor reference via Home Assistant)",
+    free: PRO_LIKE,
+    member: PRO_LIKE,
     pro: PRO_LIKE,
     portfolio: PRO_LIKE,
     anchor: "thermostat-integration",

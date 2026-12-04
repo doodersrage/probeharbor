@@ -548,12 +548,12 @@ export default {
     {
       question: "Quais termostatos se conectam ao ProbeHarbor?",
       answer:
-        "Nest (Google Device Access / SDM) quando os secrets do Worker estão definidos, e Ecobee só com uma chave de desenvolvedor que você já tenha, porque a ecobee não aceita novos cadastros de desenvolvedores. Guia: probeharbor.dev/about/thermostat-oauth.",
+        "No probeharbor.dev, nenhum diretamente: com Nest ou ecobee, use o Home Assistant e a referência interna. Uma instalação própria pode ativar o Nest (Google Device Access / SDM) com chaves próprias, e o Ecobee só com uma chave de desenvolvedor que você já tenha, porque a ecobee não aceita novos cadastros de desenvolvedores. Guia: probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "O Nest é necessário para os alertas de congelamento?",
       answer:
-        "Não. Os alertas de congelamento usam as suas sondas. O Nest adiciona o contexto do interior da casa no Overview quando o plano permite (Pro); para o ecobee, use o Home Assistant e a referência interna.",
+        "Não. Os alertas de congelamento usam as suas sondas. Para ter o contexto da casa no Overview, envie a temperatura do termostato pelo Home Assistant e escolha-a como referência interna.",
     },
     {
       question: "A Ecobee não aceita cadastros de desenvolvedores. O que eu uso?",

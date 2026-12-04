@@ -71,10 +71,8 @@ const de: PricingMessages = {
     },
     pro: {
       taglineHtml:
-        'Offizielle NWS-Warnungen (USA), Hauskontext über Nest, <a class="text-link" href="/claims-pack">Nachweispaket</a>',
+        'Offizielle NWS-Warnungen (USA), SMS, <a class="text-link" href="/claims-pack">Nachweispaket</a>',
       forecastNws: "Frostwarnungen aus der Prognose + offizielle NWS-Warnungen",
-      thermostatHtml:
-        'Anbindung von <a class="text-link" href="/about/thermostat-oauth">Nest</a>-Thermostaten (Haus vs. Sensor)',
       claimsHtml: '<a class="text-link" href="/claims-pack">Nachweispaket für die Versicherung</a>',
       automationHtml:
         'SMS, Webhooks, Pro-Freigabeumfänge &amp; <a class="text-link" href="/docs/api">API-Schlüssel</a>',
@@ -105,10 +103,10 @@ const de: PricingMessages = {
   integrations: {
     title: "Integrationen mit Pro",
     bodyHtml:
-      'Free enthält bereits einen Live-Link für die Familie. Pro schaltet Freigaben für Verlauf und Metriken, Links ohne Ablaufdatum, eingehende Webhooks zum Stummschalten, ausgehende Alarm-Hooks und die <a class="text-link" href="/integrations/home-assistant">offizielle Home-Assistant-Integration über HACS</a> mit vollem Funktionsumfang frei. Verbinde <a class="text-link" href="/about/thermostat-oauth">Nest</a>, um Raumtemperatur und Sollwert im Haus neben deinen Garagensensoren zu sehen, oder sende einen beliebigen Innenraumsensor (auch ein ecobee, über Home Assistant) als <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#indoor-reference">Innenreferenz</a>. Behalte MQTT in deinem LAN; nutze ProbeHarbor für Frost- und Leck-SMS im Haushalt, den Verlauf und Alarme von unterwegs.',
+      'Free enthält bereits einen Live-Link für die Familie. Pro schaltet Freigaben für Verlauf und Metriken, Links ohne Ablaufdatum, eingehende Webhooks zum Stummschalten, ausgehende Alarm-Hooks und die <a class="text-link" href="/integrations/home-assistant">offizielle Home-Assistant-Integration über HACS</a> mit vollem Funktionsumfang frei. Mit einem Nest oder ecobee: Binde es in Home Assistant ein und sende seine Temperatur als <a class="text-link" href="/dashboard/devices?view=setup&tab=thermostat#indoor-reference">Innenreferenz</a>, in jedem Tarif, um das Haus neben deinen Garagensensoren zu sehen. Behalte MQTT in deinem LAN; nutze ProbeHarbor für Frost- und Leck-SMS im Haushalt, den Verlauf und Alarme von unterwegs.',
     all: "Alle Integrationen",
     hacsGuide: "HACS-Installationsanleitung",
-    nestEcobee: "Nest",
+    nestEcobee: "Nest & ecobee über Home Assistant",
     httpApi: "HTTP-API",
   },
   matrix: {

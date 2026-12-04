@@ -100,7 +100,7 @@ const ptBr: CompareMessages = {
     itemsHtml: [
       "<strong>Free</strong>: um imóvel, gráficos ao vivo, alertas por e-mail e chat e um link ao vivo para a família enquanto você testa.",
       "<strong>Member</strong>: histórico em CSV e mais dispositivos durante uma temporada de frio inteira.",
-      '<strong>Pro</strong>: SMS, contexto da casa via Nest, escopos de compartilhamento ilimitados, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">pacote para sinistros</a> e webhooks para quando alguém precisa acordar às 2 da manhã. O Free já inclui um link ao vivo para a família. Veja a <a class="text-link" href="/docs/api">API HTTP</a> para envio de dados e métricas.',
+      '<strong>Pro</strong>: SMS, escopos de compartilhamento ilimitados, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">pacote para sinistros</a> e webhooks para quando alguém precisa acordar às 2 da manhã. O Free já inclui um link ao vivo para a família. Veja a <a class="text-link" href="/docs/api">API HTTP</a> para envio de dados e métricas.',
       '<strong>Portfolio</strong>: para operações maiores com vários imóveis além do limite do Pro, com acessos para administradores de imóveis. Detalhes em <a class="text-link" href="/pricing#portfolio">Preços</a> e <a class="text-link" href="/property-management">administração de imóveis</a>.',
     ],
     startFree: "Comece grátis, sem cartão",
@@ -110,7 +110,7 @@ const ptBr: CompareMessages = {
   limits: {
     title: "Os limites dos planos ficam em Preços",
     subtitle:
-      "Quantidade de dispositivos, retenção, Nest, acessos para administradores de imóveis e a comparação Free vs Member vs Pro vs Portfolio estão na página de preços, para que esta página foque nas alternativas e não repita a matriz de planos.",
+      "Quantidade de dispositivos, retenção, acessos para administradores de imóveis e a comparação Free vs Member vs Pro vs Portfolio estão na página de preços, para que esta página foque nas alternativas e não repita a matriz de planos.",
     openComparison: "Abrir a comparação de planos",
     createAccount: "Criar conta grátis",
   },

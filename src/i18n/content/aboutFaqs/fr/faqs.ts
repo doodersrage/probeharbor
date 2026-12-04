@@ -552,12 +552,12 @@ export default {
     {
       question: "Quels thermostats se connectent à ProbeHarbor ?",
       answer:
-        "Nest (Google Device Access / SDM) quand les secrets du Worker sont définis, et Ecobee seulement avec une clé développeur que vous avez déjà, car ecobee n’accepte plus de nouvelles inscriptions de développeurs. Guide : probeharbor.dev/about/thermostat-oauth.",
+        "Sur probeharbor.dev, aucun directement : avec un Nest ou un ecobee, utilisez Home Assistant et la référence intérieure. Une installation auto-hébergée peut activer Nest (Google Device Access / SDM) avec ses propres clés, et Ecobee seulement avec une clé développeur que vous avez déjà, car ecobee n’accepte plus de nouvelles inscriptions de développeurs. Guide : probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "Nest est-il nécessaire pour les alertes de gel ?",
       answer:
-        "Non. Les alertes de gel s’appuient sur vos sondes. Nest ajoute le contexte intérieur du logement dans Overview si votre offre l’inclut (Pro) ; pour ecobee, utilisez Home Assistant et la référence intérieure.",
+        "Non. Les alertes de gel s’appuient sur vos sondes. Pour le contexte de la maison dans Overview, envoyez la température du thermostat depuis Home Assistant et choisissez-la comme référence intérieure.",
     },
     {
       question: "Ecobee n’accepte plus d’inscriptions de développeurs. Que faire ?",

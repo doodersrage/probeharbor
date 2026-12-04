@@ -88,7 +88,7 @@ export const marketingFaqs = {
     {
       question: "When should I upgrade to Member or Pro?",
       answer:
-        "Choose Member for 90-day history, CSV export, more devices, and predictive forecast freeze warnings. Choose Pro for 1-year+ history, official NWS freeze and cold alerts, Nest (or indoor reference) house context, SMS/WhatsApp, browser push, unlimited share links (history, metrics, embeds, never-expire), a printable claims / insurance evidence pack, inbound/outbound webhooks, Prometheus metrics, up to 50 owned properties, and a 14-day trial. Free already includes one family live share link. Annual billing is discounted versus paying monthly.",
+        "Choose Member for 90-day history, CSV export, more devices, and predictive forecast freeze warnings. Choose Pro for 1-year+ history, official NWS freeze and cold alerts, SMS/WhatsApp, browser push, unlimited share links (history, metrics, embeds, never-expire), a printable claims / insurance evidence pack, inbound/outbound webhooks, Prometheus metrics, up to 50 owned properties, and a 14-day trial. Free already includes one family live share link. Annual billing is discounted versus paying monthly.",
     },
     {
       question: "When do I need Portfolio instead of Pro?",
@@ -428,9 +428,9 @@ export const marketingFaqs = {
         "HACS defaults to polling the share link every 5 minutes (configurable). ProbeHarbor freeze and leak SMS/email/push still fire from your probe’s push ingest path immediately. Use native ESP/Arduino push (or MQTT→HTTPS bridge) for time-critical thresholds and wet contacts; keep HACS for local entities and automations.",
     },
     {
-      question: "Does Nest or Ecobee OAuth work for indoor context?",
+      question: "How do I show my Nest or ecobee thermostat's indoor temperature?",
       answer:
-        "On probeharbor.dev, Pro households can connect Nest from Dashboard → Temperature when Nest OAuth is configured. Ecobee isn't accepting new developer registrations, so there is no direct ecobee connection: add ecobee to Home Assistant (its ecobee integration signs in with your ecobee.com account), then use the HA Plan B (thermaltrace.push of climate current_temperature + Indoor reference). Self-hosted operators: probeharbor.dev/about/thermostat-oauth.",
+        "Through Home Assistant, on any plan. probeharbor.dev doesn't offer a direct Nest or ecobee connection. Add the thermostat to Home Assistant (its ecobee integration signs in with your ecobee.com account; its Nest integration needs your own Google Device Access registration), push current_temperature with thermaltrace.push every 15 minutes, then choose that sensor as your Indoor reference. Self-hosted operators with their own developer keys: probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "Can I push HA REST sensor JSON without the HACS integration?",

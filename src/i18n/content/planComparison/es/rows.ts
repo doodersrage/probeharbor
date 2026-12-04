@@ -96,8 +96,8 @@ export default {
   },
   thermostat_integration: {
     category: "Integraciones",
-    label: "Conexión con termostatos Nest",
-    ...paid,
+    label: "Contexto de la casa desde un termostato (referencia interior vía Home Assistant)",
+    ...all,
   },
   multi_property: {
     category: "Hogares",

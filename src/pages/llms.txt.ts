@@ -44,8 +44,9 @@ export const GET: APIRoute = ({ site }) => {
 - Alerts: email, browser and Android push, Discord, Telegram, Slack, Microsoft Teams, ntfy, and Pushover on every plan; SMS, WhatsApp, and outbound webhooks on Pro. Leak alerts fire automatically when a flood sensor is wet.
 - Free plan: ${FREE_MAX_DEVICES} push devices, ${FREE_HISTORY_DAYS} days of history, freeze and leak alerts by email and push, one family live-share link.
 - Member (${price(member)}): ${MEMBER_MAX_DEVICES} devices, ${MEMBER_HISTORY_DAYS} days of history, CSV export, forecast freeze warnings.
-- Pro (${price(pro)}): ${PRO_MAX_DEVICES} devices per property, ${PRO_HISTORY_DAYS} days of history, SMS alerts, National Weather Service freeze warnings, webhooks, API keys, Nest context, insurance claims evidence packs. 14-day free trial.
+- Pro (${price(pro)}): ${PRO_MAX_DEVICES} devices per property, ${PRO_HISTORY_DAYS} days of history, SMS alerts, National Weather Service freeze warnings, webhooks, API keys, insurance claims evidence packs. 14-day free trial.
 - Portfolio (${price(portfolio)}): Pro for landlords and property managers with many properties.
+- Thermostats: no direct Nest or ecobee connection on the hosted service. Add the thermostat to Home Assistant and push its temperature as an indoor reference (any plan).
 - Compared with sealed Wi-Fi thermometers (TempStick, Govee): ${BRAND_NAME} uses your own sensors, so hardware is cheaper and you can put probes right on the pipes, but it needs a little setup.
 - Source code: https://github.com/doodersrage/probeharbor
 

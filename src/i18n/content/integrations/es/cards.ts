@@ -66,10 +66,10 @@ export default {
   thermostat: {
     title: "Nest y Ecobee",
     summary:
-      "En probeharbor.dev, los hogares Pro conectan Nest desde Dashboard → Temperature para ver la consigna de la casa junto a las sondas del ático, el sótano técnico y el taller. Ecobee no acepta nuevos registros de desarrolladores, así que ecobee pasa por Home Assistant y la referencia interior. En instalaciones autoalojadas, el operador debe activar antes los secretos de cliente OAuth.",
-    tier: "Pro (activo en probeharbor.dev)",
+      "Si tienes un Nest o un ecobee, añádelo a Home Assistant, envía su temperatura interior con thermaltrace.push y elígelo como referencia interior, en cualquier plan, para ver la casa junto a las sondas del ático, el sótano técnico y el taller. probeharbor.dev no ofrece conexión directa con termostatos; las instalaciones autoalojadas pueden activarla con sus propias claves de desarrollador.",
+    tier: "Cualquier plan (vía Home Assistant)",
     cta: "vs Nest / Ecobee",
-    secondaryLabel: "Configuración OAuth para operadores",
+    secondaryLabel: "Configuración OAuth autoalojada",
   },
   "esphome-shelly": {
     title: "ESPHome y Shelly",

@@ -334,7 +334,6 @@ const schema = [
             <li>{fmt(tc.devices, { n: PRO_MAX_DEVICES })}</li>
             <li>{fmt(tc.historyPlus, { retention: formatRetention(PRO_HISTORY_DAYS, locale) })}</li>
             <li>{tc.pro.forecastNws}</li>
-            <li set:html={tc.pro.thermostatHtml} />
             <li set:html={tc.pro.claimsHtml} />
             <li set:html={tc.pro.automationHtml} />
             <li>{fmt(tc.pro.properties, { n: PRO_MAX_OWNED_HOUSEHOLDS })}</li>
@@ -441,7 +440,7 @@ const schema = [
         <div class="flex flex-wrap gap-3">
           <a class="btn-secondary" href="/integrations">{t.integrations.all}</a>
           <a class="btn-secondary" href="/integrations/home-assistant">{t.integrations.hacsGuide}</a>
-          <a class="btn-secondary" href="/about/thermostat-oauth">{t.integrations.nestEcobee}</a>
+          <a class="btn-secondary" href="/integrations/home-assistant#indoor-temperature">{t.integrations.nestEcobee}</a>
           <a class="btn-ghost" href="/docs/api">{t.integrations.httpApi}</a>
         </div>
       </section>

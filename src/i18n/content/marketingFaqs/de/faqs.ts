@@ -82,7 +82,7 @@ export default {
     {
       question: "Wann lohnt sich ein Upgrade auf Member oder Pro?",
       answer:
-        "Wähle Member für 90 Tage Verlauf, CSV-Export, mehr Geräte und vorausschauende Frostwarnungen anhand der Vorhersage. Wähle Pro für mehr als 1 Jahr Verlauf, offizielle NWS-Frost- und Kältewarnungen (USA), Kontext aus dem Haus per Nest (oder Innenreferenz), SMS/WhatsApp, Browser-Push, unbegrenzte Freigabelinks (Verlauf, Metriken, Einbettungen, ohne Ablauf), ein druckbares Nachweispaket für Schadens- und Versicherungsfälle, ein- und ausgehende Webhooks, Prometheus-Metriken, bis zu 50 eigene Objekte und eine 14-tägige Testphase. Free enthält bereits einen Live-Freigabelink für die Familie. Bei jährlicher Abrechnung zahlst du weniger als bei monatlicher.",
+        "Wähle Member für 90 Tage Verlauf, CSV-Export, mehr Geräte und vorausschauende Frostwarnungen anhand der Vorhersage. Wähle Pro für mehr als 1 Jahr Verlauf, offizielle NWS-Frost- und Kältewarnungen (USA), SMS/WhatsApp, Browser-Push, unbegrenzte Freigabelinks (Verlauf, Metriken, Einbettungen, ohne Ablauf), ein druckbares Nachweispaket für Schadens- und Versicherungsfälle, ein- und ausgehende Webhooks, Prometheus-Metriken, bis zu 50 eigene Objekte und eine 14-tägige Testphase. Free enthält bereits einen Live-Freigabelink für die Familie. Bei jährlicher Abrechnung zahlst du weniger als bei monatlicher.",
     },
     {
       question: "Wann brauche ich Portfolio statt Pro?",
@@ -422,9 +422,9 @@ export default {
         "HACS fragt den Freigabelink standardmäßig alle 5 Minuten ab (einstellbar). Frost- und Wasseralarme von ProbeHarbor per SMS/E-Mail/Push lösen weiterhin sofort über den Push-Ingest deines Fühlers aus. Nutze nativen ESP/Arduino-Push (oder eine MQTT→HTTPS-Bridge) für zeitkritische Schwellen und Nässekontakte; HACS behältst du für lokale Entitäten und Automationen.",
     },
     {
-      question: "Funktioniert Nest- oder Ecobee-OAuth für den Kontext im Haus?",
+      question: "Wie zeige ich die Innentemperatur meines Nest- oder ecobee-Thermostats an?",
       answer:
-        "Auf probeharbor.dev können Pro-Haushalte Nest unter Dashboard → Temperature verbinden, sofern Nest-OAuth eingerichtet ist. Ecobee nimmt keine neuen Entwickler-Registrierungen an, daher gibt es keine direkte ecobee-Verbindung: Binde ecobee in Home Assistant ein (die ecobee-Integration meldet sich mit deinem ecobee.com-Konto an) und nutze dann den HA-Plan-B (thermaltrace.push von climate current_temperature + Indoor reference). Für Selbst-Hoster: probeharbor.dev/about/thermostat-oauth.",
+        "Über Home Assistant, in jedem Tarif. probeharbor.dev bietet keine direkte Verbindung zu Nest oder ecobee. Binde das Thermostat in Home Assistant ein (die ecobee-Integration meldet sich mit deinem ecobee.com-Konto an; die Nest-Integration braucht deine eigene Registrierung bei Google Device Access), sende current_temperature alle 15 Minuten mit thermaltrace.push und wähle diesen Sensor als Indoor reference. Selbst-Hoster mit eigenen Entwicklerschlüsseln: probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "Kann ich JSON von HA-REST-Sensoren ohne die HACS-Integration senden?",

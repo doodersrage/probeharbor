@@ -108,24 +108,24 @@ const fr: IntegrationsMessages = {
     ingestFormatsGuide: "Guide des formats d’ingestion",
     indoorTitle: "Température intérieure via Home Assistant",
     indoorLede:
-      "Ajoutez le contexte maison vs sonde dans Overview et History. Deux possibilités : Nest OAuth avec Pro (si disponible), ou envoyer n’importe quelle entité climate de HA en plan B, la voie pour ecobee, qui n’accepte plus de nouvelles inscriptions de développeurs, et pour les autres marques de thermostat.",
-    nestTitle: "Nest OAuth (Pro, à privilégier si disponible)",
+      "Ajoutez le contexte maison vs sonde dans Overview et History : envoyez la température intérieure du thermostat depuis Home Assistant et choisissez-la comme référence intérieure. C’est la voie pour Nest, ecobee et toute autre marque de thermostat ; probeharbor.dev ne propose pas de connexion directe aux thermostats.",
+    nestTitle: "Nest via Home Assistant",
     nestCopyHtml:
-      'Sur <strong>probeharbor.dev</strong>, les foyers Pro peuvent connecter Nest depuis <a class="text-link" href="/dashboard/devices">Dashboard → Temperature</a> pour afficher la température intérieure en direct, la consigne et le mode CVC à côté des sondes du grenier, du vide sanitaire ou de l’atelier : les alertes gel peuvent inclure ce contexte. L’historique enregistre des instantanés du thermostat avec la même tâche planifiée d’environ 15 minutes que les autres collecteurs Pro.',
+      "Ajoutez Nest à Home Assistant avec son intégration Nest (vous vous inscrivez vous-même à Google Device Access : 5 US$ une seule fois), puis envoyez la température du thermostat comme indiqué ci-dessous. Elle s’affiche ensuite comme température de la maison sur les graphiques d’Overview et History ; les alertes gel viennent toujours des sondes du garage, pas du thermostat.",
     nestCompareHtml:
       'Comparatif pour les utilisateurs : <a class="text-link" href="/compare/nest">ProbeHarbor vs Nest</a>',
     nestOperatorHtml:
-      'Opérateurs auto-hébergés qui activent les secrets OAuth : <a class="text-link" href="/about/thermostat-oauth">configuration opérateur Nest &amp; Ecobee</a>',
-    planBTitle: "Plan B : envoyer la température intérieure depuis Home Assistant",
+      'Installations auto-hébergées avec leurs propres clés développeur Nest ou ecobee : <a class="text-link" href="/about/thermostat-oauth">configuration OAuth opérateur</a>',
+    planBTitle: "Envoyer la température intérieure depuis Home Assistant",
     planBCopyHtml:
-      "Ecobee n’accepte plus de nouvelles inscriptions de développeurs : il n’y a donc pas de connexion directe à ecobee, quelle que soit l’offre. L’intégration ecobee de Home Assistant se connecte avec votre compte ecobee.com. Tout thermostat déjà présent dans HA (Ecobee, Nest via HA, <code>climate.*</code> générique) peut quand même alimenter ProbeHarbor : envoyez la température intérieure avec <code>thermaltrace.push</code>, puis choisissez cette sonde comme <strong>Indoor reference</strong> dans Dashboard → Devices.",
+      "Tout thermostat présent dans Home Assistant (Nest, ecobee, <code>climate.*</code> générique) peut alimenter ProbeHarbor : envoyez la température intérieure avec <code>thermaltrace.push</code>, puis choisissez cette sonde comme <strong>Indoor reference</strong> dans Dashboard → Devices. L’intégration ecobee de Home Assistant se connecte avec votre compte ecobee.com ; ecobee n’accepte plus de nouvelles inscriptions de développeurs, il n’y a donc pas de connexion directe à ecobee, quelle que soit l’offre.",
     planBStepsHtml: [
       "Exposez votre thermostat dans HA (par ex. <code>climate.living_room</code>).",
       "Toutes les 15 minutes, appelez <code>thermaltrace.push</code> avec un capteur <code>temperature</code> (clé <code>house_indoor</code>).",
       'Dans ProbeHarbor : <a class="text-link" href="/dashboard/devices?view=setup&amp;tab=thermostat#indoor-reference">Devices → Indoor reference</a> : choisissez ce capteur.',
     ],
     planBFootHtml:
-      'C’est la voie pour ecobee : voir <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notes détaillées sur les payloads (GitHub Pages) : <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentation développeur ↗</a>',
+      'C’est la voie pour Nest et ecobee : voir <a class="text-link" href="/compare/nest">ProbeHarbor vs Nest</a> et <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Notes détaillées sur les payloads (GitHub Pages) : <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">documentation développeur ↗</a>',
     mqttTitle: "En parallèle avec MQTT (le cas habituel)",
     mqttLede:
       "ProbeHarbor n’est pas un broker MQTT. La plupart des homelabbers gardent Mosquitto / ESPHome / HA MQTT sur le réseau local et répliquent certains topics en HTTPS quand ils veulent des alertes gel et fuite dans le cloud et un historique.",

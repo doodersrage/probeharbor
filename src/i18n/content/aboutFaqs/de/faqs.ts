@@ -551,12 +551,12 @@ export default {
     {
       question: "Welche Thermostate lassen sich mit ProbeHarbor verbinden?",
       answer:
-        "Nest (Google Device Access / SDM), wenn die Worker-Secrets gesetzt sind, und Ecobee nur mit einem Entwicklerschlüssel, den du schon hast, weil ecobee keine neuen Entwickler-Registrierungen annimmt. Anleitung: probeharbor.dev/about/thermostat-oauth.",
+        "Auf probeharbor.dev keines direkt: Mit Nest oder ecobee nutzt du Home Assistant und die Innenreferenz. Eine selbst gehostete Instanz kann Nest (Google Device Access / SDM) mit eigenen Schlüsseln aktivieren und Ecobee nur mit einem Entwicklerschlüssel, den du schon hast, weil ecobee keine neuen Entwickler-Registrierungen annimmt. Anleitung: probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "Ist Nest für Frostalarme erforderlich?",
       answer:
-        "Nein. Frostalarme nutzen deine Fühler. Nest liefert bei Berechtigung (Pro) zusätzlichen Kontext aus dem Wohnbereich auf Overview; für ecobee nutze Home Assistant und die Innenreferenz.",
+        "Nein. Frostalarme nutzen deine Fühler. Für Hauskontext auf Overview sende die Temperatur des Thermostats aus Home Assistant und wähle sie als Innenreferenz.",
     },
     {
       question: "Ecobee nimmt keine Entwickler-Registrierungen an. Was nutze ich?",

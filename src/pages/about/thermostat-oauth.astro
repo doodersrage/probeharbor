@@ -23,13 +23,14 @@ const hero = getLocalizedAboutPhoto("ethernet-cable", locale);
   heroCreditHref={hero.sourceUrl}
 >
   <p set:html={t.introHtml} />
+  <p class="alert-warning text-sm" role="note" set:html={t.hostedNoteHtml} />
 
   <h2>{t.connectTitle}</h2>
   <p set:html={t.connectHtml} />
 
   <h2>{t.nestTitle}</h2>
   <p class="text-sm text-[var(--color-text-muted)] mb-3" set:html={t.nestRedirectHtml} />
-  <pre class="text-xs mb-4 overflow-x-auto"><code>https://probeharbor.dev/api/integrations/nest/callback</code></pre>
+  <pre class="text-xs mb-4 overflow-x-auto"><code>https://YOUR_SITE/api/integrations/nest/callback</code></pre>
   <ol class="text-sm space-y-2 pl-5 list-decimal">
     {t.nestSteps.map((item) => <li set:html={item} />)}
   </ol>
@@ -37,7 +38,7 @@ const hero = getLocalizedAboutPhoto("ethernet-cable", locale);
   <h2>{t.ecobeeTitle}</h2>
   <p class="text-sm mb-3" set:html={t.ecobeeClosedHtml} />
   <p class="text-sm text-[var(--color-text-muted)] mb-3" set:html={t.ecobeeRedirectHtml} />
-  <pre class="text-xs mb-4 overflow-x-auto"><code>https://probeharbor.dev/api/integrations/ecobee/callback</code></pre>
+  <pre class="text-xs mb-4 overflow-x-auto"><code>https://YOUR_SITE/api/integrations/ecobee/callback</code></pre>
   <ol class="text-sm space-y-2 pl-5 list-decimal">
     {t.ecobeeSteps.map((item) => <li set:html={item} />)}
   </ol>

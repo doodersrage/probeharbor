@@ -51,7 +51,7 @@ Ecobee and some other brands do not offer new developer OAuth keys. You can stil
 2. On a schedule (every 15 minutes), POST it to ProbeHarbor ingest — HACS `thermaltrace.push` or a REST command — as a normal `temperature` sensor (e.g. key `house_indoor`, label `Hallway`).
 3. In ProbeHarbor: **Dashboard → Devices → Indoor reference** — pick that sensor.
 
-Overview, heating insights, and history charts overlay the dashed **House** line. Pro users with **Nest OAuth** get the same UX automatically plus HVAC mode on the live card.
+Overview, heating insights, and history charts overlay the dashed **House** line. This is the route for Nest and ecobee: probeharbor.dev doesn't offer a direct thermostat connection. A self-hosted deployment with its own Nest keys can enable one ([operator setup](https://probeharbor.dev/about/thermostat-oauth)).
 
 Example automation (YAML):
 

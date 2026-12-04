@@ -82,7 +82,7 @@ export default {
     {
       question: "¿Cuándo debería pasar a Member o Pro?",
       answer:
-        "Elige Member para 90 días de historial, exportación CSV, más dispositivos y avisos predictivos de congelación según el pronóstico. Elige Pro para más de 1 año de historial, alertas oficiales de helada y frío del NWS (EE. UU.), contexto de la vivienda con Nest (o referencia interior), SMS/WhatsApp, push del navegador, enlaces compartidos ilimitados (historial, métricas, incrustaciones, sin caducidad), un paquete de evidencias imprimible para reclamaciones o seguros, webhooks entrantes y salientes, métricas de Prometheus, hasta 50 propiedades propias y una prueba de 14 días. Free ya incluye un enlace en vivo para compartir con la familia. La facturación anual tiene descuento frente al pago mensual.",
+        "Elige Member para 90 días de historial, exportación CSV, más dispositivos y avisos predictivos de congelación según el pronóstico. Elige Pro para más de 1 año de historial, alertas oficiales de helada y frío del NWS (EE. UU.), SMS/WhatsApp, push del navegador, enlaces compartidos ilimitados (historial, métricas, incrustaciones, sin caducidad), un paquete de evidencias imprimible para reclamaciones o seguros, webhooks entrantes y salientes, métricas de Prometheus, hasta 50 propiedades propias y una prueba de 14 días. Free ya incluye un enlace en vivo para compartir con la familia. La facturación anual tiene descuento frente al pago mensual.",
     },
     {
       question: "¿Cuándo necesito Portfolio en lugar de Pro?",
@@ -422,9 +422,9 @@ export default {
         "Por defecto, HACS consulta el enlace compartido cada 5 minutos (configurable). Los SMS, correos y push de congelación y fugas de ProbeHarbor siguen disparándose de inmediato desde la ruta de ingesta push de tu sonda. Usa push nativo desde ESP/Arduino (o un puente MQTT→HTTPS) para umbrales críticos y contactos de agua; deja HACS para las entidades y automatizaciones locales.",
     },
     {
-      question: "¿Funciona OAuth de Nest o Ecobee para el contexto interior?",
+      question: "¿Cómo veo la temperatura interior de mi termostato Nest o ecobee?",
       answer:
-        "En probeharbor.dev, los hogares con Pro pueden conectar Nest desde Dashboard → Temperature cuando OAuth de Nest está configurado. Ecobee no acepta nuevos registros de desarrolladores, así que no hay conexión directa con ecobee: añade ecobee a Home Assistant (su integración ecobee inicia sesión con tu cuenta de ecobee.com) y usa el plan B con HA (thermaltrace.push de current_temperature del termostato + Indoor reference). Operadores autoalojados: probeharbor.dev/about/thermostat-oauth.",
+        "A través de Home Assistant, en cualquier plan. probeharbor.dev no ofrece conexión directa con Nest ni con ecobee. Añade el termostato a Home Assistant (su integración ecobee inicia sesión con tu cuenta de ecobee.com; su integración Nest requiere que te registres tú en Google Device Access), envía current_temperature con thermaltrace.push cada 15 minutos y elige ese sensor como Indoor reference. Operadores autoalojados con sus propias claves de desarrollador: probeharbor.dev/about/thermostat-oauth.",
     },
     {
       question: "¿Puedo enviar el JSON de un sensor REST de HA sin la integración de HACS?",

@@ -108,7 +108,7 @@ const en = {
     itemsHtml: [
       "<strong>Free</strong>, one property, live charts, email/chat alerts, and one family live share link while you evaluate.",
       "<strong>Member</strong>. CSV history and more devices through a cold season.",
-      '<strong>Pro</strong>. SMS, Nest house context, unlimited share scopes, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">claims pack</a>, and webhooks when someone needs to wake up at 2 a.m. Free already includes one family live link. See the <a class="text-link" href="/docs/api">HTTP API</a> for ingest and metrics.',
+      '<strong>Pro</strong>. SMS, unlimited share scopes, <a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>, <a class="text-link" href="/claims-pack">claims pack</a>, and webhooks when someone needs to wake up at 2 a.m. Free already includes one family live link. See the <a class="text-link" href="/docs/api">HTTP API</a> for ingest and metrics.',
       '<strong>Portfolio</strong>, for larger multi-property ops past Pro’s property ceiling, with property-manager logins. Details on <a class="text-link" href="/pricing#portfolio">Pricing</a> and <a class="text-link" href="/property-management">property management</a>.',
     ],
     startFree: "Start free, no card required",
@@ -118,7 +118,7 @@ const en = {
   limits: {
     title: "Plan limits live on pricing",
     subtitle:
-      "Device counts, retention, Nest, property-manager logins, and Free vs Member vs Pro vs Portfolio are compared on the pricing page so this page can stay focused on alternatives, not a second plan matrix.",
+      "Device counts, retention, property-manager logins, and Free vs Member vs Pro vs Portfolio are compared on the pricing page so this page can stay focused on alternatives, not a second plan matrix.",
     openComparison: "Open the plan comparison",
     createAccount: "Create free account",
   },
