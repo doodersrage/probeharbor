@@ -68,78 +68,113 @@ export default {
   },
   govee: {
     title: "ProbeHarbor vs. Govee",
-    seoTitle: "Govee-Alternative für Frostalarme in der Garage",
-    headline: "ProbeHarbor vs. Govee-Sensoren",
+    seoTitle: "DIY-Alternative zu Govee für Frostalarme in der Garage",
+    headline: "Eine DIY-Alternative zu Govee für Frostalarme in der Garage",
     description:
-      "Govee vs. ProbeHarbor für Frost- und Leckwarnung in unbeheizten Räumen: Alarme, ESP-Datenversand, Zonen mit mehreren Fühlern und exportierbarer Verlauf.",
+      "Govee-Sensoren sind günstig, mit App-Alarmen und ohne Abo. Ein ESP32-Rohrfühler für 25 $ ergänzt E-Mail, SMS und Ausfallalarm. Kosten, Schritte, Grenzen.",
     summary:
-      "Govee und Consumer-Hubs wie SmartThings sind prima für günstige Raumsensoren und eine schicke App. ProbeHarbor ist für Frost- und Leckwarnung in Garagen, Werkstätten, Dachböden und Hallen gebaut: eigene ESP-Fühler, Alarme für den ganzen Haushalt und ein Verlauf, den du exportieren kannst.",
-    lede: "Govee-Hygrometer (und Hubs im SmartThings-Stil, die dieselbe Art Bluetooth-/WLAN-Sensoren einbinden) punkten mit Preis und einer freundlichen App für Schlafzimmer und Schränke. In einer freistehenden Garage oder Werkstatt schwächeln sie: Bluetooth-Reichweite, Herstellerbindung und Alarme, die meist in der App bleiben. ProbeHarbor geht davon aus, dass du einen ESP32 mitbringst, und liefert dann Frost- und Leckalarme für den Haushalt sowie eine ganze Saison exportierbaren Verlauf.",
+      "Govee-Sensoren sind die günstige, einfache Wahl, wenn eine App-Benachrichtigung reicht: Der Bluetooth-H5075 kostet 27,99 $, ohne Abo. Ein DIY-Fühler mit ESP32 lohnt sich, wenn du Alarme außerhalb der App, eine Meldung bei verstummtem Sensor oder einen Leckkontakt im selben Konto brauchst.",
+    lede: "Govee baut preiswerte Thermo-Hygrometer. Der reine Bluetooth-H5075 kostet 27,99 $, und WLAN-Modelle wie der H5179 oder der R1 mit seinem Gateway melden auch, wenn du unterwegs bist, alle ohne Abo und bei manchen Modellen mit bis zu zwei Jahren exportierbarer Daten. Alarme sind App-Benachrichtigungen, wenn ein Messwert deinen Bereich verlässt; auf den geprüften Govee-Seiten stehen weder E-Mail noch SMS. Der DIY-Weg ist ein ESP32 mit wasserdichtem Fühler, etwa 25 $ an Teilen, der an ProbeHarbor meldet; das schickt Alarme per E-Mail, Chat-App und SMS (Pro) und meldet sich, wenn der Fühler verstummt.",
     whenProbeHarbor: [
-      "Du willst ESP-, Pico-W-, STM32-, CH32V- oder Arduino-Fühler, die du selbst kontrollierst (nicht nur Herstellersensoren)",
-      "Frost- und Leckalarme brauchen SMS, Webhooks oder Weiterleitung an den Haushalt",
-      "Dir sind CSV und Verlauf über eine ganze Kältesaison wichtig",
+      "Du brauchst Alarme außerhalb der App: E-Mail, Chat-Apps, SMS oder Webhooks",
+      "Du willst eine Meldung, wenn der Sensor verstummt, nicht nur bei Werten außerhalb des Bereichs",
+      "Du willst Leckkontakte und Frostalarme in einem Konto, geteilt mit deinem Haushalt",
+      "Du willst ESP-, Pico- oder Arduino-Fühler unter deiner Kontrolle oder mehrere Fühler an einem Board",
     ],
     whenOther: [
-      "Du brauchst nur ein paar batteriebetriebene Bluetooth-Sensoren in Innenräumen",
-      "Du bevorzugst eine Komplett-App ohne Eigenbau-Hardware",
-      "WLAN in der Garage ist unmöglich und die Bluetooth-Reichweite genügt",
+      "Eine App-Benachrichtigung reicht dir, und du willst den günstigsten fertigen Sensor: Der H5075 kostet 27,99 $",
+      "Du nutzt Home Assistant mit Bluetooth-Abdeckung: Die offizielle Govee-Bluetooth-Integration liest viele Govee-Sensoren lokal",
+      "Du willst bis zu zwei Jahre exportierbaren Verlauf ohne Abo (R1, H5179)",
+      "Du willst nichts bauen oder flashen",
+    ],
+    diySteps: [
+      'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile.',
+      'Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta). Er überträgt WLAN und Geräteschlüssel per USB und bestätigt den ersten Messwert.',
+      "Befestige den Fühler am kältesten Rohr in der Garage und versorge das Board an einem trockenen Ort über ein USB-Netzteil.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein, damit auch ein ausgefallenes Board oder WLAN gemeldet wird.",
+      'Hast du schon Govee-Sensoren in Home Assistant? Schick ihre Messwerte mit <code>thermaltrace.push</code> an ProbeHarbor (siehe <a class="text-link" href="/integrations/home-assistant#push">Home-Assistant-Anleitung</a>), dann bekommst du für sie dieselben Alarme.',
+    ],
+    limitations: [
+      "Das Board braucht USB-Strom; Govee-Sensoren laufen monatelang mit AA- oder AAA-Batterien.",
+      "Für einen einzelnen beheizten Raum kostet ein Govee-Sensor etwa so viel wie Board, Fühler und Netzteil, ohne Basteln.",
+      "SMS- und Webhook-Alarme brauchen Pro (10 $ im Monat).",
+      "Du baust ihn selbst: ein Board, ein Fühler und etwa zehn Minuten mit dem Web-Flasher.",
     ],
     rows: [
       {
         capability: "Hardware",
-        probeharbor: "Eigene: ESP / Pico / Arduino",
-        other: "Govee-Sensoren",
+        probeharbor: "Eigenes ESP / Pico / Arduino",
+        other: "Fertige Bluetooth- oder WLAN-Sensoren",
       },
       {
-        capability: "Garage / Nebengebäude",
-        probeharbor: "Dafür gebaut",
-        other: "Reichweite mal so, mal so",
+        capability: "Messwerte von unterwegs",
+        probeharbor: "WLAN direkt ins Internet",
+        other: "WLAN-Modelle (H5179) oder Gateway (R1); H5075 nur Bluetooth",
       },
       {
         capability: "Alarmkanäle",
-        probeharbor: "E-Mail, SMS, Push, Chat, Webhooks + Countdown bis zum Frost",
-        other: "Meist App-Push",
+        probeharbor:
+          "E-Mail, Push, Chat-Apps kostenlos; SMS, Webhooks mit Pro; Zeit-bis-Frost-Schätzung",
+        other: "App-Benachrichtigungen außerhalb des Bereichs",
+      },
+      {
+        capability: "Meldung bei verstummtem Sensor",
+        probeharbor: "Ja, Ausfallalarm",
+        other: "Nicht angegeben",
       },
       {
         capability: "Preis",
-        probeharbor:
-          "Rund 25 US$ Teile pro Fühler; Free-Plan, Member 4 US$/Monat, Pro 10 US$/Monat",
-        other: "Etwa 35–50 US$ für WLAN-Gateway + Sensor; kein Abo",
+        probeharbor: "Etwa 25 $ an Teilen pro Fühler; Free-Tarif, Member 4 $/Monat, Pro 10 $/Monat",
+        other: "H5075 27,99 $; R1 mit 49,99 $ gelistet; kein Abo",
       },
       {
         capability: "Datenexport",
-        probeharbor: "CSV (ab Member) und API (Pro)",
+        probeharbor: "CSV (Member+) und API (Pro)",
         other: "Export aus der App; bei manchen Modellen 2 Jahre gespeicherte Daten",
       },
       {
-        capability: "Mehrere Nutzer pro Haushalt",
-        probeharbor: "Inklusive",
-        other: "Kontoteilung umständlich",
+        capability: "Home Assistant",
+        probeharbor: "Offizielle HACS-Integration + Push aus HA",
+        other: "Offizielle Govee-Bluetooth-Integration (lokal)",
       },
     ],
     faqs: [
       {
-        question: "Ersetzt ProbeHarbor Govee im Schlafzimmer?",
+        question: "Lohnt sich ein DIY-Fühler gegenüber einem Govee-Sensor?",
         answer:
-          "Nicht in erster Linie. Govee gewinnt bei günstigen Bluetooth-Sensoren für innen und einer ausgereiften Consumer-App. ProbeHarbor ist für Frost- und Leckwarnung in Garagen, Werkstätten und anderen unbeheizten Räumen auf Hardware gedacht, die du kontrollierst.",
+          "Für einen beheizten Raum meist nicht: Ein Govee-Sensor ist günstig und muss nicht gebaut werden. Ein DIY-Fühler lohnt sich, wenn du Alarme außerhalb der App, eine Meldung bei verstummtem Sensor, einen Leckkontakt im selben Konto oder mehrere Fühler an einem Board willst.",
       },
       {
-        question: "Kann ich einen ESP32 statt Govee-Sensoren verwenden?",
+        question: "Warnen Govee-Sensoren, wenn man unterwegs ist?",
         answer:
-          "Ja. ProbeHarbor setzt auf eigenen ESP/Pico/Arduino (oder JSON-Versand). Genau darum geht es bei freistehenden Garagen, wo die Bluetooth-Reichweite nicht reicht.",
+          "Ja mit einem WLAN-Modell wie dem H5179 oder über ein Gateway wie beim R1. Der reine Bluetooth-H5075 braucht dein Handy in Reichweite. Alarme sind App-Benachrichtigungen; auf den geprüften Govee-Seiten stehen weder E-Mail noch SMS.",
       },
       {
-        question: "Wer hat die besseren Kanäle für Frostalarme?",
+        question: "Funktionieren Govee-Sensoren mit Home Assistant?",
         answer:
-          "ProbeHarbor: E-Mail, Push und Chat-Apps in jedem Plan, SMS und Webhooks in Pro, dazu ein Countdown bis zum Frost. Govee-Alarme sind App-Benachrichtigungen, und unterwegs bekommst du sie nur mit der Version mit WLAN-Gateway.",
+          "Ja. Die offizielle Govee-Bluetooth-Integration von Home Assistant liest viele Modelle lokal, darunter H5075 und H5179. Von dort kannst du die Messwerte mit dem Dienst thermaltrace.push an ProbeHarbor senden, wenn du dessen Alarme willst.",
+      },
+      {
+        question: "Welches hat die besseren Frostalarm-Kanäle?",
+        answer:
+          "ProbeHarbor: E-Mail, Push und Chat-Apps in jedem Tarif, SMS und Webhooks mit Pro, ein Ausfallalarm und eine Zeit-bis-Frost-Schätzung. Govee schickt App-Benachrichtigungen.",
       },
     ],
     sources: {
-      checkedOn: "September 2026",
+      checkedOn: "Dezember 2026",
       links: [
-        { label: "GoveeLife Smart Thermometer R1 (Gateway + Sensor)" },
-        { label: "Govee Wi-Fi Thermo-Hygrometer" },
+        {
+          label: "GoveeLife Smart Thermometer R1 (Gateway + Sensor)",
+        },
+        {
+          label: "Govee-WLAN-Thermo-Hygrometer (H5179)",
+        },
+        {
+          label: "Govee-Bluetooth-Thermo-Hygrometer (H5075)",
+        },
+        {
+          label: "Home Assistant: Govee-Bluetooth-Integration",
+        },
       ],
     },
   },

@@ -68,78 +68,114 @@ export default {
   },
   govee: {
     title: "ProbeHarbor vs Govee",
-    seoTitle: "Alternative à Govee pour les alertes gel au garage",
-    headline: "ProbeHarbor vs capteurs Govee",
+    seoTitle: "Alternative DIY à Govee pour les alertes gel au garage",
+    headline: "Une alternative DIY à Govee pour les alertes gel au garage",
     description:
-      "Govee vs ProbeHarbor pour surveiller gel et fuites en local non chauffé : alertes, envoi depuis ESP, zones multi-sondes et historique exportable.",
+      "Les capteurs Govee sont bon marché, avec alertes dans l’appli et sans abonnement. Une sonde ESP32 à 25 $ ajoute e-mail, SMS et alerte de coupure. Limites.",
     summary:
-      "Govee et les hubs grand public comme SmartThings sont parfaits pour des capteurs de pièce bon marché et une application soignée. ProbeHarbor est conçu pour surveiller le gel et les fuites dans les garages, ateliers, combles et hangars : vos propres sondes ESP, des alertes pour tout le foyer et un historique exportable.",
-    lede: "Les hygromètres Govee (et les hubs façon SmartThings qui intègrent le même type de capteurs Bluetooth/Wi-Fi) l’emportent sur le prix et sur une application conviviale pour les chambres et les placards. Ils sont moins à l’aise dans un garage ou un atelier séparé de la maison : portée Bluetooth, dépendance au fabricant et alertes qui restent surtout dans l’application. ProbeHarbor part du principe que vous apportez un ESP32, puis vous offre le routage des alertes gel et fuite pour le foyer et une saison entière d’historique exportable.",
+      "Les capteurs Govee sont le choix économique et simple quand une notification dans l’appli suffit : le H5075 Bluetooth coûte 27,99 $, sans abonnement. Une sonde ESP32 DIY se justifie si vous voulez des alertes hors de l’appli, être prévenu quand le capteur se tait, ou un détecteur de fuite sur le même compte.",
+    lede: "Govee fabrique des thermo-hygromètres bon marché. Le H5075, Bluetooth uniquement, coûte 27,99 $, et les modèles Wi‑Fi comme le H5179, ou le R1 avec sa passerelle, envoient leurs mesures quand vous êtes absent, tous sans abonnement et avec jusqu’à deux ans de données exportables sur certains modèles. Les alertes sont des notifications dans l’appli quand une mesure sort de votre plage ; les pages Govee consultées ne mentionnent ni e-mail ni SMS. La voie DIY, c’est un ESP32 avec une sonde étanche, environ 25 $ de pièces, qui envoie à ProbeHarbor, capable d’alerter par e-mail, messagerie et SMS (Pro), et de prévenir quand la sonde se tait.",
     whenProbeHarbor: [
-      "Vous voulez des sondes ESP, Pico W, STM32, CH32V ou Arduino que vous maîtrisez (pas seulement des capteurs du fabricant)",
-      "Les alertes gel et fuite doivent passer par SMS, webhooks ou un routage au foyer",
-      "Vous tenez au CSV et à l’historique sur toute une saison froide",
+      "Vous voulez des alertes hors de l’appli : e-mail, messageries, SMS ou webhooks",
+      "Vous voulez être prévenu quand le capteur se tait, pas seulement quand il sort de la plage",
+      "Vous voulez détecteurs de fuite et alertes gel sur un seul compte, partagé avec votre foyer",
+      "Vous voulez des sondes ESP, Pico ou Arduino que vous maîtrisez, ou plusieurs sondes sur une carte",
     ],
     whenOther: [
-      "Il vous faut seulement quelques capteurs Bluetooth sur pile en intérieur",
-      "Vous préférez une application grand public tout-en-un sans matériel à bricoler",
-      "Le Wi-Fi est impossible au garage et la portée Bluetooth suffit",
+      "Une notification dans l’appli vous suffit et vous voulez le capteur prêt à l’emploi le moins cher : le H5075 coûte 27,99 $",
+      "Vous utilisez Home Assistant avec une couverture Bluetooth : son intégration officielle Govee Bluetooth lit de nombreux capteurs Govee en local",
+      "Vous voulez jusqu’à deux ans d’historique exportable sans abonnement (R1, H5179)",
+      "Vous préférez ne rien construire ni flasher",
+    ],
+    diySteps: [
+      'Achetez un ESP32, une sonde DS18B20 étanche et une résistance de 4,7 kΩ, environ 25 $ au total ; le <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 antigel</a> donne la liste exacte.',
+      'Installez le firmware depuis Chrome ou Edge avec le <a class="text-link" href="/flash">flasheur web</a> (bêta), qui envoie votre Wi‑Fi et la clé de l’appareil par USB et confirme la première mesure.',
+      "Fixez la sonde sur le tuyau le plus froid du garage et alimentez la carte avec un chargeur USB dans un endroit sec.",
+      "Dans Dashboard → Alerts, réglez un seuil de gel entre 34 °F et 38 °F (1–3 °C) et activez l’alerte de coupure, pour être aussi prévenu si la carte ou le Wi‑Fi tombe.",
+      'Vous avez déjà des capteurs Govee dans Home Assistant ? Envoyez leurs mesures à ProbeHarbor avec <code>thermaltrace.push</code> (voir le <a class="text-link" href="/integrations/home-assistant#push">guide Home Assistant</a>) pour bénéficier des mêmes alertes.',
+    ],
+    limitations: [
+      "La carte a besoin d’une alimentation USB ; les capteurs Govee tiennent des mois sur piles AA ou AAA.",
+      "Pour une seule pièce chauffée, un capteur Govee coûte à peu près autant qu’une carte, une sonde et un chargeur, sans rien à construire.",
+      "Les alertes SMS et webhook nécessitent Pro (10 $ par mois).",
+      "Vous le construisez : une carte, une sonde et une dizaine de minutes avec le flasheur web.",
     ],
     rows: [
       {
         capability: "Matériel",
-        probeharbor: "Le vôtre : ESP / Pico / Arduino",
-        other: "Capteurs Govee",
+        probeharbor: "Votre propre ESP / Pico / Arduino",
+        other: "Capteurs Bluetooth ou Wi‑Fi prêts à l’emploi",
       },
       {
-        capability: "Garages / bâtiments séparés",
-        probeharbor: "Conçu pour",
-        other: "Portée aléatoire",
+        capability: "Mesures à distance",
+        probeharbor: "Wi‑Fi directement vers internet",
+        other: "Modèles Wi‑Fi (H5179) ou passerelle (R1) ; le H5075 est Bluetooth uniquement",
       },
       {
         capability: "Canaux d’alerte",
-        probeharbor: "E-mail, SMS, push, messagerie, webhooks + compte à rebours avant le gel",
-        other: "Surtout push de l’application",
+        probeharbor:
+          "E-mail, push, messageries gratuits ; SMS, webhooks sur Pro ; estimation du temps avant gel",
+        other: "Notifications dans l’appli hors plage",
+      },
+      {
+        capability: "Alerte quand le capteur se tait",
+        probeharbor: "Oui, alerte de coupure",
+        other: "Non mentionné",
       },
       {
         capability: "Prix",
         probeharbor:
-          "Environ 25 $ US de pièces par sonde ; forfait Free, Member 4 $ US/mois, Pro 10 $ US/mois",
-        other: "Environ 35–50 $ US pour une passerelle Wi-Fi + capteur ; sans abonnement",
+          "Environ 25 $ de pièces par sonde ; offre Free, Member 4 $/mois, Pro 10 $/mois",
+        other: "H5075 27,99 $ ; R1 affiché à 49,99 $ ; sans abonnement",
       },
       {
         capability: "Export des données",
         probeharbor: "CSV (Member+) et API (Pro)",
-        other: "Export depuis l’application ; 2 ans de données stockées sur certains modèles",
+        other: "Export depuis l’appli ; 2 ans de données stockées sur certains modèles",
       },
       {
-        capability: "Plusieurs utilisateurs par foyer",
-        probeharbor: "Inclus",
-        other: "Partage de compte peu pratique",
+        capability: "Home Assistant",
+        probeharbor: "Intégration HACS officielle + envoi depuis HA",
+        other: "Intégration officielle Govee Bluetooth (locale)",
       },
     ],
     faqs: [
       {
-        question: "ProbeHarbor remplace-t-il Govee pour les chambres ?",
+        question: "Une sonde DIY vaut-elle mieux qu’un capteur Govee ?",
         answer:
-          "Ce n’est pas sa vocation première. Govee l’emporte pour les capteurs Bluetooth d’intérieur bon marché et une application grand public soignée. ProbeHarbor sert à surveiller le gel et les fuites dans les garages, ateliers et autres locaux non chauffés, avec du matériel que vous maîtrisez.",
+          "Pour une pièce chauffée, en général non : un capteur Govee est bon marché et il n’y a rien à construire. Une sonde DIY se justifie si vous voulez des alertes hors de l’appli, être prévenu quand le capteur se tait, un détecteur de fuite sur le même compte ou plusieurs sondes sur une carte.",
       },
       {
-        question: "Puis-je utiliser un ESP32 à la place des capteurs Govee ?",
+        question: "Les capteurs Govee alertent-ils quand on est absent ?",
         answer:
-          "Oui. ProbeHarbor s’attend à ce que vous apportiez votre ESP/Pico/Arduino (ou un envoi JSON). C’est tout l’intérêt pour les garages séparés où la portée Bluetooth ne suffit pas.",
+          "Oui avec un modèle Wi‑Fi comme le H5179, ou via une passerelle comme celle du R1. Le H5075, Bluetooth uniquement, exige votre téléphone à portée. Les alertes sont des notifications dans l’appli ; les pages Govee consultées ne mentionnent ni e-mail ni SMS.",
       },
       {
-        question: "Lequel offre les meilleurs canaux d’alerte gel ?",
+        question: "Les capteurs Govee fonctionnent-ils avec Home Assistant ?",
         answer:
-          "ProbeHarbor : e-mail, push et messageries sur tous les forfaits, SMS et webhooks sur Pro, plus un compte à rebours avant le gel. Les alertes Govee sont des notifications de l’application, et il faut la version avec passerelle Wi-Fi pour les recevoir loin de chez vous.",
+          "Oui. L’intégration officielle Govee Bluetooth de Home Assistant lit de nombreux modèles en local, dont le H5075 et le H5179. De là, vous pouvez envoyer les mesures à ProbeHarbor avec le service thermaltrace.push si vous voulez ses alertes.",
+      },
+      {
+        question: "Lequel a les meilleurs canaux d’alerte gel ?",
+        answer:
+          "ProbeHarbor : e-mail, push et messageries sur toutes les offres, SMS et webhooks sur Pro, alerte de coupure et estimation du temps avant gel. Govee envoie des notifications dans l’appli.",
       },
     ],
     sources: {
-      checkedOn: "septembre 2026",
+      checkedOn: "décembre 2026",
       links: [
-        { label: "GoveeLife Smart Thermometer R1 (passerelle + capteur)" },
-        { label: "Govee Wi-Fi Thermo-Hygrometer" },
+        {
+          label: "Thermomètre connecté GoveeLife R1 (passerelle + capteur)",
+        },
+        {
+          label: "Thermo-hygromètre Wi‑Fi Govee (H5179)",
+        },
+        {
+          label: "Thermo-hygromètre Bluetooth Govee (H5075)",
+        },
+        {
+          label: "Home Assistant : intégration Govee Bluetooth",
+        },
       ],
     },
   },

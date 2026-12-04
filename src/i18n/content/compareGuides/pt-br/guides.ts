@@ -68,78 +68,114 @@ export default {
   },
   govee: {
     title: "ProbeHarbor vs Govee",
-    seoTitle: "Alternativa à Govee para alertas de congelamento na garagem",
-    headline: "ProbeHarbor vs sensores Govee",
+    seoTitle: "Alternativa DIY à Govee para alertas de congelamento na garagem",
+    headline: "Uma alternativa DIY à Govee para alertas de congelamento na garagem",
     description:
-      "Govee vs ProbeHarbor para monitorar congelamento e vazamento em espaços sem aquecimento: alertas, envio de ESP, zonas com várias sondas e histórico exportável.",
+      "Sensores Govee são baratos, com alertas no app e sem assinatura. Uma sonda ESP32 de US$ 25 traz e-mail, SMS e alerta de queda. Custos, passos e limites.",
     summary:
-      "A Govee, e hubs de consumo como o SmartThings, são ótimos para sensores de ambiente baratos e um app caprichado. O ProbeHarbor é feito para monitorar congelamento e vazamento em garagens, oficinas, sótãos e galpões: suas próprias sondas ESP, alertas para a casa toda e histórico que você pode exportar.",
-    lede: "Os higrômetros Govee (e hubs no estilo SmartThings que integram o mesmo tipo de sensor Bluetooth/Wi-Fi) ganham no preço e num app amigável para quartos e armários. Eles deixam a desejar numa garagem ou oficina separada da casa: alcance do Bluetooth, dependência do fabricante e alertas que ficam quase sempre no app. O ProbeHarbor parte do princípio de que você traz um ESP32 e oferece encaminhamento de alertas de congelamento e vazamento para a casa e uma temporada inteira de histórico exportável.",
+      "Os sensores Govee são a opção barata e simples quando uma notificação no app basta: o H5075 Bluetooth custa US$ 27,99, sem assinatura. Uma sonda ESP32 DIY faz sentido quando você precisa de alertas fora do app, de aviso quando o sensor para de enviar ou de um sensor de vazamento na mesma conta.",
+    lede: "A Govee faz termo-higrômetros baratos. O H5075, só Bluetooth, custa US$ 27,99, e modelos Wi‑Fi como o H5179, ou o R1 com seu gateway, enviam leituras quando você está fora, todos sem assinatura e com até dois anos de dados exportáveis em alguns modelos. Os alertas são notificações no app quando uma leitura sai da faixa; as páginas da Govee que consultamos não citam e-mail nem SMS. O caminho DIY é um ESP32 com uma sonda à prova d’água, cerca de US$ 25 em peças, enviando para o ProbeHarbor, que manda alertas por e-mail, apps de chat e SMS (Pro), e avisa quando a sonda fica em silêncio.",
     whenProbeHarbor: [
-      "Você quer sondas ESP, Pico W, STM32, CH32V ou Arduino que você controla (não só sensores do fabricante)",
-      "Os alertas de congelamento e vazamento precisam de SMS, webhooks ou encaminhamento para a casa",
-      "Você quer CSV e histórico de uma temporada de frio inteira",
+      "Você precisa de alertas fora do app: e-mail, apps de chat, SMS ou webhooks",
+      "Você quer aviso quando o sensor para de enviar, não só quando sai da faixa",
+      "Você quer sensores de vazamento e alertas de congelamento numa conta, compartilhada com a casa",
+      "Você quer sondas ESP, Pico ou Arduino sob seu controle, ou várias sondas numa placa",
     ],
     whenOther: [
-      "Você só precisa de alguns sensores Bluetooth a pilha em ambientes internos",
-      "Você prefere um app de consumo completo, sem hardware caseiro",
-      "Não dá para ter Wi-Fi na garagem e o alcance do Bluetooth é suficiente",
+      "Uma notificação no app basta e você quer o sensor pronto mais barato: o H5075 custa US$ 27,99",
+      "Você usa Home Assistant com cobertura Bluetooth: a integração oficial Govee Bluetooth lê muitos sensores Govee localmente",
+      "Você quer até dois anos de histórico exportável sem assinatura (R1, H5179)",
+      "Você prefere não montar nem gravar nada",
+    ],
+    diySteps: [
+      'Compre um ESP32, uma sonda DS18B20 à prova d’água e um resistor de 4,7 kΩ, cerca de US$ 25 no total; o <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra congelamento</a> lista as peças exatas.',
+      'Instale o firmware pelo Chrome ou Edge com o <a class="text-link" href="/flash">gravador web</a> (beta), que envia seu Wi‑Fi e a chave do dispositivo pelo USB e confirma a primeira leitura.',
+      "Prenda a sonda no cano mais frio da garagem e alimente a placa com uma fonte USB em um lugar seco.",
+      "Em Dashboard → Alerts, defina um limite de congelamento entre 34 °F e 38 °F (1–3 °C) e ative o alerta de queda, para ser avisado também se a placa ou o Wi‑Fi pararem.",
+      'Já tem sensores Govee no Home Assistant? Envie as leituras para o ProbeHarbor com <code>thermaltrace.push</code> (veja o <a class="text-link" href="/integrations/home-assistant#push">guia do Home Assistant</a>) para ter os mesmos alertas com eles.',
+    ],
+    limitations: [
+      "A placa precisa de energia USB; os sensores Govee funcionam meses com pilhas AA ou AAA.",
+      "Para um único cômodo aquecido, um sensor Govee custa mais ou menos o mesmo que placa, sonda e fonte, e não precisa montar.",
+      "Alertas por SMS e webhook exigem o Pro (US$ 10 por mês).",
+      "Você monta: uma placa, uma sonda e uns dez minutos com o gravador web.",
     ],
     rows: [
       {
         capability: "Hardware",
-        probeharbor: "O seu: ESP / Pico / Arduino",
-        other: "Sensores Govee",
+        probeharbor: "Seu próprio ESP / Pico / Arduino",
+        other: "Sensores Bluetooth ou Wi‑Fi prontos",
       },
       {
-        capability: "Garagens / espaços separados",
-        probeharbor: "Feito para isso",
-        other: "Alcance irregular",
+        capability: "Leituras fora de casa",
+        probeharbor: "Wi‑Fi direto para a internet",
+        other: "Modelos Wi‑Fi (H5179) ou gateway (R1); o H5075 é só Bluetooth",
       },
       {
         capability: "Canais de alerta",
-        probeharbor: "E-mail, SMS, push, chat, webhooks + relógio de tempo até congelar",
-        other: "Principalmente push do app",
+        probeharbor:
+          "E-mail, push e apps de chat grátis; SMS e webhooks no Pro; estimativa do tempo até congelar",
+        other: "Notificações no app fora da faixa",
+      },
+      {
+        capability: "Aviso quando o sensor silencia",
+        probeharbor: "Sim, alerta de queda",
+        other: "Não informado",
       },
       {
         capability: "Preço",
         probeharbor:
           "Cerca de US$ 25 em peças por sonda; plano Free, Member US$ 4/mês, Pro US$ 10/mês",
-        other: "Cerca de US$ 35–50 por gateway Wi-Fi + sensor; sem assinatura",
+        other: "H5075 US$ 27,99; R1 anunciado a US$ 49,99; sem assinatura",
       },
       {
         capability: "Exportação de dados",
         probeharbor: "CSV (Member+) e API (Pro)",
-        other: "Exportação pelo app; 2 anos de dados armazenados em alguns modelos",
+        other: "Exportação pelo app; 2 anos de dados guardados em alguns modelos",
       },
       {
-        capability: "Vários usuários por casa",
-        probeharbor: "Incluído",
-        other: "Compartilhar a conta é complicado",
+        capability: "Home Assistant",
+        probeharbor: "Integração HACS oficial + envio a partir do HA",
+        other: "Integração oficial Govee Bluetooth (local)",
       },
     ],
     faqs: [
       {
-        question: "O ProbeHarbor substitui a Govee nos quartos?",
+        question: "Vale a pena uma sonda DIY em vez de um sensor Govee?",
         answer:
-          "Não é o foco principal. A Govee ganha com sensores Bluetooth baratos para ambientes internos e um app de consumo caprichado. O ProbeHarbor é para monitorar congelamento e vazamento em garagens, oficinas e outros espaços sem aquecimento, com hardware que você controla.",
+          "Para um cômodo aquecido, geralmente não: um sensor Govee é barato e não precisa montar. A sonda DIY compensa quando você precisa de alertas fora do app, de aviso quando o sensor para de enviar, de um sensor de vazamento na mesma conta ou de várias sondas numa placa.",
       },
       {
-        question: "Posso usar um ESP32 em vez dos sensores Govee?",
+        question: "Os sensores Govee avisam quando você está fora?",
         answer:
-          "Sim. O ProbeHarbor espera que você traga seu próprio ESP/Pico/Arduino (ou envie JSON). Essa é justamente a ideia para garagens separadas, onde o alcance do Bluetooth não chega.",
+          "Sim com um modelo Wi‑Fi como o H5179, ou por um gateway como o do R1. O H5075, só Bluetooth, precisa do celular no alcance. Os alertas são notificações no app; as páginas da Govee que consultamos não citam e-mail nem SMS.",
       },
       {
-        question: "Qual tem os melhores canais de alerta de congelamento?",
+        question: "Os sensores Govee funcionam com o Home Assistant?",
         answer:
-          "O ProbeHarbor: e-mail, push e apps de chat em todos os planos, SMS e webhooks no Pro, além de um relógio de tempo até congelar. Os alertas da Govee são notificações do app, e você precisa da versão com gateway Wi-Fi para recebê-los fora de casa.",
+          "Sim. A integração oficial Govee Bluetooth do Home Assistant lê muitos modelos localmente, incluindo o H5075 e o H5179. A partir dela você pode enviar as leituras para o ProbeHarbor com o serviço thermaltrace.push, se quiser os alertas dele.",
+      },
+      {
+        question: "Qual tem melhores canais de alerta de congelamento?",
+        answer:
+          "O ProbeHarbor: e-mail, push e apps de chat em todos os planos, SMS e webhooks no Pro, alerta de queda e estimativa do tempo até congelar. A Govee envia notificações no app.",
       },
     ],
     sources: {
-      checkedOn: "setembro de 2026",
+      checkedOn: "dezembro de 2026",
       links: [
-        { label: "GoveeLife Smart Thermometer R1 (gateway + sensor)" },
-        { label: "Govee Wi-Fi Thermo-Hygrometer" },
+        {
+          label: "Termômetro inteligente GoveeLife R1 (gateway + sensor)",
+        },
+        {
+          label: "Termo-higrômetro Wi‑Fi Govee (H5179)",
+        },
+        {
+          label: "Termo-higrômetro Bluetooth Govee (H5075)",
+        },
+        {
+          label: "Home Assistant: integração Govee Bluetooth",
+        },
       ],
     },
   },

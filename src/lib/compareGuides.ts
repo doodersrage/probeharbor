@@ -97,41 +97,65 @@ export const compareGuides: CompareGuide[] = [
     slug: "govee",
     path: "/compare/govee",
     title: "ProbeHarbor vs Govee",
-    seoTitle: "Govee alternative for garage freeze alerts",
-    headline: "ProbeHarbor vs Govee sensors",
+    seoTitle: "DIY Govee alternative for garage freeze alerts",
+    headline: "A DIY alternative to Govee for garage freeze alerts",
     description:
-      "Govee vs ProbeHarbor for freeze and leak monitoring in unheated spaces: alerts, ESP ingest, multi-probe zones, and exportable history.",
+      "Govee sensors are cheap, with app alerts and no subscription. A $25 ESP32 pipe probe adds email, SMS, and outage alerts. Costs, build steps, and limits.",
     competitor: "Govee",
     summary:
-      "Govee, and consumer hubs like SmartThings: are great for cheap room sensors and a polished phone app. ProbeHarbor is built for freeze and leak workflows in garages, workshops, attics, and shops: your own ESP probes, household alerts, and history you can export.",
-    lede: "Govee hygrometers (and SmartThings-style hubs that absorb the same class of Bluetooth/Wi-Fi pods) win on price and a friendly phone app for bedrooms and closets. They are weaker in a detached garage or shop: Bluetooth range, vendor lock-in, and alerts that mostly stay in-app. ProbeHarbor assumes you bring an ESP32, then gives household freeze and leak routing and a season of exportable history.",
+      "Govee sensors are the cheap, easy choice when an app notification is enough: the Bluetooth H5075 is $27.99, with no subscription. A DIY ESP32 probe makes sense when you need alerts beyond the app, an alert when the sensor goes quiet, or a leak contact on the same account.",
+    lede: "Govee makes inexpensive thermo-hygrometers. The Bluetooth-only H5075 is $27.99, and Wi‑Fi models like the H5179, or the R1 with its gateway, report while you are away, all with no subscription and up to two years of exportable data on some models. Alerts are app notifications when a reading leaves your range; the Govee pages we checked list no email or SMS. The DIY route is an ESP32 with a waterproof probe, about $25 in parts, reporting to ProbeHarbor, which can send email, chat-app, and SMS (Pro) alerts, plus an alert when the probe goes quiet.",
     photoId: "garage-workbench",
     whenProbeHarbor: [
-      "You want ESP, Pico W, STM32, CH32V, or Arduino probes you control (not only vendor pods)",
-      "Freeze and leak alerts need SMS, webhooks, or household routing",
-      "You care about CSV/history across a whole cold season",
+      "You need alerts beyond the app: email, chat apps, SMS, or webhooks",
+      "You want an alert when the sensor goes quiet, not only when it reads out of range",
+      "You want leak contacts and freeze alerts on one account, shared with your household",
+      "You want ESP, Pico, or Arduino probes you control, or several probes on one board",
     ],
     whenOther: [
-      "You only need a few battery Bluetooth sensors indoors",
-      "You prefer an all-in-one consumer app with no DIY hardware",
-      "Garage Wi-Fi is impossible and Bluetooth range is enough",
+      "An app notification is all you need, and you want the cheapest finished sensor: the H5075 is $27.99",
+      "You run Home Assistant with Bluetooth coverage: its official Govee Bluetooth integration reads many Govee sensors locally",
+      "You want up to two years of exportable history with no subscription (R1, H5179)",
+      "You would rather not build or flash anything",
+    ],
+    diySteps: [
+      'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts.',
+      'Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta), which sends your Wi‑Fi and device key over USB and confirms the first reading.',
+      "Strap the probe to the coldest pipe in the garage and power the board from a USB supply somewhere dry.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert, so a dead board or a Wi‑Fi drop is reported too.",
+      'Already have Govee sensors in Home Assistant? Push their readings into ProbeHarbor with <code>thermaltrace.push</code> (see the <a class="text-link" href="/integrations/home-assistant#push">Home Assistant guide</a>) to get the same alerts for them.',
+    ],
+    limitations: [
+      "The board needs USB power; Govee sensors run for months on AA or AAA batteries.",
+      "For one heated room, a Govee sensor costs about the same as a board, probe, and power supply, and needs no building.",
+      "SMS and webhook alerts need Pro ($10 a month).",
+      "You build it: a board, a probe, and about ten minutes with the web flasher.",
     ],
     rows: [
-      { capability: "Hardware", probeharbor: "BYO ESP / Pico / Arduino", other: "Govee pods" },
       {
-        capability: "Garage / detached spaces",
-        probeharbor: "Designed for it",
-        other: "Hit-or-miss range",
+        capability: "Hardware",
+        probeharbor: "BYO ESP / Pico / Arduino",
+        other: "Finished Bluetooth or Wi‑Fi sensors",
+      },
+      {
+        capability: "Away-from-home readings",
+        probeharbor: "Wi‑Fi straight to the internet",
+        other: "Wi‑Fi models (H5179) or a gateway (R1); H5075 is Bluetooth only",
       },
       {
         capability: "Alert channels",
-        probeharbor: "Email, SMS, push, chat, webhooks + time-to-freeze clock",
-        other: "Mostly app push",
+        probeharbor: "Email, push, chat apps free; SMS, webhooks on Pro; time-to-freeze estimate",
+        other: "App notifications when out of range",
+      },
+      {
+        capability: "Alert when the sensor goes quiet",
+        probeharbor: "Yes, outage alert",
+        other: "Not listed",
       },
       {
         capability: "Price",
         probeharbor: "About $25 in parts per probe; Free plan, Member $4/mo, Pro $10/mo",
-        other: "Roughly $35–50 for a Wi-Fi gateway + sensor; no subscription",
+        other: "H5075 $27.99; R1 listed at $49.99; no subscription",
       },
       {
         capability: "Data export",
@@ -139,38 +163,51 @@ export const compareGuides: CompareGuide[] = [
         other: "Export from the app; 2 years of stored data on some models",
       },
       {
-        capability: "Multi-user household",
-        probeharbor: "Included",
-        other: "Account sharing awkward",
+        capability: "Home Assistant",
+        probeharbor: "Official HACS integration + push from HA",
+        other: "Official Govee Bluetooth integration (local)",
       },
     ],
     faqs: [
       {
-        question: "Is ProbeHarbor a Govee replacement for bedrooms?",
+        question: "Is a DIY probe worth it over a Govee sensor?",
         answer:
-          "Not primarily. Govee wins for cheap indoor Bluetooth pods and a polished consumer app. ProbeHarbor is for freeze and leak workflows in garages, workshops, and other unheated spaces on hardware you control.",
+          "For one heated room, usually not: a Govee sensor is cheap and needs no building. A DIY probe pays off when you need alerts beyond the app, an alert when the sensor goes quiet, a leak contact on the same account, or several probes on one board.",
       },
       {
-        question: "Can I use ESP32 instead of Govee pods?",
+        question: "Do Govee sensors alert you away from home?",
         answer:
-          "Yes. ProbeHarbor expects BYO ESP/Pico/Arduino (or JSON ingest). That is the point for detached garages where Bluetooth range fails.",
+          "Yes with a Wi‑Fi model such as the H5179, or through a gateway like the R1's. The Bluetooth-only H5075 needs your phone in range. Alerts are app notifications; the Govee pages we checked list no email or SMS.",
+      },
+      {
+        question: "Do Govee sensors work with Home Assistant?",
+        answer:
+          "Yes. Home Assistant's official Govee Bluetooth integration reads many models locally, including the H5075 and H5179. From there you can push readings into ProbeHarbor with the thermaltrace.push service if you want its alerts.",
       },
       {
         question: "Which has better freeze alert channels?",
         answer:
-          "ProbeHarbor: email, push, and chat apps on every plan, SMS and webhooks on Pro, plus a time-to-freeze clock. Govee alerts are app notifications, and you need the Wi-Fi gateway version to get them away from home.",
+          "ProbeHarbor: email, push, and chat apps on every plan, SMS and webhooks on Pro, an outage alert, and a time-to-freeze estimate. Govee sends app notifications.",
       },
     ],
     sources: {
-      checkedOn: "September 2026",
+      checkedOn: "December 2026",
       links: [
         {
           label: "GoveeLife Smart Thermometer R1 (gateway + sensor)",
           url: "https://us.govee.com/products/goveelife-smart-thermometer-r1",
         },
         {
-          label: "Govee Wi-Fi Thermo-Hygrometer",
+          label: "Govee Wi‑Fi Thermo-Hygrometer (H5179)",
           url: "https://us.govee.com/products/wi-fi-temperature-humidity-sensor",
+        },
+        {
+          label: "Govee Bluetooth Hygrometer Thermometer (H5075)",
+          url: "https://us.govee.com/products/govee-bluetooth-hygrometer-thermometer-h5075",
+        },
+        {
+          label: "Home Assistant: Govee Bluetooth integration",
+          url: "https://www.home-assistant.io/integrations/govee_ble/",
         },
       ],
     },

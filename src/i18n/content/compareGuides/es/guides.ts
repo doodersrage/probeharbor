@@ -68,43 +68,64 @@ export default {
   },
   govee: {
     title: "ProbeHarbor vs Govee",
-    seoTitle: "Alternativa a Govee para alertas de helada en el garaje",
-    headline: "ProbeHarbor vs sensores Govee",
+    seoTitle: "Alternativa casera a Govee para alertas de helada en el garaje",
+    headline: "Una alternativa casera a Govee para alertas de helada en el garaje",
     description:
-      "Govee vs ProbeHarbor para vigilar heladas y fugas en espacios sin calefacción: alertas, envío desde ESP, zonas con varias sondas e historial exportable.",
+      "Los sensores Govee son baratos, con alertas en la app y sin suscripción. Una sonda ESP32 de 25 US$ añade correo, SMS y alerta de caída. Costes, pasos, límites.",
     summary:
-      "Govee y los hubs de consumo como SmartThings son ideales para sensores de habitación baratos y una app pulida. ProbeHarbor está hecho para vigilar heladas y fugas en garajes, talleres, áticos y naves: tus propias sondas ESP, alertas para todo el hogar e historial exportable.",
-    lede: "Los higrómetros Govee (y los hubs al estilo SmartThings que integran el mismo tipo de sensores Bluetooth/Wi-Fi) ganan en precio y en una app amigable para dormitorios y armarios. Flaquean en un garaje o taller separado de la casa: alcance Bluetooth, dependencia del fabricante y alertas que casi nunca salen de la app. ProbeHarbor da por hecho que traes un ESP32 y te ofrece enrutamiento de alertas de helada y fugas para el hogar y una temporada entera de historial exportable.",
+      "Los sensores Govee son la opción barata y sencilla cuando basta una notificación en la app: el H5075 Bluetooth cuesta 27,99 US$, sin suscripción. Una sonda ESP32 casera tiene sentido si necesitas alertas fuera de la app, un aviso cuando el sensor deja de enviar o un sensor de fuga en la misma cuenta.",
+    lede: "Govee fabrica termohigrómetros económicos. El H5075, solo Bluetooth, cuesta 27,99 US$, y los modelos Wi‑Fi como el H5179, o el R1 con su pasarela, informan cuando no estás en casa, todos sin suscripción y con hasta dos años de datos exportables en algunos modelos. Las alertas son notificaciones en la app cuando una lectura sale de tu rango; las páginas de Govee que revisamos no mencionan correo ni SMS. La vía casera es un ESP32 con una sonda impermeable, unos 25 US$ en piezas, que envía a ProbeHarbor, que puede mandar alertas por correo, apps de chat y SMS (Pro), además de avisar cuando la sonda deja de enviar.",
     whenProbeHarbor: [
-      "Quieres sondas ESP, Pico W, STM32, CH32V o Arduino que controlas tú (no solo sensores del fabricante)",
-      "Las alertas de helada y fugas necesitan SMS, webhooks o enrutamiento para el hogar",
-      "Te importa tener CSV e historial de toda una temporada de frío",
+      "Necesitas alertas fuera de la app: correo, apps de chat, SMS o webhooks",
+      "Quieres un aviso cuando el sensor deja de enviar, no solo cuando se sale de rango",
+      "Quieres sensores de fuga y alertas de helada en una cuenta, compartida con tu hogar",
+      "Quieres sondas ESP, Pico o Arduino que controlas tú, o varias sondas en una placa",
     ],
     whenOther: [
-      "Solo necesitas unos pocos sensores Bluetooth a pilas en interiores",
-      "Prefieres una app de consumo todo en uno sin hardware casero",
-      "Es imposible tener Wi-Fi en el garaje y el alcance Bluetooth te basta",
+      "Te basta una notificación en la app y quieres el sensor terminado más barato: el H5075 cuesta 27,99 US$",
+      "Usas Home Assistant con cobertura Bluetooth: su integración oficial Govee Bluetooth lee muchos sensores Govee en local",
+      "Quieres hasta dos años de historial exportable sin suscripción (R1, H5179)",
+      "Prefieres no montar ni flashear nada",
+    ],
+    diySteps: [
+      'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas.',
+      'Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta), que envía tu Wi‑Fi y la clave del dispositivo por USB y confirma la primera lectura.',
+      "Sujeta la sonda a la tubería más fría del garaje y alimenta la placa con un cargador USB en un lugar seco.",
+      "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída, para que también se avise si la placa o el Wi‑Fi dejan de responder.",
+      '¿Ya tienes sensores Govee en Home Assistant? Envía sus lecturas a ProbeHarbor con <code>thermaltrace.push</code> (ver la <a class="text-link" href="/integrations/home-assistant#push">guía de Home Assistant</a>) para tener las mismas alertas con ellos.',
+    ],
+    limitations: [
+      "La placa necesita alimentación USB; los sensores Govee funcionan meses con pilas AA o AAA.",
+      "Para una sola habitación con calefacción, un sensor Govee cuesta más o menos lo mismo que placa, sonda y cargador, y no hay que montarlo.",
+      "Las alertas por SMS y webhook requieren Pro (10 US$ al mes).",
+      "Lo montas tú: una placa, una sonda y unos diez minutos con el flasheador web.",
     ],
     rows: [
       {
         capability: "Hardware",
-        probeharbor: "El tuyo: ESP / Pico / Arduino",
-        other: "Sensores Govee",
+        probeharbor: "Tu propio ESP / Pico / Arduino",
+        other: "Sensores Bluetooth o Wi‑Fi terminados",
       },
       {
-        capability: "Garajes / espacios separados",
-        probeharbor: "Diseñado para ello",
-        other: "Alcance irregular",
+        capability: "Lecturas fuera de casa",
+        probeharbor: "Wi‑Fi directo a internet",
+        other: "Modelos Wi‑Fi (H5179) o pasarela (R1); el H5075 es solo Bluetooth",
       },
       {
         capability: "Canales de alerta",
-        probeharbor: "Correo, SMS, push, chat, webhooks + reloj de tiempo hasta la helada",
-        other: "Sobre todo push de la app",
+        probeharbor:
+          "Correo, push y apps de chat gratis; SMS y webhooks en Pro; estimación del tiempo hasta la helada",
+        other: "Notificaciones en la app fuera de rango",
+      },
+      {
+        capability: "Aviso si el sensor deja de enviar",
+        probeharbor: "Sí, alerta de caída",
+        other: "No figura",
       },
       {
         capability: "Precio",
         probeharbor: "Unos 25 US$ en piezas por sonda; plan Free, Member 4 US$/mes, Pro 10 US$/mes",
-        other: "Unos 35–50 US$ por pasarela Wi-Fi + sensor; sin suscripción",
+        other: "H5075 27,99 US$; R1 a 49,99 US$; sin suscripción",
       },
       {
         capability: "Exportación de datos",
@@ -112,33 +133,48 @@ export default {
         other: "Exportación desde la app; 2 años de datos guardados en algunos modelos",
       },
       {
-        capability: "Varios usuarios por hogar",
-        probeharbor: "Incluido",
-        other: "Compartir la cuenta es incómodo",
+        capability: "Home Assistant",
+        probeharbor: "Integración HACS oficial + envío desde HA",
+        other: "Integración oficial Govee Bluetooth (local)",
       },
     ],
     faqs: [
       {
-        question: "¿ProbeHarbor sustituye a Govee en los dormitorios?",
+        question: "¿Compensa una sonda casera frente a un sensor Govee?",
         answer:
-          "No es su objetivo principal. Govee gana con sensores Bluetooth baratos para interiores y una app de consumo pulida. ProbeHarbor es para vigilar heladas y fugas en garajes, talleres y otros espacios sin calefacción con hardware que controlas tú.",
+          "Para una habitación con calefacción, normalmente no: un sensor Govee es barato y no hay que montarlo. Una sonda casera compensa si necesitas alertas fuera de la app, un aviso cuando el sensor deja de enviar, un sensor de fuga en la misma cuenta o varias sondas en una placa.",
       },
       {
-        question: "¿Puedo usar un ESP32 en lugar de sensores Govee?",
+        question: "¿Los sensores Govee avisan cuando no estás en casa?",
         answer:
-          "Sí. ProbeHarbor cuenta con que traigas tu propio ESP/Pico/Arduino (o envíes JSON). Precisamente esa es la idea para garajes separados donde el alcance Bluetooth no llega.",
+          "Sí con un modelo Wi‑Fi como el H5179, o a través de una pasarela como la del R1. El H5075, solo Bluetooth, necesita el teléfono al alcance. Las alertas son notificaciones en la app; las páginas de Govee que revisamos no mencionan correo ni SMS.",
+      },
+      {
+        question: "¿Los sensores Govee funcionan con Home Assistant?",
+        answer:
+          "Sí. La integración oficial Govee Bluetooth de Home Assistant lee muchos modelos en local, incluidos el H5075 y el H5179. Desde ahí puedes enviar las lecturas a ProbeHarbor con el servicio thermaltrace.push si quieres sus alertas.",
       },
       {
         question: "¿Cuál tiene mejores canales de alerta de helada?",
         answer:
-          "ProbeHarbor: correo, push y apps de chat en todos los planes, SMS y webhooks en Pro, además de un reloj de tiempo hasta la helada. Las alertas de Govee son notificaciones de la app, y necesitas la versión con pasarela Wi-Fi para recibirlas fuera de casa.",
+          "ProbeHarbor: correo, push y apps de chat en todos los planes, SMS y webhooks en Pro, alerta de caída y estimación del tiempo hasta la helada. Govee envía notificaciones en la app.",
       },
     ],
     sources: {
-      checkedOn: "septiembre de 2026",
+      checkedOn: "diciembre de 2026",
       links: [
-        { label: "GoveeLife Smart Thermometer R1 (pasarela + sensor)" },
-        { label: "Govee Wi-Fi Thermo-Hygrometer" },
+        {
+          label: "Termómetro inteligente GoveeLife R1 (pasarela + sensor)",
+        },
+        {
+          label: "Termohigrómetro Wi‑Fi Govee (H5179)",
+        },
+        {
+          label: "Termohigrómetro Bluetooth Govee (H5075)",
+        },
+        {
+          label: "Home Assistant: integración Govee Bluetooth",
+        },
       ],
     },
   },
