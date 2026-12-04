@@ -350,6 +350,36 @@ activity; re-enable under Actions → Heartbeat if that happens. A second,
 independent monitor (any uptime service outside Cloudflare, every 5
 minutes, alert on non-200) would add a faster check.
 
+## Check a build locally before merging
+
+`pnpm preview` runs only the main Worker. Without the `probeharbor-i18n`
+Worker the `I18N` binding fails, and every translated page silently falls
+back to English (the preview log shows `i18n: could not load es:site;
+serving English`). To check translated pages against a production build, run
+both Workers in one `wrangler dev`, with the database pointed at a closed
+port so nothing can reach a real database:
+
+```sh
+DATABASE_URL= DATABASE_URL_UNPOOLED= DATABASE_DRIVER= \
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE= pnpm build
+
+# The build copies .dev.vars into dist/server; replace its database URL.
+sed -i -E 's#^DATABASE_URL=.*#DATABASE_URL=postgresql://none:none@127.0.0.1:1/none#' dist/server/.dev.vars
+
+DATABASE_URL=postgresql://none:none@127.0.0.1:1/none \
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://none:none@127.0.0.1:1/none \
+npx wrangler dev -c dist/server/wrangler.json -c workers/i18n/wrangler.jsonc \
+  --port 4392 --ip 127.0.0.1 --local-upstream localhost:4392
+
+# In a second terminal:
+node scripts/postdeploy-i18n-check.mjs http://127.0.0.1:4392
+```
+
+`--local-upstream` is required: without it, every page answered with a 301
+to its own URL when this was last tested (the config's routes point at the
+production domains, which the redirects in `src/middleware.ts` act on). Marketing pages
+render without a database; pages that need one fail, which is expected here.
+
 ## Post-deploy smoke checklist
 
 - [ ] `/system-status` — healthy + recent cron runs
