@@ -63,6 +63,50 @@ const EXPECT = {
       rowAt: [6, "Leitura da casa ao lado da sonda"],
     },
   },
+  "/compare/ecobee": {
+    absent: ["thermostat-integration"], // no "Connect your ecobee (Pro)" dashboard link
+    rows: 8,
+    es: {
+      headings: {
+        "buy-instead": "Confía solo en tu",
+        build: "Monta la versión casera",
+        limitations: "Dónde se queda corto ProbeHarbor",
+      },
+      buildAt: [3, "Para ver la casa junto al garaje, añade ecobee a Home Assistant"],
+      limitationAt: [1, "Ver la lectura del ecobee requiere Home Assistant"],
+      rowAt: [6, "Lectura de la casa junto a la sonda"],
+    },
+    fr: {
+      headings: {
+        "buy-instead": "Comptez sur votre",
+        build: "Construire la version DIY",
+        limitations: "Les limites de ProbeHarbor",
+      },
+      buildAt: [3, "Pour voir la maison à côté du garage, ajoutez ecobee à Home Assistant"],
+      limitationAt: [1, "Voir la mesure de l’ecobee nécessite Home Assistant"],
+      rowAt: [6, "Mesure de la maison à côté de la sonde"],
+    },
+    de: {
+      headings: {
+        "buy-instead": "Verlass dich allein auf dein",
+        build: "Die DIY-Variante bauen",
+        limitations: "Wo ProbeHarbor schwächer ist",
+      },
+      buildAt: [3, "Um das Haus neben der Garage zu sehen, binde ecobee in Home Assistant ein"],
+      limitationAt: [1, "Für den ecobee-Messwert brauchst du Home Assistant"],
+      rowAt: [6, "Hauswert neben dem Fühler"],
+    },
+    "pt-br": {
+      headings: {
+        "buy-instead": "Confie só no seu",
+        build: "Monte a versão DIY",
+        limitations: "Onde o ProbeHarbor fica atrás",
+      },
+      buildAt: [3, "Para ver a casa ao lado da garagem, adicione o ecobee ao Home Assistant"],
+      limitationAt: [1, "Ver a leitura do ecobee exige o Home Assistant"],
+      rowAt: [6, "Leitura da casa ao lado da sonda"],
+    },
+  },
 };
 
 const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
