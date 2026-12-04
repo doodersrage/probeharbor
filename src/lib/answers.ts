@@ -647,6 +647,10 @@ export const answers: Answer[] = [
         href: "/answers/home-assistant-freeze-alert",
       },
       { label: "ProbeHarbor vs YoLink", href: "/compare/yolink" },
+      {
+        label: "How do I get an alert when a sensor goes offline?",
+        href: "/answers/sensor-offline-alert",
+      },
     ],
   },
   {
@@ -1007,6 +1011,7 @@ if (c == 85.0f) {  // power-on value: no conversion finished
         paragraphs: [
           "Sent as a temperature, -127°C looks like a deep freeze and fires every freeze alert. 85°C looks like a fire, and it would hide a real freeze. ProbeHarbor rejects both values at ingest (-196.6°F and 185°F, after unit conversion): they are not stored, and the alert check ignores them. The payload checker reports them as DS18B20 error values.",
           "The ProbeHarbor Arduino sketches and the probe firmware skip -127 before sending.",
+          "A probe that only ever sends error values stops counting as reporting, so the device outage alert fires once the outage window passes. On a board with several probes, one failed probe doesn't trigger it while the others keep reporting.",
         ],
       },
     ],
@@ -1029,6 +1034,10 @@ if (c == 85.0f) {  // power-on value: no conversion finished
       },
       { label: "ESP32 freeze kit parts list", href: "/about/esp32-freeze-kit" },
       { label: "Payload checker", href: "/payload-checker" },
+      {
+        label: "How do I get an alert when a sensor goes offline?",
+        href: "/answers/sensor-offline-alert",
+      },
     ],
     sources: [
       {
@@ -1110,11 +1119,91 @@ if (c == 85.0f) {  // power-on value: no conversion finished
         label: "Why does my DS18B20 read -127 or 85°C?",
         href: "/answers/ds18b20-reads-minus-127-or-85",
       },
+      {
+        label: "How do I get an alert when a sensor goes offline?",
+        href: "/answers/sensor-offline-alert",
+      },
     ],
     sources: [
       { label: "ntfy documentation", url: "https://docs.ntfy.sh/" },
       { label: "Telegram Bot API", url: "https://core.telegram.org/bots/api" },
       { label: "Pushover API", url: "https://pushover.net/api" },
+    ],
+  },
+  {
+    slug: "sensor-offline-alert",
+    path: "/answers/sensor-offline-alert",
+    question: "How do I get an alert when a sensor goes offline?",
+    description:
+      "A freeze sensor that stops reporting can't warn you. How offline alerts work, what counts as a reading, and the gaps to know, for ESP32 and Home Assistant.",
+    shortAnswer:
+      "Use a service that expects regular readings and alerts you when they stop. In ProbeHarbor, turn on \"Alert if a sensor stops reporting\": when a device hasn't reported for 2 hours (the default; 30 minutes at the shortest), you get a device outage alert, and a recovery message once every device is back. It is checked every 15 minutes, from ProbeHarbor's servers, so it still works when the power or internet at the property is down.",
+    datePublished: "2026-12-04",
+    sections: [
+      {
+        heading: "What counts as reporting",
+        paragraphs: [
+          "A push device (one that posts to ProbeHarbor) counts as reporting when a post contains at least one value ProbeHarbor stores. A post where every value is rejected, such as a DS18B20's -127, or that has no sensor values at all, is refused and doesn't count. So a probe that only sends error values goes silent, and the outage alert fires.",
+          "A pull feed (a URL ProbeHarbor polls) counts as reporting whenever the poll succeeds, even if a value in it is implausible and isn't stored.",
+        ],
+      },
+      {
+        heading: "When it fires, and how often",
+        paragraphs: [
+          "The check runs every 15 minutes for each household member with alerts turned on. Each outage is reported once, outage alerts are at most every 4 hours, and devices still offline are counted in the next one. A device that has never reported is named as such. Disabled devices and the demo feed are skipped.",
+          "Snooze doesn't pause outage alerts: a silent probe is exactly what you want to hear about while other alerts are paused. The recovery message is held while snoozed.",
+        ],
+      },
+      {
+        heading: "The gap: one probe on a working device",
+        paragraphs: [
+          "The outage alert watches devices, not individual sensors. If one probe on a multi-probe board fails while the others keep reporting, the device still counts as reporting, and no outage alert fires for that probe alone.",
+          "Its readings stop, and once its last reading is older than the outage window, freeze alerts no longer treat it as current. Where a missed pipe reading matters, give that probe its own device.",
+        ],
+      },
+      {
+        heading: "Home Assistant sensors",
+        paragraphs: [
+          "If Home Assistant pushes readings to ProbeHarbor (the thermaltrace.push service or a REST command), the outage alert covers Home Assistant and the internet connection: if either stops, readings stop. One sensor going unavailable while Home Assistant keeps posting others is the same gap as one failed probe above.",
+          "Don't let the template replace a missing value with a number. Home Assistant's float filter uses its default when the conversion fails, for example when a sensor reports unavailable, so float(0) would send 0°F: a false freeze reading instead of a gap. Use float(none) and send null: ProbeHarbor stores no reading for a flat key such as temp1 that is null.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What outage window should I use?",
+        answer:
+          "Long enough to ride out a router reboot, short enough to act. The 2-hour default suits most homes; a probe that reports every few minutes can use 30 minutes to an hour if you want to hear sooner.",
+      },
+      {
+        question: "Will I hear about it if the internet at home goes down?",
+        answer:
+          "Yes. To ProbeHarbor a home internet outage looks the same as a dead sensor, because readings stop arriving, and the alert is sent from ProbeHarbor's servers, not from your house.",
+      },
+    ],
+    related: [
+      {
+        label: "How do I get a phone alert from an ESP32 temperature sensor?",
+        href: "/answers/esp32-temperature-alert-phone",
+      },
+      {
+        label: "Will a Wi-Fi freeze alarm work during a power outage?",
+        href: "/answers/wifi-freeze-alarm-power-outage",
+      },
+      {
+        label: "How do I set up a freeze alert in Home Assistant?",
+        href: "/answers/home-assistant-freeze-alert",
+      },
+      {
+        label: "Why does my DS18B20 read -127 or 85°C?",
+        href: "/answers/ds18b20-reads-minus-127-or-85",
+      },
+    ],
+    sources: [
+      {
+        label: "Home Assistant: template types and conversion (float default)",
+        url: "https://www.home-assistant.io/docs/templating/types/",
+      },
     ],
   },
 ];

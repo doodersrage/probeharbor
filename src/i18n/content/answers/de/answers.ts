@@ -499,6 +499,7 @@ export default {
       { label: "Datenübertragung per Mobilfunk (Particle Boron)" },
       { label: "Wie richte ich einen Frostalarm in Home Assistant ein?" },
       { label: "ProbeHarbor vs. YoLink" },
+      { label: "Wie bekomme ich eine Warnung, wenn ein Sensor offline geht? (auf Englisch)" },
     ],
   },
   "remote-cabin-temperature-monitoring": {

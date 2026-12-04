@@ -98,6 +98,7 @@ export default {
       { label: "Envío de datos por red celular (Particle Boron)" },
       { label: "¿Cómo configuro una alerta de congelación en Home Assistant?" },
       { label: "ProbeHarbor vs YoLink" },
+      { label: "¿Cómo recibo una alerta cuando un sensor se desconecta? (en inglés)" },
     ],
   },
   "remote-cabin-temperature-monitoring": {

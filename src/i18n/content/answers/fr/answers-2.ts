@@ -98,6 +98,7 @@ export default {
       { label: "Transmission cellulaire (Particle Boron)" },
       { label: "Comment créer une alerte gel dans Home Assistant ?" },
       { label: "ProbeHarbor vs YoLink" },
+      { label: "Comment être alerté quand un capteur ne répond plus ? (en anglais)" },
     ],
   },
   "remote-cabin-temperature-monitoring": {

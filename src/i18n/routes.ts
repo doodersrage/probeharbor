@@ -16,6 +16,7 @@ const LEGAL_AND_API_PATHS = ["/privacy", "/terms", "/docs/api"];
 export const UNTRANSLATED_PATHS: readonly string[] = [
   "/answers/ds18b20-reads-minus-127-or-85",
   "/answers/esp32-temperature-alert-phone",
+  "/answers/sensor-offline-alert",
 ];
 
 const ENGLISH_ONLY_PATHS = new Set([...LEGAL_AND_API_PATHS, ...UNTRANSLATED_PATHS]);
