@@ -198,7 +198,8 @@ const en = {
   /** src/lib/thermostatCorrelation.ts */
   thermostat: {
     hints: {
-      noProject: "NEST_PROJECT_ID is missing on this deployment.",
+      notConfigured:
+        "Thermostat readings aren’t available on this site. Earlier readings stay in your history, and you can disconnect the thermostat under Dashboard → Devices.",
       nestNetwork: "Could not reach Google Nest, try again in a minute.",
       sdmDisabledUrl: "Enable the Smart Device Management API in Google Cloud, then refresh: {url}",
       sdmDisabled:

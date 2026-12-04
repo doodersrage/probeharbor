@@ -194,7 +194,8 @@ const de: OverviewInsightsMessages = {
   },
   thermostat: {
     hints: {
-      noProject: "NEST_PROJECT_ID fehlt in dieser Installation.",
+      notConfigured:
+        "Thermostatwerte sind auf dieser Website nicht verfügbar. Frühere Werte bleiben in deinem Verlauf, und du kannst das Thermostat unter Dashboard → Devices trennen.",
       nestNetwork: "Google Nest ist nicht erreichbar, versuche es in einer Minute erneut.",
       sdmDisabledUrl:
         "Aktiviere die Smart Device Management API in Google Cloud und lade dann neu: {url}",

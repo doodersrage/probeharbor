@@ -193,7 +193,8 @@ const fr: OverviewInsightsMessages = {
   },
   thermostat: {
     hints: {
-      noProject: "NEST_PROJECT_ID manque sur ce déploiement.",
+      notConfigured:
+        "Les relevés du thermostat ne sont pas disponibles sur ce site. Les relevés précédents restent dans votre historique, et vous pouvez déconnecter le thermostat dans Dashboard → Devices.",
       nestNetwork: "Impossible de joindre Google Nest, réessayez dans une minute.",
       sdmDisabledUrl:
         "Activez la Smart Device Management API dans Google Cloud, puis actualisez : {url}",
