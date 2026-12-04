@@ -23,6 +23,13 @@ const de: PipeForecastMessages = {
   ],
   levelsActionHtml:
     'In einer Nacht mit hohem Risiko oder Beobachten: Öffne Schranktüren an Außenwänden, halte das Garagentor geschlossen, lass einen Wasserhahn an einer freiliegenden Leitung tropfen und wisse, wo dein Hauptabsperrventil ist. Siehe <a class="text-link" href="/answers/drip-faucets-to-prevent-frozen-pipes">ob tropfende Wasserhähne helfen</a>, <a class="text-link" href="/answers/how-long-for-pipes-to-freeze">wie lange Rohre zum Einfrieren brauchen</a> und den <a class="text-link" href="/freeze-time-calculator">Rechner für die Zeit bis zum Frost</a>, wenn du ein Thermometer im Raum hast.',
+  whyTitle: "Warum 20 °F, und warum Wind zählt",
+  whyParagraphs: [
+    "Die 20-°F-Grenze stammt aus Untersuchungen des Building Research Council der University of Illinois. In Feldtests an Wasserleitungen von Wohnhäusern im Winter begann das Einfrieren, sobald die Außentemperatur auf 20 °F oder darunter fiel. Eine Umfrage unter 71 Installateuren in den Südstaaten bestätigte das: Rohrbrüche traten auf, sobald die Temperaturen unter 20 °F fielen.",
+    "Die Schwelle wurde für die Südstaaten festgelegt, wo strenger Frost die Ausnahme ist, und sie ist keine Garantie. Rohre, die kalte Luft erreicht, durch Risse in einer Außenwand oder wo Dämmung fehlt, können auch über 20 °F einfrieren.",
+    "Dieselben Untersuchungen zeigen, dass Windchill, die kühlende Wirkung bewegter Luft, die Bildung des Eispfropfens stark beschleunigen kann. Deshalb markiert diese Prognose Wind ab 15 mph während der Frostspanne; die 15-mph-Grenze ist die von ProbeHarbor, nicht die der Studie.",
+    "Ein Rohr platzt meist dort, wo sich wenig oder kein Eis gebildet hat, nicht am Eispfropfen selbst.",
+  ],
   insideTitle: "Die Prognose gilt für draußen. Deine Rohre sind drinnen.",
   insideBody:
     "Eine Sonde neben dem Rohr zeigt dir, was im Raum tatsächlich passiert, und warnt dich vor dem Gefrierpunkt, solange noch Zeit zum Handeln bleibt. Der Free-Tarif enthält E-Mail-Alarme; nimm eine ESP32-Sonde (Teile für etwa 25 US$) oder Sensoren, die du schon in Home Assistant hast.",

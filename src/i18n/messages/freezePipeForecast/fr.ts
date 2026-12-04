@@ -24,6 +24,13 @@ const fr: PipeForecastMessages = {
   ],
   levelsActionHtml:
     'Lors d’une nuit à risque élevé ou en vigilance : ouvrez les portes des placards contre les murs extérieurs, gardez la porte du garage fermée, laissez goutter un robinet sur une conduite exposée et repérez le robinet d’arrêt général. Voir <a class="text-link" href="/answers/drip-faucets-to-prevent-frozen-pipes">si laisser goutter les robinets est utile</a>, <a class="text-link" href="/answers/how-long-for-pipes-to-freeze">combien de temps les canalisations mettent à geler</a> et le <a class="text-link" href="/freeze-time-calculator">calculateur de délai de gel</a> si vous avez un thermomètre dans l’espace.',
+  whyTitle: "Pourquoi 20 °F, et pourquoi le vent compte",
+  whyParagraphs: [
+    "Le seuil de 20 °F vient de recherches du Building Research Council de l’Université de l’Illinois. Lors d’essais sur le terrain sur des installations d’eau de maisons pendant l’hiver, le gel commençait quand la température extérieure descendait à 20 °F ou moins. Une enquête auprès de 71 plombiers des États du Sud allait dans le même sens : les ruptures de canalisations apparaissaient quand les températures passaient sous 20 °F.",
+    "Ce seuil a été fixé pour les États du Sud, où les fortes gelées sont l’exception, et ce n’est pas une garantie. Les canalisations que l’air froid peut atteindre, par des fissures dans un mur extérieur ou là où l’isolation manque, peuvent geler au-dessus de 20 °F.",
+    "Les mêmes recherches montrent que le refroidissement éolien, l’effet refroidissant de l’air en mouvement, peut beaucoup accélérer la formation du bouchon de glace. C’est pourquoi ces prévisions signalent un vent de 15 mph ou plus pendant les heures de gel ; ce seuil de 15 mph est celui de ProbeHarbor, pas celui de l’étude.",
+    "Une canalisation se rompt en général là où il s’est formé peu ou pas de glace, et non au niveau du bouchon de glace lui-même.",
+  ],
   insideTitle: "La prévision concerne l’extérieur. Vos canalisations sont à l’intérieur.",
   insideBody:
     "Une sonde à côté de la canalisation vous indique ce qui se passe réellement dans l’espace et vous alerte avant le gel, quand il reste du temps pour agir. L’offre gratuite inclut les alertes par e-mail ; utilisez une sonde ESP32 (environ 25 $ US de pièces) ou les capteurs que vous avez déjà dans Home Assistant.",

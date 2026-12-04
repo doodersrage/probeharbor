@@ -24,6 +24,13 @@ const ptBr: PipeForecastMessages = {
   ],
   levelsActionHtml:
     'Numa noite de risco alto ou de atenção: abra as portas dos armários em paredes externas, mantenha a porta da garagem fechada, deixe pingar uma torneira de uma linha exposta e saiba onde fica o registro geral. Veja <a class="text-link" href="/answers/drip-faucets-to-prevent-frozen-pipes">se deixar a torneira pingando ajuda</a>, <a class="text-link" href="/answers/how-long-for-pipes-to-freeze">quanto tempo os canos levam para congelar</a> e a <a class="text-link" href="/freeze-time-calculator">calculadora de tempo até o congelamento</a> se você tiver um termômetro no espaço.',
+  whyTitle: "Por que 20 °F, e por que o vento importa",
+  whyParagraphs: [
+    "O limite de 20 °F vem de pesquisas do Building Research Council da Universidade de Illinois. Em testes de campo com instalações de água de casas durante o inverno, o congelamento começava quando a temperatura externa caía para 20 °F ou menos. Uma pesquisa com 71 encanadores de estados do sul confirmou: os canos estourados começavam a aparecer quando as temperaturas caíam abaixo de 20 °F.",
+    "O limite foi definido para os estados do sul, onde geadas fortes são exceção, e não é uma garantia. Canos que o ar frio alcança, por rachaduras numa parede externa ou onde falta isolamento, podem congelar acima de 20 °F.",
+    "A mesma pesquisa mostrou que a sensação térmica do vento, o resfriamento do ar em movimento, pode acelerar muito a formação do bloqueio de gelo. Por isso esta previsão destaca ventos de 15 mph ou mais durante as horas de congelamento; o corte de 15 mph é do ProbeHarbor, não do estudo.",
+    "Um cano costuma estourar onde se formou pouco ou nenhum gelo, e não no próprio bloqueio de gelo.",
+  ],
   insideTitle: "A previsão é do lado de fora. Seus canos estão do lado de dentro.",
   insideBody:
     "Uma sonda ao lado do cano mostra o que está realmente acontecendo no espaço e avisa você antes do congelamento, enquanto ainda há tempo para agir. O plano gratuito inclui alertas por e-mail; use uma sonda ESP32 (cerca de US$ 25 em peças) ou sensores que você já tem no Home Assistant.",

@@ -82,6 +82,13 @@ const schema = [
 
     <FaqSection faqs={faqs} />
 
+    <section class="card" id="why-20f">
+      <h2 class="card-title">{t.whyTitle}</h2>
+      {t.whyParagraphs.map((text, i) => (
+        <p class:list={[i === t.whyParagraphs.length - 1 ? "mb-0" : "mb-3"]}>{text}</p>
+      ))}
+    </section>
+
     <section class="card">
       <h2 class="card-title">{t.insideTitle}</h2>
       <p class="mb-4">{t.insideBody}</p>
