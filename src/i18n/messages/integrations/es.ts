@@ -284,6 +284,33 @@ const es: IntegrationsMessages = {
     postsTitle: "Qué envía por POST",
     postsLedeHtml:
       "Envoltorio para <code>POST /api/ingest/mqtt</code> con la cabecera <code>X-Ingest-Key</code>:",
+    flowTitle: "Qué hace el flujo",
+    flowItemsHtml: [
+      "<strong>Pestaña de temperatura:</strong> un nodo MQTT-in en <code>home/garage/temp</code> → un nodo delay que deja pasar como máximo un mensaje cada 60 segundos y <em>descarta</em> el resto (así las lecturas nunca se acumulan ni llegan con retraso) → un nodo function que envuelve el payload en el sobre del puente → un HTTP POST a <code>/api/ingest/mqtt</code> → un nodo debug que muestra la respuesta.",
+      'El nodo function acepta un objeto JSON (por ejemplo <code>{"temp1": 42.5}</code>) o un número suelto, que envía como <code>temp1</code>. Cualquier otra cosa se descarta con un aviso en la barra de debug.',
+      '<strong>Pestaña de puerta:</strong> un nodo MQTT-in en <code>home/garage/door</code> → una función que convierte <code>open</code>/<code>closed</code>, <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code>, <code>1</code>/<code>0</code> o <code>{"state": …}</code> en un booleano → el mismo POST. No tiene límite de frecuencia, porque las puertas cambian de estado pocas veces.',
+      "Los dos nodos MQTT-in vienen sin broker: abre cada uno y elige tu Mosquitto (o el MQTT de Home Assistant) antes de desplegar.",
+    ],
+    adaptTitle: "Usar tus propios topics",
+    adaptLedeHtml:
+      "Cambia el topic del nodo MQTT-in por el que publica tu sensor. Las lecturas sin tipo, como <code>temp1</code>, se leen en <strong>°F</strong>, así que un sensor que publica en Celsius debe convertirse antes; si no, un garaje a 3 °C se registraría como 3 °F y dispararía una alerta de heladas. Añade un nodo function entre el nodo MQTT-in y el nodo delay:",
+    adaptFootHtml:
+      "El <code>topic</code> del sobre es informativo: todos los mensajes enviados con una misma clave de ingesta llegan al mismo dispositivo de ProbeHarbor, como sensores separados con el nombre de sus claves. Usa un dispositivo push (y una clave) por cada ubicación física para que las alertas nombren el espacio correcto.",
+    troubleTitle: "Cómo leer el nodo debug",
+    troubleItemsHtml: [
+      "<strong>200</strong>: guardada. La lectura aparece en Devices en menos de un minuto.",
+      "<strong>400</strong>: el cuerpo no era JSON válido o el sobre no tenía ni <code>message</code> ni <code>payload</code>.",
+      "<strong>401</strong>: la clave de ingesta es incorrecta. Revisa <code>PROBEHARBOR_INGEST_KEY</code> o crea una clave nueva en Dashboard → Devices.",
+      "<strong>429</strong>: demasiadas peticiones para esa clave (el límite es 60 por minuto). Mantén el nodo delay.",
+      "Nada en la barra de debug: el nodo MQTT-in no tiene broker o está suscrito a un topic en el que nadie publica. Su indicador de estado debería decir “connected”.",
+    ],
+    limitsTitle: "Limitaciones",
+    limitsItemsHtml: [
+      "<strong>ProbeHarbor no es un broker MQTT</strong> y no puede suscribirse a tus topics. Node-RED tiene que funcionar en un equipo de tu red que permanezca encendido.",
+      "<strong>Si Node-RED, el broker o tu internet se detienen, dejan de llegar lecturas.</strong> La alerta de caída de ProbeHarbor avisa del silencio cuando supera el margen que fijes (30 minutos o más), pero no puede saber la temperatura durante ese intervalo.",
+      "<strong>Más o menos una lectura por minuto por flujo</strong>, por diseño del nodo delay. Suficiente para alertas de heladas; no para señales que cambian rápido.",
+      "Cada dispositivo push cuenta para el límite de dispositivos de tu plan.",
+    ],
     relatedTitle: "Relacionado",
     relatedItemsHtml: [
       '<a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a>: entidades por enlace para compartir sin Node-RED',

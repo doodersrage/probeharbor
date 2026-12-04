@@ -284,6 +284,33 @@ const de: IntegrationsMessages = {
     postsTitle: "Was gesendet wird",
     postsLedeHtml:
       "Umschlag für <code>POST /api/ingest/mqtt</code> mit dem Header <code>X-Ingest-Key</code>:",
+    flowTitle: "Was der Flow macht",
+    flowItemsHtml: [
+      "<strong>Temperatur-Tab:</strong> ein MQTT-in-Node auf <code>home/garage/temp</code> → ein Delay-Node, der höchstens eine Nachricht pro 60 Sekunden durchlässt und den Rest <em>verwirft</em> (Messwerte stauen sich also nie und kommen nicht verspätet an) → ein Function-Node, der den Payload in den Bridge-Umschlag packt → ein HTTP-POST an <code>/api/ingest/mqtt</code> → ein Debug-Node mit der Antwort.",
+      'Der Function-Node nimmt ein JSON-Objekt (zum Beispiel <code>{"temp1": 42.5}</code>) oder eine einzelne Zahl an, die er als <code>temp1</code> sendet. Alles andere wird mit einer Warnung in der Debug-Seitenleiste verworfen.',
+      '<strong>Tür-Tab:</strong> ein MQTT-in-Node auf <code>home/garage/door</code> → eine Funktion, die <code>open</code>/<code>closed</code>, <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code>, <code>1</code>/<code>0</code> oder <code>{"state": …}</code> in einen Boolean umsetzt → derselbe POST. Ohne Ratenlimit, weil Türen selten den Zustand wechseln.',
+      "Beide MQTT-in-Nodes kommen ohne Broker: Öffne jeden und wähle vor dem Deploy deinen Mosquitto (oder das MQTT von Home Assistant).",
+    ],
+    adaptTitle: "Eigene Topics verwenden",
+    adaptLedeHtml:
+      "Ändere das Topic am MQTT-in-Node auf das, was dein Sensor veröffentlicht. Messwerte ohne Typ wie <code>temp1</code> werden als <strong>°F</strong> gelesen. Ein Sensor, der Celsius sendet, muss also vorher umgerechnet werden, sonst würde eine Garage mit 3 °C als 3 °F gespeichert und einen Frostalarm auslösen. Füge zwischen MQTT-in-Node und Delay-Node einen Function-Node ein:",
+    adaptFootHtml:
+      "Das <code>topic</code> im Umschlag dient nur zur Information: Alle Nachrichten mit demselben Ingest-Schlüssel landen auf demselben ProbeHarbor-Gerät, als getrennte Sensoren mit ihren Schlüsselnamen. Nutze ein Push-Gerät (und einen Schlüssel) pro Ort, damit Alarme den richtigen Bereich nennen.",
+    troubleTitle: "Den Debug-Node lesen",
+    troubleItemsHtml: [
+      "<strong>200</strong>: gespeichert. Der Messwert erscheint innerhalb einer Minute unter Devices.",
+      "<strong>400</strong>: Der Body war kein gültiges JSON, oder der Umschlag hatte weder <code>message</code> noch <code>payload</code>.",
+      "<strong>401</strong>: Der Ingest-Schlüssel ist falsch. Prüfe <code>PROBEHARBOR_INGEST_KEY</code> oder lege unter Dashboard → Devices einen neuen Schlüssel an.",
+      "<strong>429</strong>: zu viele Anfragen für diesen Schlüssel (Limit: 60 pro Minute). Lass den Delay-Node drin.",
+      "Nichts in der Debug-Seitenleiste: Der MQTT-in-Node hat keinen Broker oder abonniert ein Topic, auf dem niemand sendet. Sein Statuspunkt sollte „connected“ zeigen.",
+    ],
+    limitsTitle: "Einschränkungen",
+    limitsItemsHtml: [
+      "<strong>ProbeHarbor ist kein MQTT-Broker</strong> und kann deine Topics nicht abonnieren. Node-RED muss auf einem Rechner in deinem Netz laufen, der eingeschaltet bleibt.",
+      "<strong>Fallen Node-RED, der Broker oder dein Internet aus, kommen keine Messwerte mehr an.</strong> Der Ausfallalarm von ProbeHarbor meldet die Funkstille, sobald sie das eingestellte Fenster überschreitet (30 Minuten oder mehr), kennt aber die Temperatur während der Lücke nicht.",
+      "<strong>Etwa ein Messwert pro Minute und Flow</strong>, so ist der Delay-Node ausgelegt. Genug für Frostalarme, nicht für schnell wechselnde Signale.",
+      "Jedes Push-Gerät zählt zum Gerätelimit deines Tarifs.",
+    ],
     relatedTitle: "Verwandte Themen",
     relatedItemsHtml: [
       '<a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a> – Entitäten per Freigabelink, ganz ohne Node-RED',

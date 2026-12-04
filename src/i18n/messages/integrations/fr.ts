@@ -284,6 +284,33 @@ const fr: IntegrationsMessages = {
     postsTitle: "Ce qu’il envoie",
     postsLedeHtml:
       "Enveloppe pour <code>POST /api/ingest/mqtt</code> avec l’en-tête <code>X-Ingest-Key</code> :",
+    flowTitle: "Ce que fait le flux",
+    flowItemsHtml: [
+      "<strong>Onglet température :</strong> un nœud MQTT-in sur <code>home/garage/temp</code> → un nœud delay qui laisse passer au plus un message toutes les 60 secondes et <em>ignore</em> les autres (les mesures ne s’accumulent donc jamais et n’arrivent pas en retard) → un nœud function qui place le payload dans l’enveloppe du pont → un POST HTTP vers <code>/api/ingest/mqtt</code> → un nœud debug qui affiche la réponse.",
+      'Le nœud function accepte un objet JSON (par exemple <code>{"temp1": 42.5}</code>) ou un nombre seul, envoyé comme <code>temp1</code>. Tout le reste est ignoré avec un avertissement dans le panneau debug.',
+      '<strong>Onglet porte :</strong> un nœud MQTT-in sur <code>home/garage/door</code> → une fonction qui convertit <code>open</code>/<code>closed</code>, <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code>, <code>1</code>/<code>0</code> ou <code>{"state": …}</code> en booléen → le même POST. Pas de limite de débit : une porte change rarement d’état.',
+      "Les deux nœuds MQTT-in sont livrés sans broker : ouvrez-les et choisissez votre Mosquitto (ou le MQTT de Home Assistant) avant de déployer.",
+    ],
+    adaptTitle: "Utiliser vos propres topics",
+    adaptLedeHtml:
+      "Remplacez le topic du nœud MQTT-in par celui que publie votre capteur. Les mesures sans type, comme <code>temp1</code>, sont lues en <strong>°F</strong> : un capteur qui publie en Celsius doit donc être converti d’abord, sinon un garage à 3 °C serait enregistré à 3 °F et déclencherait une alerte de gel. Ajoutez un nœud function entre le nœud MQTT-in et le nœud delay :",
+    adaptFootHtml:
+      "Le <code>topic</code> de l’enveloppe est informatif : tous les messages envoyés avec une même clé d’ingestion arrivent sur le même appareil ProbeHarbor, comme des capteurs distincts nommés d’après leurs clés. Utilisez un appareil push (et une clé) par emplacement physique pour que les alertes nomment le bon espace.",
+    troubleTitle: "Lire le nœud debug",
+    troubleItemsHtml: [
+      "<strong>200</strong> : enregistrée. La mesure apparaît dans Devices en moins d’une minute.",
+      "<strong>400</strong> : le corps n’était pas du JSON valide, ou l’enveloppe n’avait ni <code>message</code> ni <code>payload</code>.",
+      "<strong>401</strong> : la clé d’ingestion est incorrecte. Vérifiez <code>PROBEHARBOR_INGEST_KEY</code> ou créez une nouvelle clé dans Dashboard → Devices.",
+      "<strong>429</strong> : trop de requêtes pour cette clé (la limite est de 60 par minute). Gardez le nœud delay.",
+      "Rien dans le panneau debug : le nœud MQTT-in n’a pas de broker ou est abonné à un topic sur lequel personne ne publie. Son indicateur d’état doit afficher « connected ».",
+    ],
+    limitsTitle: "Limites",
+    limitsItemsHtml: [
+      "<strong>ProbeHarbor n’est pas un broker MQTT</strong> et ne peut pas s’abonner à vos topics. Node-RED doit tourner sur une machine de votre réseau qui reste allumée.",
+      "<strong>Si Node-RED, le broker ou votre internet s’arrête, les mesures s’arrêtent.</strong> L’alerte de coupure de ProbeHarbor signale le silence une fois le délai choisi dépassé (30 minutes ou plus), mais ne peut pas connaître la température pendant l’interruption.",
+      "<strong>Environ une mesure par minute et par flux</strong>, par conception du nœud delay. Suffisant pour les alertes de gel, pas pour des signaux qui changent vite.",
+      "Chaque appareil push compte dans la limite d’appareils de votre forfait.",
+    ],
     relatedTitle: "Voir aussi",
     relatedItemsHtml: [
       '<a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a> — entités via lien de partage, sans Node-RED',

@@ -285,6 +285,33 @@ const en = {
     postsTitle: "What it POSTs",
     postsLedeHtml:
       "Envelope for <code>POST /api/ingest/mqtt</code> with header <code>X-Ingest-Key</code>:",
+    flowTitle: "What the flow does",
+    flowItemsHtml: [
+      "<strong>Temperature tab:</strong> an MQTT-in node on <code>home/garage/temp</code> → a delay node that passes at most one message per 60 seconds and <em>drops</em> the rest (so readings never queue up and arrive late) → a function node that wraps the payload in the bridge envelope → an HTTP POST to <code>/api/ingest/mqtt</code> → a debug node showing the response.",
+      'The function node accepts a JSON object (for example <code>{"temp1": 42.5}</code>) or a bare number, which it sends as <code>temp1</code>. Anything else is dropped with a warning in the debug sidebar.',
+      '<strong>Door tab:</strong> an MQTT-in node on <code>home/garage/door</code> → a function that maps <code>open</code>/<code>closed</code>, <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code>, <code>1</code>/<code>0</code>, or <code>{"state": …}</code> to a boolean → the same POST. It has no rate limit, because doors change state rarely.',
+      "Both MQTT-in nodes ship without a broker: open each one and pick your own Mosquitto (or Home Assistant MQTT) broker before deploying.",
+    ],
+    adaptTitle: "Use your own topics",
+    adaptLedeHtml:
+      "Change the topic on the MQTT-in node to the one your sensor publishes. Readings without a type, such as <code>temp1</code>, are read as <strong>°F</strong>, so a sensor that publishes Celsius must be converted first, or a 3°C garage would be recorded as 3°F and set off a freeze alert. Add a function node between the MQTT-in node and the delay node:",
+    adaptFootHtml:
+      "The <code>topic</code> in the envelope is informational: every message sent with one ingest key lands on the same ProbeHarbor device, as separate sensors named by their keys. Use one push device (and key) per physical location so alerts name the right space.",
+    troubleTitle: "Reading the debug node",
+    troubleItemsHtml: [
+      "<strong>200</strong>: stored. The reading shows under Devices within a minute.",
+      "<strong>400</strong>: the body was not valid JSON, or the envelope had neither <code>message</code> nor <code>payload</code>.",
+      "<strong>401</strong>: the ingest key is wrong. Check <code>PROBEHARBOR_INGEST_KEY</code>, or create a new key under Dashboard → Devices.",
+      "<strong>429</strong>: too many requests for that key (the limit is 60 per minute). Keep the delay node in place.",
+      "Nothing in the debug sidebar: the MQTT-in node has no broker or is subscribed to a topic nobody publishes. Its status dot should read “connected”.",
+    ],
+    limitsTitle: "Limitations",
+    limitsItemsHtml: [
+      "<strong>ProbeHarbor is not an MQTT broker</strong> and cannot subscribe to your topics. Node-RED has to run on a machine on your network that stays on.",
+      "<strong>If Node-RED, the broker, or your internet stops, readings stop.</strong> ProbeHarbor's outage alert reports the silence once it passes the window you set (30 minutes or more), but it cannot know the temperature during the gap.",
+      "<strong>About one reading a minute per flow</strong>, by design of the delay node. Fine for freeze alerts; not for fast-changing signals.",
+      "Each push device counts toward your plan's device limit.",
+    ],
     relatedTitle: "Related",
     relatedItemsHtml: [
       '<a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a> — share-link entities without Node-RED',

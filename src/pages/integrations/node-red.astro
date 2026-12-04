@@ -85,6 +85,41 @@ const schema = [
     </section>
 
     <section class="card">
+      <h2 class="card-title">{t.flowTitle}</h2>
+      <ul class="text-sm space-y-2 mb-0">
+        {t.flowItemsHtml.map((item) => <li set:html={item} />)}
+      </ul>
+    </section>
+
+    <section class="card" id="your-topics">
+      <h2 class="card-title">{t.adaptTitle}</h2>
+      <p class="text-sm mb-2" set:html={t.adaptLedeHtml} />
+      <pre class="text-xs overflow-x-auto mb-4"><code>{`// Sensor publishes {"temperature": 3.2, "humidity": 61} in °C
+const p = msg.payload;
+if (typeof p !== "object" || p === null || typeof p.temperature !== "number") return null;
+msg.payload = {
+  temp1: p.temperature * 9 / 5 + 32,
+  humidity1: p.humidity,
+};
+return msg;`}</code></pre>
+      <p class="mb-0 text-sm text-[var(--color-text-muted)]" set:html={t.adaptFootHtml} />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{t.troubleTitle}</h2>
+      <ul class="text-sm space-y-2 mb-0">
+        {t.troubleItemsHtml.map((item) => <li set:html={item} />)}
+      </ul>
+    </section>
+
+    <section class="card" id="limitations">
+      <h2 class="card-title">{t.limitsTitle}</h2>
+      <ul class="text-sm space-y-2 mb-0">
+        {t.limitsItemsHtml.map((item) => <li set:html={item} />)}
+      </ul>
+    </section>
+
+    <section class="card">
       <h2 class="card-title">{t.relatedTitle}</h2>
       <ul class="text-sm space-y-2 mb-0 pl-5 list-disc">
         {t.relatedItemsHtml.map((item) => <li set:html={item} />)}

@@ -281,6 +281,33 @@ const ptBr: IntegrationsMessages = {
     postsTitle: "O que ele envia",
     postsLedeHtml:
       "Envelope para <code>POST /api/ingest/mqtt</code> com o cabeçalho <code>X-Ingest-Key</code>:",
+    flowTitle: "O que o fluxo faz",
+    flowItemsHtml: [
+      "<strong>Aba de temperatura:</strong> um nó MQTT-in em <code>home/garage/temp</code> → um nó delay que deixa passar no máximo uma mensagem a cada 60 segundos e <em>descarta</em> o resto (assim as leituras nunca se acumulam nem chegam atrasadas) → um nó function que coloca o payload no envelope da ponte → um HTTP POST para <code>/api/ingest/mqtt</code> → um nó debug que mostra a resposta.",
+      'O nó function aceita um objeto JSON (por exemplo <code>{"temp1": 42.5}</code>) ou um número solto, que envia como <code>temp1</code>. Qualquer outra coisa é descartada com um aviso na barra de debug.',
+      '<strong>Aba da porta:</strong> um nó MQTT-in em <code>home/garage/door</code> → uma função que converte <code>open</code>/<code>closed</code>, <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code>, <code>1</code>/<code>0</code> ou <code>{"state": …}</code> em booleano → o mesmo POST. Sem limite de taxa, porque portas mudam de estado raramente.',
+      "Os dois nós MQTT-in vêm sem broker: abra cada um e escolha seu Mosquitto (ou o MQTT do Home Assistant) antes de fazer o deploy.",
+    ],
+    adaptTitle: "Usar seus próprios tópicos",
+    adaptLedeHtml:
+      "Troque o tópico do nó MQTT-in pelo que seu sensor publica. Leituras sem tipo, como <code>temp1</code>, são lidas em <strong>°F</strong>; por isso um sensor que publica em Celsius precisa ser convertido antes, senão uma garagem a 3 °C seria registrada como 3 °F e dispararia um alerta de congelamento. Adicione um nó function entre o nó MQTT-in e o nó delay:",
+    adaptFootHtml:
+      "O <code>topic</code> do envelope é só informativo: todas as mensagens enviadas com a mesma chave de ingestão chegam ao mesmo dispositivo do ProbeHarbor, como sensores separados com o nome das chaves. Use um dispositivo push (e uma chave) por local físico para que os alertas indiquem o espaço certo.",
+    troubleTitle: "Como ler o nó debug",
+    troubleItemsHtml: [
+      "<strong>200</strong>: gravada. A leitura aparece em Devices em menos de um minuto.",
+      "<strong>400</strong>: o corpo não era JSON válido, ou o envelope não tinha <code>message</code> nem <code>payload</code>.",
+      "<strong>401</strong>: a chave de ingestão está errada. Confira <code>PROBEHARBOR_INGEST_KEY</code> ou crie uma nova chave em Dashboard → Devices.",
+      "<strong>429</strong>: requisições demais para essa chave (o limite é 60 por minuto). Mantenha o nó delay.",
+      "Nada na barra de debug: o nó MQTT-in está sem broker ou inscrito em um tópico em que ninguém publica. O indicador de status deve mostrar “connected”.",
+    ],
+    limitsTitle: "Limitações",
+    limitsItemsHtml: [
+      "<strong>O ProbeHarbor não é um broker MQTT</strong> e não consegue se inscrever nos seus tópicos. O Node-RED precisa rodar em uma máquina da sua rede que fique ligada.",
+      "<strong>Se o Node-RED, o broker ou sua internet pararem, as leituras param.</strong> O alerta de queda do ProbeHarbor avisa do silêncio quando ele passa da janela que você definiu (30 minutos ou mais), mas não tem como saber a temperatura durante o intervalo.",
+      "<strong>Cerca de uma leitura por minuto por fluxo</strong>, por projeto do nó delay. Suficiente para alertas de congelamento, não para sinais que mudam rápido.",
+      "Cada dispositivo push conta no limite de dispositivos do seu plano.",
+    ],
     relatedTitle: "Relacionados",
     relatedItemsHtml: [
       '<a class="text-link" href="/integrations/home-assistant">Home Assistant (HACS)</a> — entidades por link de compartilhamento sem Node-RED',
