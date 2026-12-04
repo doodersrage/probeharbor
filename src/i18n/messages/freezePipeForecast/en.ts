@@ -35,9 +35,9 @@ const en = {
     'On a High or Watch night: open cabinet doors on exterior walls, keep the garage door shut, let a faucet on an exposed line drip, and know where your main shutoff is. See <a class="text-link" href="/answers/drip-faucets-to-prevent-frozen-pipes">whether dripping faucets helps</a>, <a class="text-link" href="/answers/how-long-for-pipes-to-freeze">how long pipes take to freeze</a>, and the <a class="text-link" href="/freeze-time-calculator">freeze time calculator</a> if you have a thermometer in the space.',
   whyTitle: "Why 20°F, and why wind matters",
   whyParagraphs: [
-    "The 20°F line comes from research by the Building Research Council at the University of Illinois. In field tests of home water systems through the winter, freezing began when the outdoor temperature fell to 20°F or below. A survey of 71 plumbers in southern states agreed: burst pipes started to appear once temperatures fell into the teens.",
+    "The 20°F line comes from a 1996 report by Jeffrey Gordon of the Building Research Council at the University of Illinois, sponsored by the Insurance Institute for Property Loss Reduction. As Farm Bureau Insurance summarizes it: in field tests of home water systems through the winter, freezing began when the outdoor temperature fell to 20°F or below. A survey of 71 plumbers in southern states agreed: burst pipes started to appear once temperatures fell into the teens.",
     "The threshold was set for southern states, where hard freezes are the exception, and it is not a guarantee. Pipes that cold air can reach, through cracks in an outside wall or where insulation is missing, can freeze above 20°F.",
-    "The same research found that wind chill, the cooling effect of moving air, can play a major role in speeding up ice blockage. That is why this forecast flags wind of 15 mph or more during freezing hours; the 15 mph cut-off is ProbeHarbor’s, not the study’s.",
+    "Farm Bureau also reports that the same research found wind chill, the cooling effect of moving air, can play a major role in speeding up ice blockage. That is why this forecast flags wind of 15 mph or more during freezing hours; the 15 mph cut-off is ProbeHarbor’s, not the study’s.",
     "A pipe usually splits where little or no ice has formed, not at the ice blockage itself.",
   ],
   insideTitle: "The forecast is outdoors. Your pipes are inside.",
@@ -46,6 +46,8 @@ const en = {
   startFree: "Start free",
   kitParts: "ESP32 freeze kit parts",
   sourcesTitle: "Sources",
+  sourceGordon:
+    "Gordon, J. R. (1996). An Investigation into Freezing and Bursting Water Pipes in Residential Construction. Research Report 96-1, Building Research Council, University of Illinois (library record)",
   sourceKxan: "At what temperature do pipes freeze? (KXAN, citing University of Illinois research)",
   sourceFarmBureau: "How pipes freeze and burst (Farm Bureau Insurance)",
   sourceNws: "National Weather Service API",

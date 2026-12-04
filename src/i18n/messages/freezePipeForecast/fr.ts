@@ -26,9 +26,9 @@ const fr: PipeForecastMessages = {
     'Lors d’une nuit à risque élevé ou en vigilance : ouvrez les portes des placards contre les murs extérieurs, gardez la porte du garage fermée, laissez goutter un robinet sur une conduite exposée et repérez le robinet d’arrêt général. Voir <a class="text-link" href="/answers/drip-faucets-to-prevent-frozen-pipes">si laisser goutter les robinets est utile</a>, <a class="text-link" href="/answers/how-long-for-pipes-to-freeze">combien de temps les canalisations mettent à geler</a> et le <a class="text-link" href="/freeze-time-calculator">calculateur de délai de gel</a> si vous avez un thermomètre dans l’espace.',
   whyTitle: "Pourquoi 20 °F, et pourquoi le vent compte",
   whyParagraphs: [
-    "Le seuil de 20 °F vient de recherches du Building Research Council de l’Université de l’Illinois. Lors d’essais sur le terrain sur des installations d’eau de maisons pendant l’hiver, le gel commençait quand la température extérieure descendait à 20 °F ou moins. Une enquête auprès de 71 plombiers des États du Sud allait dans le même sens : les ruptures de canalisations apparaissaient quand les températures passaient sous 20 °F.",
+    "Le seuil de 20 °F vient d’un rapport de 1996 de Jeffrey Gordon, du Building Research Council de l’Université de l’Illinois, financé par l’Insurance Institute for Property Loss Reduction. D’après le résumé de Farm Bureau Insurance : lors d’essais sur le terrain sur des installations d’eau de maisons pendant l’hiver, le gel commençait quand la température extérieure descendait à 20 °F ou moins. Une enquête auprès de 71 plombiers des États du Sud allait dans le même sens : les ruptures de canalisations apparaissaient quand les températures passaient sous 20 °F.",
     "Ce seuil a été fixé pour les États du Sud, où les fortes gelées sont l’exception, et ce n’est pas une garantie. Les canalisations que l’air froid peut atteindre, par des fissures dans un mur extérieur ou là où l’isolation manque, peuvent geler au-dessus de 20 °F.",
-    "Les mêmes recherches montrent que le refroidissement éolien, l’effet refroidissant de l’air en mouvement, peut beaucoup accélérer la formation du bouchon de glace. C’est pourquoi ces prévisions signalent un vent de 15 mph ou plus pendant les heures de gel ; ce seuil de 15 mph est celui de ProbeHarbor, pas celui de l’étude.",
+    "Selon Farm Bureau, les mêmes recherches montrent aussi que le refroidissement éolien, l’effet refroidissant de l’air en mouvement, peut beaucoup accélérer la formation du bouchon de glace. C’est pourquoi ces prévisions signalent un vent de 15 mph ou plus pendant les heures de gel ; ce seuil de 15 mph est celui de ProbeHarbor, pas celui de l’étude.",
     "Une canalisation se rompt en général là où il s’est formé peu ou pas de glace, et non au niveau du bouchon de glace lui-même.",
   ],
   insideTitle: "La prévision concerne l’extérieur. Vos canalisations sont à l’intérieur.",
@@ -37,6 +37,8 @@ const fr: PipeForecastMessages = {
   startFree: "Commencer gratuitement",
   kitParts: "Pièces du kit gel ESP32",
   sourcesTitle: "Sources",
+  sourceGordon:
+    "Gordon, J. R. (1996). An Investigation into Freezing and Bursting Water Pipes in Residential Construction. Research Report 96-1, Building Research Council, University of Illinois (notice de bibliothèque, en anglais)",
   sourceKxan:
     "At what temperature do pipes freeze? (KXAN, en anglais, d’après des travaux de l’université de l’Illinois)",
   sourceFarmBureau: "How pipes freeze and burst (Farm Bureau Insurance, en anglais)",

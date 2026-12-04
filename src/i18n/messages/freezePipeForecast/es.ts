@@ -26,9 +26,9 @@ const es: PipeForecastMessages = {
     'En una noche de riesgo alto o de vigilancia: abre las puertas de los armarios en paredes exteriores, mantén cerrada la puerta del garaje, deja gotear un grifo de una tubería expuesta y ten localizada la llave de paso general. Consulta <a class="text-link" href="/answers/drip-faucets-to-prevent-frozen-pipes">si sirve dejar gotear los grifos</a>, <a class="text-link" href="/answers/how-long-for-pipes-to-freeze">cuánto tardan en congelarse las tuberías</a> y la <a class="text-link" href="/freeze-time-calculator">calculadora de tiempo de congelación</a> si tienes un termómetro en el espacio.',
   whyTitle: "Por qué 20 °F y por qué importa el viento",
   whyParagraphs: [
-    "La cifra de 20 °F viene de una investigación del Building Research Council de la Universidad de Illinois. En pruebas de campo con instalaciones de agua de viviendas durante el invierno, la congelación empezaba cuando la temperatura exterior bajaba a 20 °F o menos. Una encuesta a 71 fontaneros de estados del sur coincidió: las roturas de tuberías empezaban a aparecer cuando las temperaturas bajaban de 20 °F.",
+    "La cifra de 20 °F viene de un informe de 1996 de Jeffrey Gordon, del Building Research Council de la Universidad de Illinois, patrocinado por el Insurance Institute for Property Loss Reduction. Según el resumen de Farm Bureau Insurance: en pruebas de campo con instalaciones de agua de viviendas durante el invierno, la congelación empezaba cuando la temperatura exterior bajaba a 20 °F o menos. Una encuesta a 71 fontaneros de estados del sur coincidió: las roturas de tuberías empezaban a aparecer cuando las temperaturas bajaban de 20 °F.",
     "El umbral se fijó para los estados del sur, donde las heladas fuertes son la excepción, y no es una garantía. Las tuberías a las que llega aire frío, por grietas en un muro exterior o donde falta aislamiento, pueden congelarse por encima de 20 °F.",
-    "La misma investigación encontró que la sensación térmica por viento, el enfriamiento del aire en movimiento, puede acelerar mucho la formación del tapón de hielo. Por eso este pronóstico señala vientos de 15 mph o más durante las horas bajo cero; el corte de 15 mph es de ProbeHarbor, no del estudio.",
+    "Farm Bureau informa además de que la misma investigación encontró que la sensación térmica por viento, el enfriamiento del aire en movimiento, puede acelerar mucho la formación del tapón de hielo. Por eso este pronóstico señala vientos de 15 mph o más durante las horas bajo cero; el corte de 15 mph es de ProbeHarbor, no del estudio.",
     "Una tubería suele romperse donde se ha formado poco o nada de hielo, no en el propio tapón de hielo.",
   ],
   insideTitle: "El pronóstico es del exterior. Tus tuberías están dentro.",
@@ -37,6 +37,8 @@ const es: PipeForecastMessages = {
   startFree: "Empieza gratis",
   kitParts: "Piezas del kit de helada ESP32",
   sourcesTitle: "Fuentes",
+  sourceGordon:
+    "Gordon, J. R. (1996). An Investigation into Freezing and Bursting Water Pipes in Residential Construction. Research Report 96-1, Building Research Council, University of Illinois (ficha de la biblioteca, en inglés)",
   sourceKxan:
     "At what temperature do pipes freeze? (KXAN, en inglés, cita una investigación de la Universidad de Illinois)",
   sourceFarmBureau: "How pipes freeze and burst (Farm Bureau Insurance, en inglés)",
