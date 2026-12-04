@@ -148,13 +148,17 @@ const schema = [
       <ol class="text-sm space-y-2 pl-5 list-decimal mb-4">
         {t.planBStepsHtml.map((step) => <li set:html={step} />)}
       </ol>
+      <p class="text-sm mb-2">{t.planBPrereqTitle}</p>
+      <ul class="text-sm space-y-2 pl-5 list-disc mb-4">
+        {t.planBPrereqHtml.map((item) => <li set:html={item} />)}
+      </ul>
       <pre class="text-xs overflow-x-auto mb-4"><code>{`automation:
   - alias: Push house temp to ProbeHarbor
-    trigger:
-      - platform: time_pattern
+    triggers:
+      - trigger: time_pattern
         minutes: "/15"
-    action:
-      - service: thermaltrace.push
+    actions:
+      - action: thermaltrace.push
         data:
           payload:
             sensors:

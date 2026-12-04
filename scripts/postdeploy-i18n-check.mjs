@@ -168,38 +168,56 @@ const TEXT_EXPECT = {
   "/integrations/home-assistant": {
     en: {
       contains: [
+        "- action: thermaltrace.push",
+        "Push device ingest key",
         "Nest through Home Assistant",
         "How do I show my Nest or ecobee thermostat's indoor temperature? Through Home Assistant, on any plan.",
       ],
-      absent: ["Nest OAuth (Pro", "Pro households can connect Nest"],
+      absent: ["service: thermaltrace.push", "Nest OAuth (Pro", "Pro households can connect Nest"],
     },
     es: {
       contains: [
+        "- action: thermaltrace.push",
+        "Push device ingest key",
         "Nest mediante Home Assistant",
         "¿Cómo veo la temperatura interior de mi termostato Nest o ecobee? A través de Home Assistant, en cualquier plan.",
       ],
-      absent: ["Nest OAuth (Pro", "los hogares Pro pueden conectar Nest"],
+      absent: [
+        "service: thermaltrace.push",
+        "Nest OAuth (Pro",
+        "los hogares Pro pueden conectar Nest",
+      ],
     },
     fr: {
       contains: [
+        "- action: thermaltrace.push",
+        "Push device ingest key",
         "Nest via Home Assistant",
         "Comment afficher la température intérieure de mon thermostat Nest ou ecobee ? Via Home Assistant, quelle que soit l’offre.",
       ],
-      absent: ["Nest OAuth (Pro", "les foyers Pro peuvent connecter Nest"],
+      absent: [
+        "service: thermaltrace.push",
+        "Nest OAuth (Pro",
+        "les foyers Pro peuvent connecter Nest",
+      ],
     },
     de: {
       contains: [
+        "- action: thermaltrace.push",
+        "Push device ingest key",
         "Nest über Home Assistant",
         "Wie zeige ich die Innentemperatur meines Nest- oder ecobee-Thermostats an? Über Home Assistant, in jedem Tarif.",
       ],
-      absent: ["Nest-OAuth (Pro", "können Pro-Haushalte Nest"],
+      absent: ["service: thermaltrace.push", "Nest-OAuth (Pro", "können Pro-Haushalte Nest"],
     },
     "pt-br": {
       contains: [
+        "- action: thermaltrace.push",
+        "Push device ingest key",
         "Nest pelo Home Assistant",
         "Como vejo a temperatura interna do meu termostato Nest ou ecobee? Pelo Home Assistant, em qualquer plano.",
       ],
-      absent: ["Nest OAuth (Pro", "podem conectar o Nest"],
+      absent: ["service: thermaltrace.push", "Nest OAuth (Pro", "podem conectar o Nest"],
     },
   },
   "/integrations": {

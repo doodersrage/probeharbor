@@ -53,16 +53,21 @@ Ecobee and some other brands do not offer new developer OAuth keys. You can stil
 
 Overview, heating insights, and history charts overlay the dashed **House** line. This is the route for Nest and ecobee: probeharbor.dev doesn't offer a direct thermostat connection. A self-hosted deployment with its own Nest keys can enable one ([operator setup](https://probeharbor.dev/about/thermostat-oauth)).
 
+Before you add the automation:
+
+- Set the ingest key: create a push device under Dashboard → Devices, copy its ingest key, and paste it into the ProbeHarbor integration's options in Home Assistant, in the field "Push device ingest key". Without it, the push fails with "Ingest key is not configured".
+- Match the unit to Home Assistant: the example sends `unit: F`. If your Home Assistant shows temperatures in °C, use `unit: C`; ProbeHarbor converts it.
+
 Example automation (YAML):
 
 ```yaml
 automation:
   - alias: Push house temp to ProbeHarbor
-    trigger:
-      - platform: time_pattern
+    triggers:
+      - trigger: time_pattern
         minutes: "/15"
-    action:
-      - service: thermaltrace.push
+    actions:
+      - action: thermaltrace.push
         data:
           payload:
             sensors:

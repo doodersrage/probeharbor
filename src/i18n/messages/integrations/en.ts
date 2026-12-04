@@ -128,6 +128,11 @@ const en = {
       "Every 15 minutes, call <code>thermaltrace.push</code> with a <code>temperature</code> sensor (key <code>house_indoor</code>).",
       'In ProbeHarbor: <a class="text-link" href="/dashboard/devices?view=setup&amp;tab=thermostat#indoor-reference">Devices → Indoor reference</a>: pick that sensor.',
     ],
+    planBPrereqTitle: "Before you add the automation:",
+    planBPrereqHtml: [
+      'Set the ingest key: create a <strong>push device</strong> under <a class="text-link" href="/dashboard/devices">Dashboard → Devices</a>, copy its ingest key, and paste it into the ProbeHarbor integration’s options in Home Assistant, in the field “Push device ingest key”. Without it, the push fails with “Ingest key is not configured”.',
+      "Match the unit to Home Assistant: the example sends <code>unit: F</code>. If your Home Assistant shows temperatures in °C, use <code>unit: C</code>; ProbeHarbor converts it.",
+    ],
     planBFootHtml:
       'This is the route for Nest and ecobee: see <a class="text-link" href="/compare/nest">ProbeHarbor vs Nest</a> and <a class="text-link" href="/compare/ecobee">ProbeHarbor vs Ecobee</a>. Extended payload notes (GitHub Pages): <a class="text-link" href="https://probeharbor.dev/developers/integrations/home-assistant#indoor-temperature-ecobee--any-thermostat" target="_blank" rel="noreferrer">developer docs ↗</a>',
     mqttTitle: "Dual-run with MQTT (usual pattern)",
