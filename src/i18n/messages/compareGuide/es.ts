@@ -18,6 +18,7 @@ const es: CompareGuideMessages = {
   sourcesNote:
     "Los datos de {competitor} provienen de sus propias páginas, revisadas en {checkedOn}. Los precios cambian; compruébalos antes de comprar.",
   relatedTitle: "Respuestas relacionadas",
+  otherComparisonsTitle: "Otras comparativas",
   forecastLink: "¿Se congelarán mis tuberías esta noche? (pronóstico)",
   calculatorLink: "Calculadora de tiempo de congelación de tuberías",
   nextTitle: "Próximos pasos",

@@ -18,6 +18,7 @@ const fr: CompareGuideMessages = {
   sourcesNote:
     "Les informations sur {competitor} proviennent de ses propres pages, vérifiées en {checkedOn}. Les prix évoluent : vérifiez avant d’acheter.",
   relatedTitle: "Réponses associées",
+  otherComparisonsTitle: "Autres comparatifs",
   forecastLink: "Mes canalisations vont-elles geler cette nuit ? (prévision)",
   calculatorLink: "Calculateur du délai de gel des canalisations",
   nextTitle: "Étapes suivantes",

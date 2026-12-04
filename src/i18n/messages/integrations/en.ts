@@ -8,6 +8,7 @@ const en = {
   breadcrumbHome: "Home",
   breadcrumbIntegrations: "Integrations",
   allIntegrations: "All integrations",
+  otherIntegrationsTitle: "Other integrations",
   createShareLink: "Create a share link",
   startFreeShareLink: "Start free → share link",
   pluginOnGithub: "Plugin on GitHub",

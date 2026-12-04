@@ -4,6 +4,7 @@ const fr: IntegrationsMessages = {
   breadcrumbHome: "Accueil",
   breadcrumbIntegrations: "Intégrations",
   allIntegrations: "Toutes les intégrations",
+  otherIntegrationsTitle: "Autres intégrations",
   createShareLink: "Créer un lien de partage",
   startFreeShareLink: "Commencer gratuitement → lien de partage",
   pluginOnGithub: "Plugin sur GitHub",

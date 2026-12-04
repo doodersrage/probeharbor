@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import FaqSection from "../../components/FaqSection.astro";
+import OtherIntegrations from "../../components/OtherIntegrations.astro";
 import {
   getBreadcrumbSchema,
   resolvePageUrl,
@@ -184,6 +185,8 @@ const schema = [
         data:
           hours: 4`}</code></pre>
     </section>
+
+    <OtherIntegrations currentPath="/integrations/home-assistant" />
 
     <FaqSection faqs={haFaqs} lede={t.faqLede} />
   </div>

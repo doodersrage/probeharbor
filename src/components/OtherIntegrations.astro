@@ -1,0 +1,31 @@
+---
+/**
+ * Links from one integration guide to the others, so each guide is reachable
+ * from its siblings and not only from the /integrations hub.
+ */
+import { getLocale } from "../i18n";
+import { integrationsMessages } from "../i18n/messages/integrations";
+import { getLocalizedIntegrationCards } from "../i18n/content/integrations";
+
+interface Props {
+  /** Path of the page rendering this list; it is left out. */
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const locale = getLocale(Astro);
+const m = integrationsMessages(locale);
+const others = getLocalizedIntegrationCards(locale).filter(
+  (card) => !card.external && card.href.startsWith("/integrations/") && card.href !== currentPath,
+);
+---
+{others.length > 0 && (
+  <section class="card">
+    <h2 class="card-title">{m.otherIntegrationsTitle}</h2>
+    <ul class="text-sm space-y-1 mb-0">
+      {others.map((card) => (
+        <li><a class="text-link" href={card.href}>{card.title}</a></li>
+      ))}
+    </ul>
+  </section>
+)}

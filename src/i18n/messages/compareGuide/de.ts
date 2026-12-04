@@ -18,6 +18,7 @@ const de: CompareGuideMessages = {
   sourcesNote:
     "Die Angaben zu {competitor} stammen von den Herstellerseiten, geprüft im {checkedOn}. Preise ändern sich; prüfe sie vor dem Kauf.",
   relatedTitle: "Passende Antworten",
+  otherComparisonsTitle: "Weitere Vergleiche",
   forecastLink: "Frieren meine Leitungen heute Nacht ein? (Prognose)",
   calculatorLink: "Rechner: Wann frieren Rohre ein?",
   nextTitle: "Nächste Schritte",

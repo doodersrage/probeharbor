@@ -18,6 +18,7 @@ const ptBr: CompareGuideMessages = {
   sourcesNote:
     "As informações sobre {competitor} vêm das próprias páginas do fabricante, conferidas em {checkedOn}. Os preços mudam; confira antes de comprar.",
   relatedTitle: "Respostas relacionadas",
+  otherComparisonsTitle: "Outras comparações",
   forecastLink: "Meus canos vão congelar esta noite? (previsão)",
   calculatorLink: "Calculadora de tempo até o cano congelar",
   nextTitle: "Próximos passos",

@@ -4,6 +4,7 @@ const ptBr: IntegrationsMessages = {
   breadcrumbHome: "Início",
   breadcrumbIntegrations: "Integrações",
   allIntegrations: "Todas as integrações",
+  otherIntegrationsTitle: "Outras integrações",
   createShareLink: "Criar um link de compartilhamento",
   startFreeShareLink: "Comece grátis → link de compartilhamento",
   pluginOnGithub: "Plugin no GitHub",

@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import FaqSection from "../../components/FaqSection.astro";
+import OtherIntegrations from "../../components/OtherIntegrations.astro";
 import {
   getBreadcrumbSchema,
   resolvePageUrl,
@@ -89,6 +90,8 @@ const schema = [
       <h2 class="card-title">{t.grafanaTitle}</h2>
       <p class="mb-0 text-sm" set:html={t.grafanaCopyHtml} />
     </section>
+
+    <OtherIntegrations currentPath="/integrations/influx" />
 
     <FaqSection title={t.faqTitle} faqs={faqs} lede={t.faqLede} />
   </div>

@@ -17,6 +17,7 @@ const en = {
   sourcesNote:
     "{competitor} details come from their own pages, checked {checkedOn}. Prices change; check before you buy.",
   relatedTitle: "Related answers",
+  otherComparisonsTitle: "Other comparisons",
   forecastLink: "Will my pipes freeze tonight? (forecast)",
   calculatorLink: "Pipe freeze time calculator",
   nextTitle: "Next steps",

@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import FaqSection from "../../components/FaqSection.astro";
+import OtherIntegrations from "../../components/OtherIntegrations.astro";
 import {
   getBreadcrumbSchema,
   resolvePageUrl,
@@ -100,6 +101,8 @@ X-ProbeHarbor-Signature-V2: sha256=<hmac-sha256-hex of "timestamp.body">
 {"action":"snooze","hours":24}`}</code></pre>
       <p class="mb-0 text-sm text-[var(--color-text-muted)]" set:html={t.inboundFootHtml} />
     </section>
+
+    <OtherIntegrations currentPath="/integrations/automation" />
 
     <FaqSection title={t.faqTitle} faqs={faqs} lede={t.faqLede} />
   </div>
