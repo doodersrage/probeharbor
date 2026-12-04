@@ -1,4 +1,5 @@
 ---
+canonical: /integrations/node-red
 description: "Import the ready-made Node-RED flow that bridges MQTT sensor topics to ProbeHarbor push ingest, then set your key and deploy."
 ---
 

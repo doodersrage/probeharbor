@@ -1,4 +1,5 @@
 ---
+canonical: /integrations/influx
 description: "Store ProbeHarbor readings long-term in InfluxDB or VictoriaMetrics by scraping its Prometheus metrics with Telegraf; sample config included."
 ---
 

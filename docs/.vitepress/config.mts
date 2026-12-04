@@ -8,6 +8,16 @@ const onMainDomain = base === "/developers/";
 // Both builds name the main-domain copy as canonical, so links to either one
 // count toward probeharbor.dev.
 const docs = `${site}/developers/`;
+/**
+ * Pages whose frontmatter `canonical` (a main-site path such as
+ * /integrations/influx) points at a fuller page elsewhere. They keep that
+ * canonical in <head> and are left out of the docs sitemap, which lists
+ * canonical URLs only.
+ */
+const crossCanonicalPages = new Set<string>();
+function pagePath(relativePath: string): string {
+  return relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
+}
 /** The default share-image alt text from src/lib/ogMeta.ts. */
 const shareImageAlt =
   "ProbeHarbor environmental sensor dashboard with live curves, freeze alerts, and flood/leak contacts";
@@ -65,11 +75,26 @@ export default defineConfig({
   lastUpdated: true,
   // Operator notes and drafts live in the repo, not on the published site.
   srcExclude: ["README.md", "analytics-funnel.md", "community/**"],
-  sitemap: onMainDomain ? { hostname: docs } : undefined,
+  sitemap: onMainDomain
+    ? {
+        hostname: docs,
+        transformItems: (items) => items.filter((item) => !crossCanonicalPages.has(item.url)),
+      }
+    : undefined,
+  transformPageData(pageData) {
+    if (typeof pageData.frontmatter.canonical === "string") {
+      crossCanonicalPages.add(pagePath(pageData.relativePath));
+    }
+  },
   transformHead({ pageData, siteData }) {
     if (pageData.isNotFound) return [];
-    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
-    const url = `${docs}${path}`;
+    const path = pagePath(pageData.relativePath);
+    const canonicalPath = pageData.frontmatter.canonical;
+    const pageUrl = `${docs}${path}`;
+    const url =
+      typeof canonicalPath === "string" && canonicalPath.startsWith("/")
+        ? `${site}${canonicalPath}`
+        : pageUrl;
     // Per-page share previews: each page's own title, description, and URL.
     // The home page's title is the site title; don't repeat it.
     const title =
@@ -82,10 +107,10 @@ export default defineConfig({
       ["meta", { property: "og:title", content: title }],
       ["meta", { property: "og:description", content: description }],
       ["meta", { property: "og:url", content: url }],
-      ["meta", { property: "og:type", content: url === docs ? "website" : "article" }],
+      ["meta", { property: "og:type", content: pageUrl === docs ? "website" : "article" }],
       ["meta", { name: "twitter:title", content: title }],
       ["meta", { name: "twitter:description", content: description }],
-      ["script", { type: "application/ld+json" }, JSON.stringify(docsStructuredData(url, pageData.title, description))],
+      ["script", { type: "application/ld+json" }, JSON.stringify(docsStructuredData(pageUrl, pageData.title, description))],
     ];
   },
   head: [

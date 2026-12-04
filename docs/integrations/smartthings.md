@@ -1,4 +1,5 @@
 ---
+canonical: /integrations/smartthings
 description: "Add ProbeHarbor garage temperature, humidity, and leak sensors to SmartThings over Matter with the Matterbridge plugin on your LAN."
 ---
 
