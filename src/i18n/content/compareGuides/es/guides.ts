@@ -656,13 +656,13 @@ export default {
   },
   sensorpush: {
     title: "ProbeHarbor vs SensorPush",
-    seoTitle: "Alternativa a SensorPush para alertas de helada remotas",
-    headline: "ProbeHarbor vs sensores SensorPush",
+    seoTitle: "Alternativa casera a SensorPush: sonda Wi‑Fi sin pasarela",
+    headline: "Una alternativa casera a SensorPush para alertas de helada a distancia",
     description:
-      "SensorPush vs ProbeHarbor: sensores Bluetooth precisos que necesitan una pasarela de 99,95 US$ para alertas remotas, o sondas Wi‑Fi caseras en la tubería.",
+      "SensorPush necesita la pasarela G2 de 79,99 US$ para alertas fuera de casa. Una sonda ESP32 de 25 US$ envía por Wi‑Fi por sí sola. Costes, pasos y límites.",
     summary:
-      "SensorPush fabrica sensores Bluetooth pequeños y precisos con una app pulida y sin cuota mensual, pero para recibir alertas fuera de casa necesitas la pasarela Wi‑Fi de 99,95 US$. Las sondas de ProbeHarbor envían los datos por Wi‑Fi directamente y pueden ir sobre la tubería; tú las montas y los SMS requieren Pro.",
-    lede: "Los sensores SensorPush son compactos y precisos: el HT1 cuesta 54,95 US$ y el HT.w resistente al agua 69,99 US$, ambos especificados de −40 °C a 60 °C (−40 °F a 140 °F) con un año o más de batería. Son sensores Bluetooth, así que tu teléfono tiene que estar al alcance salvo que añadas la G1 Wi‑Fi Gateway de 99,95 US$, que incluye acceso a la nube sin cuota mensual y alertas en la app y por correo. ProbeHarbor parte del extremo opuesto: un ESP32 con una sonda impermeable (unos 25 US$ en piezas) envía los datos por Wi‑Fi por sí solo, las alertas por correo y chat son gratis, y los sensores de fuga, los avisos por pronóstico y Home Assistant vienen integrados. Los SMS están en Pro.",
+      "SensorPush fabrica sensores Bluetooth pequeños y precisos sin cuota mensual, pero las alertas fuera de casa necesitan la G2 Wi‑Fi Gateway de 79,99 US$. Una sonda ESP32 casera envía por Wi‑Fi por sí sola por unos 25 US$ en piezas; la montas tú y los SMS requieren ProbeHarbor Pro.",
+    lede: "Los sensores SensorPush son compactos y precisos: el HT1 cuesta 54,95 US$ y el HT.w resistente al agua 69,99 US$, ambos especificados de −40 °C a 60 °C (−40 °F a 140 °F) con un año o más con una pila de botón. Usan Bluetooth, así que necesitas el teléfono al alcance o la G2 Wi‑Fi Gateway de 79,99 US$, que añade acceso en la nube, alertas por correo y una API sin cuota mensual. La vía casera empieza por el otro lado: un ESP32 con una sonda impermeable, unos 25 US$ en piezas, envía por Wi‑Fi por sí solo a ProbeHarbor, donde las alertas por correo y chat son gratis y los SMS están en Pro.",
     whenProbeHarbor: [
       "Quieres alertas remotas sin comprar una pasarela",
       "Quieres una sonda impermeable en la tubería, o varias sondas desde una sola placa",
@@ -670,10 +670,22 @@ export default {
       "Usas Home Assistant, ESPHome o MQTT y quieres que las lecturas lleguen ahí",
     ],
     whenOther: [
-      "Quieres un sensor pequeño y terminado con un año o más de batería",
-      "Sueles estar en casa, así que el alcance Bluetooth hasta tu teléfono te basta",
-      "Quieres una temperatura y humedad del aire muy precisas (un humidificador de puros, un estuche de instrumento o una bodega de vinos)",
-      "Prefieres una compra única sin ningún plan del que preocuparte",
+      "Quieres un sensor pequeño y terminado que dure un año o más con una pila de botón, sin enchufe",
+      "Quieres temperatura y humedad del aire muy precisas (±0,3 °C típico en el HT1) para un humidificador de puros, instrumentos o vino",
+      "Tendrás varios sensores en una zona y no te importa comprar una pasarela de 79,99 US$, sin cuota mensual",
+      "Sueles estar en casa, así que el alcance Bluetooth de tu teléfono basta",
+    ],
+    diySteps: [
+      'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas. Añade un DHT22 si también quieres humedad.',
+      'Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta). Envía tu Wi‑Fi y la clave del dispositivo por USB, así que la placa informa a internet sin pasarela.',
+      "Sujeta la sonda a la tubería más fría y alimenta la placa con un cargador USB en un lugar seco.",
+      "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída, para que también se avise si la placa o el Wi‑Fi dejan de responder.",
+    ],
+    limitations: [
+      "Un DS18B20 tiene una precisión de unos ±0,5 °C; el HT1 es mejor para la temperatura del aire, y la sonda no mide humedad salvo que añadas un DHT22.",
+      "La placa necesita alimentación USB; los sensores SensorPush funcionan con una pila de botón donde no hay enchufe.",
+      "Las alertas por SMS y webhook requieren Pro (10 US$ al mes).",
+      "Lo montas tú: una placa, una sonda y unos diez minutos con el flasheador web.",
     ],
     rows: [
       {
@@ -689,7 +701,7 @@ export default {
       {
         capability: "Alertas fuera de casa",
         probeharbor: "Sí, los sensores envían por Wi‑Fi",
-        other: "Requiere la G1 Wi‑Fi Gateway (99,95 US$)",
+        other: "Requiere la G2 Wi‑Fi Gateway (79,99 US$)",
       },
       {
         capability: "Coste recurrente",
@@ -721,17 +733,17 @@ export default {
       {
         question: "¿SensorPush funciona sin la pasarela?",
         answer:
-          "Sí, por Bluetooth cuando tu teléfono está al alcance (SensorPush indica unos 100 metros (325 pies) en línea de visión). Para ver lecturas o recibir alertas cuando no estás, necesitas la G1 Wi‑Fi Gateway.",
+          "Sí, por Bluetooth cuando tu teléfono está al alcance (SensorPush indica unos 100 metros (325 pies) en línea de visión). Para ver lecturas o recibir alertas cuando no estás, necesitas la G2 Wi‑Fi Gateway.",
       },
       {
         question: "¿SensorPush cobra una suscripción?",
         answer:
-          "No. SensorPush afirma que el servicio en la nube incluido con la G1 Wi‑Fi Gateway no tiene cuota mensual.",
+          "No. SensorPush afirma que el servicio en la nube incluido con la G2 Wi‑Fi Gateway no tiene cuota mensual.",
       },
       {
         question: "¿Qué cuesta menos para alertas de helada remotas?",
         answer:
-          "Para un sensor con alertas remotas, SensorPush cuesta 154,90 US$ (HT1 más pasarela) una sola vez. Una sonda de ProbeHarbor cuesta unos 25 US$ en piezas con alertas por correo gratis, o 100 US$ más al año si quieres SMS en Pro. Cada sensor SensorPush adicional suma 54,95 US$; cada sonda adicional de ProbeHarbor, unos 25 US$, o menos si comparten placa.",
+          "Para un sensor con alertas remotas, SensorPush cuesta 134,94 US$ (HT1 más pasarela) una sola vez. Una sonda de ProbeHarbor cuesta unos 25 US$ en piezas con alertas por correo gratis, o 100 US$ más al año si quieres SMS en Pro. Cada sensor SensorPush adicional suma 54,95 US$; cada sonda adicional de ProbeHarbor, unos 25 US$, o menos si comparten placa.",
       },
       {
         question: "¿SensorPush es más preciso?",
@@ -740,11 +752,11 @@ export default {
       },
     ],
     sources: {
-      checkedOn: "octubre de 2026",
+      checkedOn: "diciembre de 2026",
       links: [
         { label: "Sensor SensorPush HT1 (54,95 US$)" },
         { label: "Sensor resistente al agua SensorPush HT.w (69,99 US$)" },
-        { label: "SensorPush G1 Wi‑Fi Gateway (99,95 US$; nube, alertas, API)" },
+        { label: "SensorPush G2 Wi‑Fi Gateway (79,99 US$; nube, alertas, API)" },
       ],
     },
   },

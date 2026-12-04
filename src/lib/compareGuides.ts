@@ -729,14 +729,14 @@ export const compareGuides: CompareGuide[] = [
     slug: "sensorpush",
     path: "/compare/sensorpush",
     title: "ProbeHarbor vs SensorPush",
-    seoTitle: "SensorPush alternative for remote freeze alerts",
-    headline: "ProbeHarbor vs SensorPush sensors",
+    seoTitle: "DIY SensorPush alternative: Wi‑Fi freeze probe, no gateway",
+    headline: "A DIY alternative to SensorPush for remote freeze alerts",
     description:
-      "SensorPush vs ProbeHarbor for freeze alerts: accurate Bluetooth sensors that need a $99.95 gateway for remote alerts, or Wi‑Fi DIY probes on the pipe.",
+      "SensorPush needs a $79.99 G2 gateway for alerts away from home. A $25 ESP32 probe reports over Wi‑Fi on its own. Costs, build steps, and limits.",
     competitor: "SensorPush",
     summary:
-      "SensorPush makes small, accurate Bluetooth sensors with a polished app and no monthly fee, but alerts away from home need the $99.95 Wi‑Fi gateway. ProbeHarbor probes report over Wi‑Fi directly and can sit on the pipe; you build them, and SMS needs Pro.",
-    lede: "SensorPush sensors are compact and accurate: the HT1 is $54.95 and the water-resistant HT.w is $69.99, both rated from −40°F to 140°F with a year or more of battery life. They are Bluetooth sensors, so your phone has to be in range unless you add the $99.95 G1 Wi‑Fi Gateway, which includes cloud access with no monthly fee and in-app and email alerts. ProbeHarbor starts from the other end: an ESP32 with a waterproof probe (about $25 in parts) reports over Wi‑Fi on its own, email and chat alerts are free, and leak contacts, forecast warnings, and Home Assistant are built in. SMS is on Pro.",
+      "SensorPush makes small, accurate Bluetooth sensors with no monthly fee, but alerts away from home need the $79.99 G2 Wi‑Fi Gateway. A DIY ESP32 probe reports over Wi‑Fi by itself for about $25 in parts; you build it, and SMS needs ProbeHarbor Pro.",
+    lede: "SensorPush sensors are compact and accurate: the HT1 is $54.95 and the water-resistant HT.w is $69.99, both rated −40°F to 140°F with a year or more on a coin cell. They talk Bluetooth, so you need your phone in range or the $79.99 G2 Wi‑Fi Gateway, which adds cloud access, email alerts, and an API with no monthly fee. The DIY route starts from the other end: an ESP32 with a waterproof probe, about $25 in parts, reports over Wi‑Fi on its own to ProbeHarbor, where email and chat alerts are free and SMS is on Pro.",
     whenProbeHarbor: [
       "You want remote alerts without buying a gateway",
       "You want a waterproof probe on the pipe, or several probes from one board",
@@ -744,10 +744,22 @@ export const compareGuides: CompareGuide[] = [
       "You run Home Assistant, ESPHome, or MQTT and want readings to flow into it",
     ],
     whenOther: [
-      "You want a small finished sensor with a year or more of battery life",
+      "You want a small finished sensor that runs a year or more on a coin cell, with no outlet needed",
+      "You want very accurate air temperature and humidity (±0.5°F typical on the HT1) for a humidor, instruments, or wine",
+      "You will have several sensors in one area and are happy to buy one $79.99 gateway, with no monthly fee",
       "You are usually home, so Bluetooth range to your phone is enough",
-      "You want very accurate air temperature and humidity (a humidor, instrument case, or wine storage)",
-      "You prefer a one-time purchase with no plan to think about",
+    ],
+    diySteps: [
+      'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts. Add a DHT22 if you also want humidity.',
+      'Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta). It sends your Wi‑Fi and device key over USB, so the board reports to the internet with no gateway.',
+      "Strap the probe to the coldest pipe and power the board from a USB supply somewhere dry.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert, so a dead board or a Wi‑Fi drop is reported too.",
+    ],
+    limitations: [
+      "A DS18B20 is accurate to about ±1°F; the HT1 is better for air temperature, and the probe reads no humidity unless you add a DHT22.",
+      "The board needs USB power; SensorPush sensors run on a coin cell where there is no outlet.",
+      "SMS and webhook alerts need Pro ($10 a month).",
+      "You build it: a board, a probe, and about ten minutes with the web flasher.",
     ],
     rows: [
       {
@@ -763,7 +775,7 @@ export const compareGuides: CompareGuide[] = [
       {
         capability: "Alerts away from home",
         probeharbor: "Yes, sensors report over Wi‑Fi",
-        other: "Needs the G1 Wi‑Fi Gateway ($99.95)",
+        other: "Needs the G2 Wi‑Fi Gateway ($79.99)",
       },
       {
         capability: "Ongoing cost",
@@ -795,17 +807,17 @@ export const compareGuides: CompareGuide[] = [
       {
         question: "Does SensorPush work without the gateway?",
         answer:
-          "Yes, over Bluetooth when your phone is in range (SensorPush lists 325 feet line of sight). To see readings or get alerts when you are away, you need the G1 Wi‑Fi Gateway.",
+          "Yes, over Bluetooth when your phone is in range (SensorPush lists 325 feet line of sight). To see readings or get alerts when you are away, you need the G2 Wi‑Fi Gateway.",
       },
       {
         question: "Does SensorPush charge a subscription?",
         answer:
-          "No. SensorPush says the cloud service included with the G1 Wi‑Fi Gateway has no monthly fee.",
+          "No. SensorPush says the cloud service included with the G2 Wi‑Fi Gateway has no monthly fee.",
       },
       {
         question: "Which costs less for remote freeze alerts?",
         answer:
-          "For one sensor with remote alerts, SensorPush is $154.90 (HT1 plus gateway) once. A ProbeHarbor probe is about $25 in parts with free email alerts, or $100 a year more if you want SMS on Pro. Extra SensorPush sensors add $54.95 each; extra ProbeHarbor probes add about $25, or less if they share a board.",
+          "For one sensor with remote alerts, SensorPush is $134.94 (HT1 plus gateway) once. A ProbeHarbor probe is about $25 in parts with free email alerts, or $100 a year more if you want SMS on Pro. Extra SensorPush sensors add $54.95 each; extra ProbeHarbor probes add about $25, or less if they share a board.",
       },
       {
         question: "Is SensorPush more accurate?",
@@ -814,7 +826,7 @@ export const compareGuides: CompareGuide[] = [
       },
     ],
     sources: {
-      checkedOn: "October 2026",
+      checkedOn: "December 2026",
       links: [
         {
           label: "SensorPush HT1 sensor ($54.95)",
@@ -825,8 +837,8 @@ export const compareGuides: CompareGuide[] = [
           url: "https://www.sensorpush.com/products/p/ht-w",
         },
         {
-          label: "SensorPush G1 Wi‑Fi Gateway ($99.95; cloud, alerts, API)",
-          url: "https://www.sensorpush.com/products/p/g1-gateway",
+          label: "SensorPush G2 Wi‑Fi Gateway ($79.99; cloud, alerts, API)",
+          url: "https://www.sensorpush.com/products/p/g2-wifi-gateway",
         },
       ],
     },

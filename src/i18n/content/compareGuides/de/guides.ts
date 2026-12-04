@@ -652,13 +652,13 @@ export default {
   },
   sensorpush: {
     title: "ProbeHarbor vs. SensorPush",
-    seoTitle: "SensorPush-Alternative für Frostalarme aus der Ferne",
-    headline: "ProbeHarbor vs. SensorPush-Sensoren",
+    seoTitle: "DIY-Alternative zu SensorPush: WLAN-Frostfühler ohne Gateway",
+    headline: "Eine DIY-Alternative zu SensorPush für Frostalarme aus der Ferne",
     description:
-      "SensorPush vs. ProbeHarbor: genaue Bluetooth-Sensoren, die für Fernalarme ein Gateway für 99,95 US$ brauchen, oder WLAN-Eigenbaufühler direkt am Rohr.",
+      "SensorPush braucht für Alarme unterwegs das G2-Gateway für 79,99 $. Ein ESP32-Fühler für 25 $ meldet selbst per WLAN. Kosten, Bauschritte und Grenzen.",
     summary:
-      "SensorPush baut kleine, genaue Bluetooth-Sensoren mit einer ausgereiften App und ohne Monatsgebühr, aber für Alarme unterwegs brauchst du das WLAN-Gateway für 99,95 US$. ProbeHarbor-Fühler melden sich direkt per WLAN und können am Rohr sitzen; du baust sie selbst, und SMS braucht Pro.",
-    lede: "SensorPush-Sensoren sind kompakt und genau: Der HT1 kostet 54,95 US$, der wassergeschützte HT.w 69,99 US$, beide ausgelegt für −40 °C bis 60 °C (−40 °F bis 140 °F) mit einem Jahr oder mehr Batterielaufzeit. Es sind Bluetooth-Sensoren, dein Handy muss also in Reichweite sein, außer du ergänzt das G1 Wi‑Fi Gateway für 99,95 US$, das Cloud-Zugriff ohne Monatsgebühr sowie Alarme in der App und per E-Mail enthält. ProbeHarbor fängt am anderen Ende an: Ein ESP32 mit wasserdichtem Fühler (rund 25 US$ an Teilen) meldet sich selbst per WLAN, Alarme per E-Mail und Chat sind kostenlos, und Leckkontakte, Prognosewarnungen und Home Assistant sind eingebaut. SMS gibt es mit Pro.",
+      "SensorPush baut kleine, genaue Bluetooth-Sensoren ohne Monatsgebühr, aber für Alarme unterwegs brauchst du das G2 Wi‑Fi Gateway für 79,99 US$. Ein DIY-Fühler mit ESP32 meldet für etwa 25 $ an Teilen selbst per WLAN; du baust ihn, und SMS brauchen ProbeHarbor Pro.",
+    lede: "SensorPush-Sensoren sind kompakt und genau: Der HT1 kostet 54,95 US$, der wassergeschützte HT.w 69,99 US$, beide ausgelegt für −40 °C bis 60 °C (−40 °F bis 140 °F) mit einem Jahr oder mehr pro Knopfzelle. Sie funken per Bluetooth, also brauchst du dein Handy in Reichweite oder das G2 Wi‑Fi Gateway für 79,99 US$, das Cloud-Zugriff, E-Mail-Alarme und eine API ohne Monatsgebühr bringt. Der DIY-Weg beginnt am anderen Ende: Ein ESP32 mit wasserdichtem Fühler, etwa 25 $ an Teilen, meldet selbst per WLAN an ProbeHarbor, wo E-Mail- und Chat-Alarme kostenlos sind und SMS mit Pro kommen.",
     whenProbeHarbor: [
       "Du willst Fernalarme, ohne ein Gateway zu kaufen",
       "Du willst einen wasserdichten Fühler am Rohr oder mehrere Fühler an einem Board",
@@ -666,10 +666,22 @@ export default {
       "Du nutzt Home Assistant, ESPHome oder MQTT und willst die Messwerte dort haben",
     ],
     whenOther: [
-      "Du willst einen kleinen fertigen Sensor mit einem Jahr oder mehr Batterielaufzeit",
-      "Du bist meist zu Hause, die Bluetooth-Reichweite zum Handy genügt also",
-      "Du willst sehr genaue Lufttemperatur und -feuchte (Humidor, Instrumentenkoffer oder Weinlager)",
-      "Du bevorzugst einen einmaligen Kauf ohne Plan, um den du dich kümmern musst",
+      "Du willst einen kleinen fertigen Sensor, der ein Jahr oder länger mit einer Knopfzelle läuft, ohne Steckdose",
+      "Du willst sehr genaue Lufttemperatur und Feuchte (typisch ±0,3 °C beim HT1) für Humidor, Instrumente oder Wein",
+      "Du hast mehrere Sensoren in einem Bereich und kaufst gern einmal ein Gateway für 79,99 US$, ohne Monatsgebühr",
+      "Du bist meist zu Hause, also reicht die Bluetooth-Reichweite zum Handy",
+    ],
+    diySteps: [
+      'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile. Nimm einen DHT22 dazu, wenn du auch Feuchte willst.',
+      'Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta). Er überträgt WLAN und Geräteschlüssel per USB, sodass das Board ohne Gateway ins Internet meldet.',
+      "Befestige den Fühler am kältesten Rohr und versorge das Board an einem trockenen Ort über ein USB-Netzteil.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein, damit auch ein ausgefallenes Board oder WLAN gemeldet wird.",
+    ],
+    limitations: [
+      "Ein DS18B20 ist auf etwa ±0,5 °C genau; der HT1 ist bei Lufttemperatur besser, und der Fühler misst ohne DHT22 keine Feuchte.",
+      "Das Board braucht USB-Strom; SensorPush-Sensoren laufen mit Knopfzelle, wo es keine Steckdose gibt.",
+      "SMS- und Webhook-Alarme brauchen Pro (10 $ im Monat).",
+      "Du baust ihn selbst: ein Board, ein Fühler und etwa zehn Minuten mit dem Web-Flasher.",
     ],
     rows: [
       {
@@ -685,7 +697,7 @@ export default {
       {
         capability: "Alarme unterwegs",
         probeharbor: "Ja, Sensoren melden sich per WLAN",
-        other: "Braucht das G1 Wi‑Fi Gateway (99,95 US$)",
+        other: "Braucht das G2 Wi‑Fi Gateway (79,99 US$)",
       },
       {
         capability: "Laufende Kosten",
@@ -717,17 +729,17 @@ export default {
       {
         question: "Funktioniert SensorPush ohne Gateway?",
         answer:
-          "Ja, per Bluetooth, wenn dein Handy in Reichweite ist (SensorPush nennt rund 100 Meter (325 Fuß) bei Sichtverbindung). Um unterwegs Messwerte zu sehen oder Alarme zu bekommen, brauchst du das G1 Wi‑Fi Gateway.",
+          "Ja, per Bluetooth, wenn dein Handy in Reichweite ist (SensorPush nennt rund 100 Meter (325 Fuß) bei Sichtverbindung). Um unterwegs Messwerte zu sehen oder Alarme zu bekommen, brauchst du das G2 Wi‑Fi Gateway.",
       },
       {
         question: "Verlangt SensorPush ein Abo?",
         answer:
-          "Nein. Laut SensorPush hat der im G1 Wi‑Fi Gateway enthaltene Cloud-Dienst keine Monatsgebühr.",
+          "Nein. Laut SensorPush hat der im G2 Wi‑Fi Gateway enthaltene Cloud-Dienst keine Monatsgebühr.",
       },
       {
         question: "Was ist für Frostalarme aus der Ferne günstiger?",
         answer:
-          "Für einen Sensor mit Fernalarmen kostet SensorPush einmalig 154,90 US$ (HT1 plus Gateway). Ein ProbeHarbor-Fühler kostet rund 25 US$ an Teilen mit kostenlosen E-Mail-Alarmen, oder 100 US$ mehr pro Jahr, wenn du SMS mit Pro willst. Jeder weitere SensorPush-Sensor kostet 54,95 US$; jeder weitere ProbeHarbor-Fühler rund 25 US$, oder weniger, wenn sie sich ein Board teilen.",
+          "Für einen Sensor mit Fernalarmen kostet SensorPush einmalig 134,94 US$ (HT1 plus Gateway). Ein ProbeHarbor-Fühler kostet rund 25 US$ an Teilen mit kostenlosen E-Mail-Alarmen, oder 100 US$ mehr pro Jahr, wenn du SMS mit Pro willst. Jeder weitere SensorPush-Sensor kostet 54,95 US$; jeder weitere ProbeHarbor-Fühler rund 25 US$, oder weniger, wenn sie sich ein Board teilen.",
       },
       {
         question: "Ist SensorPush genauer?",
@@ -736,11 +748,11 @@ export default {
       },
     ],
     sources: {
-      checkedOn: "Oktober 2026",
+      checkedOn: "Dezember 2026",
       links: [
         { label: "SensorPush HT1 Sensor (54,95 US$)" },
         { label: "SensorPush HT.w wassergeschützter Sensor (69,99 US$)" },
-        { label: "SensorPush G1 Wi‑Fi Gateway (99,95 US$; Cloud, Alarme, API)" },
+        { label: "SensorPush G2 Wi‑Fi Gateway (79,99 US$; Cloud, Alarme, API)" },
       ],
     },
   },
