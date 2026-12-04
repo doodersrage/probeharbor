@@ -166,11 +166,45 @@ const es: IntegrationsMessages = {
     installStep1Html:
       'Instala <a class="text-link" href="https://matterbridge.io/" target="_blank" rel="noreferrer">Matterbridge</a> en un equipo de la red local (Raspberry Pi, NAS o PC siempre encendido). El emparejamiento Matter necesita mDNS local: no funciona en Cloudflare Workers.',
     installStep2Html:
-      'Clona <code class="text-xs break-all">{repo}</code>, ejecuta <code>npm install &amp;&amp; npm run build</code> y después <code>matterbridge --add .</code>',
+      'Clona <code class="text-xs break-all">{repo}</code>, ejecuta <code>npm install &amp;&amp; npm link matterbridge &amp;&amp; npm run build</code> y después <code>matterbridge --add .</code>',
     installStep3Html:
       'Crea un enlace para compartir <strong>familiar en vivo</strong> en <a class="text-link" href="/dashboard/share/links">Dashboard → Share</a> y pega el token de <code>/share/YOUR_TOKEN</code> en la configuración del plugin.',
     installStep4:
       "Reinicia Matterbridge y empareja el código QR en Apple Home / Google Home / Alexa.",
+    installLinkNoteHtml:
+      "<code>npm link matterbridge</code> usa para la compilación el Matterbridge ya instalado en el equipo. El plugin no declara Matterbridge como dependencia a propósito, porque Matterbridge rechaza los plugins que lo hacen. Se necesita Node.js 20, 22, 24 o 26 y Matterbridge 3.10 o posterior. También puedes generar un <code>.tgz</code> con <code>npm run pack:plugin</code> y subirlo en <strong>Plugins → Install</strong> en la interfaz de Matterbridge.",
+    configTitle: "Ajustes del plugin",
+    configFieldHeader: "Ajuste",
+    configValueHeader: "Qué introducir",
+    configRows: [
+      [
+        "Share link token",
+        "La parte <code>YOUR_TOKEN</code> de <code>https://probeharbor.dev/share/YOUR_TOKEN</code>. Usa un enlace <strong>family live</strong>.",
+      ],
+      [
+        "ProbeHarbor host",
+        "<code>https://probeharbor.dev</code> (el valor por defecto) o tu propio origen si lo alojas tú.",
+      ],
+      [
+        "Poll interval (seconds)",
+        "120 por defecto; cualquier valor de 60 a 3600. Las lecturas compartidas admiten unas 60 peticiones por minuto, así que 60–300 es seguro.",
+      ],
+      [
+        "Snooze switch (Pro)",
+        "Opcional. Pega el token del webhook entrante y el secreto de firma de Dashboard → Share y fija <strong>Snooze hours</strong> (1–168, 24 por defecto). Al activar el interruptor en la app Casa se posponen las alertas de ProbeHarbor y el interruptor vuelve a apagarse.",
+      ],
+    ],
+    flowTitle: "Cómo llegan los datos a la app Casa",
+    flowCaption:
+      "Las sondas envían a ProbeHarbor; el puente de tu red lee el enlace compartido y vuelve a publicar cada sensor por Matter.",
+    limitsTitle: "Limitaciones",
+    limitsItemsHtml: [
+      "<strong>No tiene certificación CSA.</strong> Es un puente DIY para hogares con ProbeHarbor, no un producto Matter certificado.",
+      "<strong>Las lecturas llevan el retraso del intervalo de consulta</strong> (2 minutos por defecto). Usa las automatizaciones de la app Casa por comodidad, no como única alarma de heladas: las alertas de ProbeHarbor por correo, push y SMS se disparan cuando llegan las lecturas.",
+      "<strong>Necesita un equipo siempre encendido en tu red</strong> (Raspberry Pi, NAS o PC) con Matterbridge. El emparejamiento Matter depende de mDNS local, así que no puede funcionar en la nube.",
+      "<strong>Solo se asignan seis tipos de sensor.</strong> Energía, nivel, CO₂, PM2.5, VOC y la estimación del tiempo hasta la congelación no tienen un tipo de dispositivo Matter adecuado y no aparecen.",
+      "Los sensores de corriente aparecen como sensores de contacto (con corriente = cerrado), porque Matter no tiene un tipo de sensor de estado de alimentación que muestren las apps Casa.",
+    ],
     readmeLead: "README completo y esquema de configuración:",
     mapTitle: "Correspondencia de sensores",
     mapCaption: "Tipos de ProbeHarbor y su tipo de dispositivo Matter",

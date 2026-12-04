@@ -167,11 +167,45 @@ const fr: IntegrationsMessages = {
     installStep1Html:
       'Installez <a class="text-link" href="https://matterbridge.io/" target="_blank" rel="noreferrer">Matterbridge</a> sur une machine du réseau local (Raspberry Pi, NAS ou PC toujours allumé). L’appairage Matter nécessite le mDNS local — il ne fonctionne pas sur Cloudflare Workers.',
     installStep2Html:
-      'Clonez <code class="text-xs break-all">{repo}</code>, lancez <code>npm install &amp;&amp; npm run build</code>, puis <code>matterbridge --add .</code>',
+      'Clonez <code class="text-xs break-all">{repo}</code>, lancez <code>npm install &amp;&amp; npm link matterbridge &amp;&amp; npm run build</code>, puis <code>matterbridge --add .</code>',
     installStep3Html:
       'Créez un lien de partage <strong>live familial</strong> dans <a class="text-link" href="/dashboard/share/links">Dashboard → Share</a> et collez le jeton issu de <code>/share/YOUR_TOKEN</code> dans la configuration du plugin.',
     installStep4:
       "Redémarrez Matterbridge et appairez le QR code dans Apple Home / Google Home / Alexa.",
+    installLinkNoteHtml:
+      "<code>npm link matterbridge</code> utilise pour la compilation le Matterbridge déjà installé sur la machine. Le plugin ne déclare volontairement pas Matterbridge comme dépendance, car Matterbridge refuse les plugins qui le font. Il faut Node.js 20, 22, 24 ou 26 et Matterbridge 3.10 ou plus récent. Vous pouvez aussi produire un <code>.tgz</code> avec <code>npm run pack:plugin</code> et l’envoyer dans <strong>Plugins → Install</strong> de l’interface Matterbridge.",
+    configTitle: "Réglages du plugin",
+    configFieldHeader: "Réglage",
+    configValueHeader: "Valeur à saisir",
+    configRows: [
+      [
+        "Share link token",
+        "La partie <code>YOUR_TOKEN</code> de <code>https://probeharbor.dev/share/YOUR_TOKEN</code>. Utilisez un lien <strong>family live</strong>.",
+      ],
+      [
+        "ProbeHarbor host",
+        "<code>https://probeharbor.dev</code> (par défaut), ou votre propre origine si vous l’hébergez vous-même.",
+      ],
+      [
+        "Poll interval (seconds)",
+        "120 par défaut ; de 60 à 3600. Les mesures partagées acceptent environ 60 requêtes par minute, donc 60 à 300 est sûr.",
+      ],
+      [
+        "Snooze switch (Pro)",
+        "Facultatif. Collez le jeton du webhook entrant et le secret de signature de Dashboard → Share, puis réglez <strong>Snooze hours</strong> (1 à 168, 24 par défaut). Activer l’interrupteur dans l’app Maison met les alertes ProbeHarbor en pause, puis l’interrupteur revient à l’arrêt.",
+      ],
+    ],
+    flowTitle: "Comment les données arrivent dans l’app Maison",
+    flowCaption:
+      "Les sondes envoient à ProbeHarbor ; le pont de votre réseau lit le lien de partage et republie chaque capteur via Matter.",
+    limitsTitle: "Limites",
+    limitsItemsHtml: [
+      "<strong>Non certifié CSA.</strong> C’est un pont DIY pour les foyers ProbeHarbor, pas un produit Matter certifié.",
+      "<strong>Les mesures ont le retard de l’intervalle d’interrogation</strong> (2 minutes par défaut). Servez-vous des automatisations de l’app Maison par confort, pas comme seule alarme de gel : les alertes e-mail, push et SMS de ProbeHarbor partent dès l’arrivée des mesures.",
+      "<strong>Nécessite une machine toujours allumée sur votre réseau</strong> (Raspberry Pi, NAS ou PC) avec Matterbridge. L’appairage Matter repose sur le mDNS local et ne peut donc pas tourner dans le cloud.",
+      "<strong>Seuls six types de capteurs sont pris en charge.</strong> Énergie, niveau, CO₂, PM2,5, COV et l’estimation du temps avant le gel n’ont pas de type d’appareil Matter adapté et n’apparaissent pas.",
+      "Les capteurs d’alimentation apparaissent comme capteurs de contact (alimenté = fermé), car Matter n’a pas de type de capteur d’état d’alimentation affiché par les apps Maison.",
+    ],
     readmeLead: "README complet et schéma de configuration :",
     mapTitle: "Correspondance des capteurs",
     mapCaption: "Types ProbeHarbor associés aux types d’appareils Matter",

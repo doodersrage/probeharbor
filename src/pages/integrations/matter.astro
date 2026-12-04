@@ -77,10 +77,42 @@ const schema = [
         <li set:html={t.installStep3Html} />
         <li>{t.installStep4}</li>
       </ol>
+      <p class="text-sm mb-4" set:html={t.installLinkNoteHtml} />
       <p class="mb-0 text-sm text-[var(--color-text-muted)]">
         {t.readmeLead}
         <a class="text-link" href={MATTER_REPO_URL} target="_blank" rel="noreferrer">probeharbor-matter ↗</a>
       </p>
+    </section>
+
+    <section class="card" id="settings">
+      <h2 class="card-title">{t.configTitle}</h2>
+      <div class="overflow-x-auto">
+        <table class="plan-comparison-table">
+          <thead>
+            <tr>
+              <th scope="col">{t.configFieldHeader}</th>
+              <th scope="col">{t.configValueHeader}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {t.configRows.map(([field, value]) => (
+              <tr><th scope="row">{field}</th><td set:html={value} /></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{t.flowTitle}</h2>
+      <p class="card-subtitle mb-4">{t.flowCaption}</p>
+      <pre class="text-xs overflow-x-auto mb-0"><code>{`ESP / Arduino ──push──► ProbeHarbor (cloud)
+                              │
+                     GET /api/share/{token}/readings
+                              │
+                     Matterbridge + plugin (your LAN)
+                              │
+                     Matter → Apple Home / Google Home / Alexa`}</code></pre>
     </section>
 
     <section class="card">
@@ -107,6 +139,13 @@ const schema = [
     <section class="card">
       <h2 class="card-title">{t.dualTitle}</h2>
       <p class="mb-0 text-sm" set:html={t.dualCopyHtml} />
+    </section>
+
+    <section class="card" id="limitations">
+      <h2 class="card-title">{t.limitsTitle}</h2>
+      <ul class="text-sm space-y-2 mb-0">
+        {t.limitsItemsHtml.map((item) => <li set:html={item} />)}
+      </ul>
     </section>
 
     <OtherIntegrations currentPath="/integrations/matter" />

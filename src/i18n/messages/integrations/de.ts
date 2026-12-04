@@ -166,11 +166,45 @@ const de: IntegrationsMessages = {
     installStep1Html:
       'Installiere <a class="text-link" href="https://matterbridge.io/" target="_blank" rel="noreferrer">Matterbridge</a> auf einem Rechner im LAN (Raspberry Pi, NAS oder Dauerläufer-PC). Das Matter-Pairing braucht lokales mDNS – auf Cloudflare Workers läuft es nicht.',
     installStep2Html:
-      'Klone <code class="text-xs break-all">{repo}</code>, führe <code>npm install &amp;&amp; npm run build</code> aus, dann <code>matterbridge --add .</code>',
+      'Klone <code class="text-xs break-all">{repo}</code>, führe <code>npm install &amp;&amp; npm link matterbridge &amp;&amp; npm run build</code> aus, dann <code>matterbridge --add .</code>',
     installStep3Html:
       'Erstelle unter <a class="text-link" href="/dashboard/share/links">Dashboard → Share</a> einen <strong>Familien-Livelink</strong> und füge das Token aus <code>/share/YOUR_TOKEN</code> in die Plugin-Konfiguration ein.',
     installStep4:
       "Starte Matterbridge neu und kopple den QR-Code in Apple Home / Google Home / Alexa.",
+    installLinkNoteHtml:
+      "<code>npm link matterbridge</code> nutzt für den Build das bereits auf dem Rechner installierte Matterbridge. Das Plugin führt Matterbridge absichtlich nicht als Abhängigkeit, weil Matterbridge solche Plugins ablehnt. Nötig sind Node.js 20, 22, 24 oder 26 und Matterbridge 3.10 oder neuer. Alternativ baust du mit <code>npm run pack:plugin</code> eine <code>.tgz</code> und lädst sie in der Matterbridge-Oberfläche unter <strong>Plugins → Install</strong> hoch.",
+    configTitle: "Plugin-Einstellungen",
+    configFieldHeader: "Einstellung",
+    configValueHeader: "Was eintragen",
+    configRows: [
+      [
+        "Share link token",
+        "Der Teil <code>YOUR_TOKEN</code> aus <code>https://probeharbor.dev/share/YOUR_TOKEN</code>. Verwende einen <strong>family live</strong>-Link.",
+      ],
+      [
+        "ProbeHarbor host",
+        "<code>https://probeharbor.dev</code> (Standard) oder deine eigene Adresse, wenn du selbst hostest.",
+      ],
+      [
+        "Poll interval (seconds)",
+        "Standard 120, erlaubt 60 bis 3600. Geteilte Messwerte erlauben etwa 60 Anfragen pro Minute, 60–300 ist also sicher.",
+      ],
+      [
+        "Snooze switch (Pro)",
+        "Optional. Trage Token und Signatur-Secret des eingehenden Webhooks aus Dashboard → Share ein und setze <strong>Snooze hours</strong> (1–168, Standard 24). Schaltest du den Schalter in der Home-App ein, pausiert das die ProbeHarbor-Alarme; danach springt er wieder auf aus.",
+      ],
+    ],
+    flowTitle: "Wie die Daten in die Home-App kommen",
+    flowCaption:
+      "Fühler senden an ProbeHarbor; die Bridge in deinem Netz liest den Freigabelink und veröffentlicht jeden Sensor per Matter.",
+    limitsTitle: "Einschränkungen",
+    limitsItemsHtml: [
+      "<strong>Nicht CSA-zertifiziert.</strong> Es ist eine DIY-Bridge für ProbeHarbor-Haushalte, kein zertifiziertes Matter-Produkt.",
+      "<strong>Messwerte hängen um das Abfrageintervall hinterher</strong> (standardmäßig 2 Minuten). Nutze Automationen der Home-App für den Komfort, nicht als einzigen Frostalarm: Die E-Mail-, Push- und SMS-Alarme von ProbeHarbor lösen beim Eintreffen der Messwerte aus.",
+      "<strong>Braucht einen dauerhaft laufenden Rechner im Netz</strong> (Raspberry Pi, NAS oder PC) mit Matterbridge. Das Koppeln über Matter setzt lokales mDNS voraus, in der Cloud läuft es daher nicht.",
+      "<strong>Nur sechs Sensorarten werden abgebildet.</strong> Energie, Füllstand, CO₂, PM2,5, VOC und die Zeit-bis-Frost-Schätzung haben keinen passenden Matter-Gerätetyp und erscheinen nicht.",
+      "Stromsensoren erscheinen als Kontaktsensoren (Strom an = geschlossen), weil Matter keinen Sensortyp für den Stromzustand hat, den die Home-Apps anzeigen.",
+    ],
     readmeLead: "Vollständige README und Konfigurationsschema:",
     mapTitle: "Sensorzuordnung",
     mapCaption: "ProbeHarbor-Sensorarten und ihre Matter-Gerätetypen",
