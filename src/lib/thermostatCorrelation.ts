@@ -393,6 +393,11 @@ export function buildThermostatAnnotation(
  * before sending an already-decided-on alert -- never to decide whether to
  * send one. Fails closed (returns null) on any lookup/fetch error so a
  * thermostat-API hiccup can never block or delay the underlying alert.
+ *
+ * Thermostat context is a Pro feature: the line is added only while the
+ * household owner's current plan includes it, the same rule as the snapshot
+ * collector and the Pro API. After a downgrade the connection is kept (so it
+ * can be disconnected) but its token isn't used (issue #17).
  */
 export async function fetchThermostatAnnotationForHousehold(
   householdId: string | null | undefined,
@@ -404,6 +409,11 @@ export async function fetchThermostatAnnotationForHousehold(
     const connections = await listConnectionsForHousehold(householdId);
     const connection = connections[0];
     if (!connection) return null;
+    const { getFirstOwnerId } = await import("./householdRecord");
+    const ownerId = await getFirstOwnerId(householdId);
+    if (!ownerId) return null;
+    const { getUserEntitlements } = await import("./entitlements");
+    if (!(await getUserEntitlements(ownerId)).canUseThermostatIntegration) return null;
     const snapshot = await fetchThermostatContext(householdId, connection.provider);
     return buildThermostatAnnotation(snapshot, locale);
   } catch {
