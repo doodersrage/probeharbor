@@ -558,99 +558,118 @@ export default {
   },
   yolink: {
     title: "ProbeHarbor vs YoLink",
-    seoTitle: "Alternativa à YoLink para alertas de cano congelado",
-    headline: "ProbeHarbor vs sensores de temperatura YoLink",
+    seoTitle: "Alternativa DIY ao YoLink para alertas de congelamento em canos",
+    headline: "Uma alternativa DIY ao YoLink para alertas de congelamento em canos",
     description:
-      "YoLink vs ProbeHarbor: um kit com hub de US$ 59,99, sensores a pilha prontos e SMS, ou sondas DIY no cano com software de código-fonte disponível.",
+      "O kit com hub do YoLink (US$ 59,99) é barato e pronto, mas o sensor de ambiente só vai a −10 °C. Compare com uma sonda ESP32 de US$ 25: custos, passos, limites.",
     summary:
-      "A YoLink é a escolha mais fácil, e muitas vezes mais barata, em sensores prontos: um hub e dois sensores a pilha custam US$ 59,99 e alertam por push, e-mail e SMS. O ProbeHarbor é para quem quer uma sonda presa ao cano, sem hub, com hardware próprio ou com as leituras num sistema aberto.",
-    lede: "A YoLink vende um hub com dois sensores de temperatura e umidade a pilha por US$ 59,99. Os sensores funcionam de −30 °C a 60 °C (−22 °F a 140 °F), duram dois anos ou mais com um par de pilhas e enviam alertas por push, e-mail e SMS. Para a maioria das pessoas que querem um produto pronto numa garagem fria, é uma opção forte. O ProbeHarbor é melhor quando você quer uma sonda à prova d’água direto no cano, contatos de vazamento e alertas de congelamento num só lugar, nenhum hub proprietário, ou software que você pode ler e auto-hospedar: um ESP32 e uma sonda custam cerca de US$ 25, os alertas por e-mail e chat são grátis e o SMS fica no Pro.",
+      "O YoLink é a opção mais barata e simples em sensores prontos: um kit com hub e sensor custa US$ 59,99, e o rádio do hub alcança construções anexas. Mas o sensor de ambiente YS8003 é especificado só até −10 °C, então para um cano num espaço que congela você precisa da sonda YS8004 do YoLink ou de uma sonda ESP32 DIY.",
+    lede: "O YoLink vende um kit inicial, o hub YS1603 mais um sensor YS8003, por US$ 59,99, e o rádio do hub alcança até 400 metros em campo aberto, bom para garagens separadas e anexos. Mas atenção ao modelo: o YoLink especifica o YS8003 para −10 °C a 50 °C, em ambientes internos e secos. Para espaços que congelam ele vende o YS8004, com sonda com fio de −40 °C a 105 °C, por US$ 35,49. Alertas push e por e-mail são grátis; o SMS é limitado sem um plano pago. O caminho DIY é um ESP32 com uma sonda à prova d’água no cano, cerca de US$ 25 em peças, enviando direto para o ProbeHarbor sem hub.",
     whenProbeHarbor: [
-      "Você quer uma sonda à prova d’água presa ao próprio cano em vez de um sensor de ambiente na parede",
-      "Você já usa Home Assistant, ESPHome ou MQTT e quer mais um destino, não mais um hub",
-      "Você quer software de código-fonte disponível, uma API HTTP para enviar dados de qualquer placa e nenhum hardware do fabricante",
+      "Você quer uma sonda no cano e nenhum hub proprietário: a placa envia direto para a internet",
+      "Você já usa Home Assistant, ESPHome ou MQTT e quer mais um destino, não outro hub",
+      "Você quer software com código-fonte disponível e uma API HTTP para a qual qualquer placa possa enviar",
       "Você quer avisos de congelamento pela previsão e uma estimativa do tempo até congelar, além dos alertas por limite",
     ],
     whenOther: [
-      "Você quer sensores a pilha prontos, sem fios nem gravação de firmware",
-      "Não há tomada onde o sensor precisa ficar",
-      "Você quer alertas por push, e-mail e SMS no app de um único fabricante",
-      "O espaço fica longe do seu Wi‑Fi e um hub de longo alcance atende melhor",
+      "Você quer sensores a pilha prontos, sem fiação nem gravação, e um hub não incomoda",
+      "O espaço fica longe do seu Wi‑Fi: o rádio do hub YoLink alcança até 400 metros em campo aberto",
+      "Você quer os outros dispositivos YoLink (sensores de vazamento, válvulas, sirenes) num só app, com integração nativa no Home Assistant",
+      "Não há tomada onde o sensor vai ficar",
+    ],
+    diySteps: [
+      'Compre um ESP32, uma sonda DS18B20 à prova d’água e um resistor de 4,7 kΩ, cerca de US$ 25 no total; o <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra congelamento</a> lista as peças exatas.',
+      'Instale o firmware pelo Chrome ou Edge com o <a class="text-link" href="/flash">gravador web</a> (beta). A placa entra no seu Wi‑Fi e envia direto para o ProbeHarbor, sem hub.',
+      "Prenda a sonda no cano mais frio e alimente a placa com uma fonte USB em um lugar seco. Uma placa pode levar várias sondas no mesmo fio.",
+      "Em Dashboard → Alerts, defina um limite de congelamento entre 34 °F e 38 °F (1–3 °C) e ative o alerta de queda, para ser avisado também se a placa ou o Wi‑Fi pararem.",
+    ],
+    limitations: [
+      "Os sensores YoLink funcionam com pilhas, e o rádio do hub alcança anexos onde talvez seu Wi‑Fi não chegue. O ESP32 precisa de energia USB e de Wi‑Fi onde estiver.",
+      "Um kit YoLink pronto se configura mais rápido do que montar uma sonda.",
+      "Para um sensor de ambiente barato num espaço aquecido, um YS8003 de US$ 21,99 custa menos do que montar um.",
+      "Alertas por SMS e webhook exigem o Pro (US$ 10 por mês).",
     ],
     rows: [
       {
         capability: "Hardware",
         probeharbor: "DIY: ESP32 / Pico / Arduino + DS18B20 ou DHT22",
-        other: "Sensor a pilha pronto; exige hub YoLink",
+        other: "Sensores a pilha prontos; exige hub YoLink",
       },
       {
         capability: "Custo inicial",
         probeharbor: "Cerca de US$ 25 em peças por sonda",
-        other: "US$ 59,99 por um hub e dois sensores",
+        other: "Kit com hub e sensor US$ 59,99; sensor com sonda YS8004 US$ 35,49",
       },
       {
         capability: "Custo recorrente",
         probeharbor: "Plano Free; Member US$ 4/mês; Pro US$ 10/mês para SMS",
-        other: "Não informado na página do produto",
+        other: "Push e e-mail grátis; SMS limitado sem plano pago",
       },
       {
-        capability: "Indicado para espaços abaixo de zero",
-        probeharbor: "Sim (sonda DS18B20: −55 °C a 125 °C (−67 °F a 257 °F))",
-        other: "Sim (−30 °C a 60 °C (−22 °F a 140 °F))",
-      },
-      {
-        capability: "Alimentação",
-        probeharbor: "USB na placa",
-        other: "Duas pilhas, 2+ anos previstos",
+        capability: "Faixa de temperatura",
+        probeharbor: "Sonda DS18B20: −55 °C a 125 °C",
+        other: "YS8003: −10 °C a 50 °C, interno; sonda YS8004: −40 °C a 105 °C",
       },
       {
         capability: "Sonda presa ao cano",
         probeharbor: "Sim (DS18B20 à prova d’água no cano)",
-        other: "Sensor externo separado com sonda (YS8005)",
+        other: "Sim, com o YS8004 (cabo de 1 m)",
+      },
+      {
+        capability: "Distância do roteador",
+        probeharbor: "Precisa de Wi‑Fi ou Ethernet na placa",
+        other: "Rádio do hub até 400 m em campo aberto",
       },
       {
         capability: "Canais de alerta",
         probeharbor: "E-mail, push e apps de chat grátis; SMS e webhooks no Pro",
-        other: "Push, e-mail, SMS",
+        other: "Push e e-mail; SMS limitado ou pago",
       },
       {
         capability: "Exportação de dados",
         probeharbor: "CSV (Member+), API (Pro)",
-        other: "Exportação CSV",
+        other: "Exportação pelo app",
       },
       {
         capability: "Home Assistant",
         probeharbor: "Integração HACS oficial + envio a partir do HA",
-        other: "Listado como compatível",
+        other: "Integração nativa (push pela nuvem)",
       },
     ],
     faqs: [
       {
-        question: "A YoLink é mais barata que o ProbeHarbor?",
+        question: "O YoLink é mais barato que o ProbeHarbor?",
         answer:
-          "Em sensores prontos, normalmente sim. O hub da YoLink com dois sensores custa US$ 59,99. Duas sondas do ProbeHarbor custam cerca de US$ 50 em peças e o plano Free inclui alertas por e-mail, mas você mesmo as monta, e o SMS exige o Pro.",
+          "Em sensores prontos, geralmente sim. O kit com hub e sensor custa US$ 59,99 e cada YS8003 extra, US$ 21,99. Uma sonda do ProbeHarbor custa cerca de US$ 25 em peças e o plano Free inclui alertas por e-mail, mas você monta, e o SMS exige o Pro.",
       },
       {
-        question: "A YoLink precisa de hub?",
+        question: "O YoLink precisa de hub?",
         answer:
-          "Sim. Os sensores YoLink se comunicam com um hub YoLink, que se conecta à sua rede. Os dispositivos do ProbeHarbor enviam direto para a internet por Wi‑Fi, Ethernet ou rede celular, sem hub.",
+          "Sim. Os sensores YoLink falam com um hub YoLink, que se conecta à sua rede. Os dispositivos do ProbeHarbor enviam direto para a internet por Wi‑Fi, Ethernet ou rede celular, sem hub.",
       },
       {
         question: "Os sensores YoLink funcionam numa garagem sem aquecimento?",
         answer:
-          "Sim. A YoLink especifica o sensor YS8003 para −30 °C a 60 °C (−22 °F a 140 °F) e inclui freezers entre os usos.",
+          "Depende do modelo. O YoLink especifica o YS8003 para −10 °C a 50 °C, em ambientes internos e secos, então uma garagem mais fria fica fora da faixa. O YS8004 tem sonda com fio de −40 °C a 105 °C e é o que o YoLink indica para freezers.",
       },
       {
-        question: "Por que escolher o ProbeHarbor em vez da YoLink?",
+        question: "Por que montar uma sonda ProbeHarbor em vez de comprar YoLink?",
         answer:
-          "Pela posição da sonda e pela abertura: uma sonda à prova d’água no cano mais frio, várias sondas numa só placa, contatos de vazamento na mesma conta e software de código-fonte disponível que recebe leituras de qualquer dispositivo capaz de enviar uma requisição HTTPS.",
+          "Mais pela abertura do que pelo hardware: sem hub proprietário, várias sondas numa placa, sensores de vazamento na mesma conta e software com código-fonte disponível que aceita leituras de qualquer dispositivo capaz de enviar uma requisição HTTPS.",
       },
     ],
     sources: {
-      checkedOn: "outubro de 2026",
+      checkedOn: "dezembro de 2026",
       links: [
-        { label: "Hub YoLink com dois sensores de temperatura e umidade (US$ 59,99)" },
-        { label: "Suporte do YoLink YS8003 (manuais e fichas técnicas)" },
+        {
+          label: "Guia de sensores de temperatura YoLink (preços do kit e dos modelos)",
+        },
+        {
+          label: "Suporte do YoLink YS8003 (manuais)",
+        },
+        {
+          label: "YoLink e Home Assistant",
+        },
       ],
     },
   },

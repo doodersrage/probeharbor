@@ -626,74 +626,90 @@ export const compareGuides: CompareGuide[] = [
     slug: "yolink",
     path: "/compare/yolink",
     title: "ProbeHarbor vs YoLink",
-    seoTitle: "YoLink alternative for pipe freeze alerts",
-    headline: "ProbeHarbor vs YoLink temperature sensors",
+    seoTitle: "DIY YoLink alternative for pipe freeze alerts",
+    headline: "A DIY alternative to YoLink for pipe freeze alerts",
     description:
-      "YoLink vs ProbeHarbor for freeze alerts: a $59.99 hub kit with finished battery sensors and SMS, or DIY probes on the pipe with source-available software.",
+      "YoLink's $59.99 hub kit is cheap and finished, but its room sensor is rated only to 14°F. Compare a $25 ESP32 pipe probe: costs, build steps, limits.",
     competitor: "YoLink",
     summary:
-      "YoLink is the easier and often cheaper choice for finished sensors: a hub and two battery sensors cost $59.99 and alert by push, email, and SMS. ProbeHarbor fits if you want a probe taped to the pipe, no hub, your own hardware, or readings in an open system.",
-    lede: "YoLink sells a hub with two battery temperature and humidity sensors for $59.99. The sensors are rated from −22°F to 140°F, run two or more years on a pair of batteries, and send push, email, and SMS alerts. For most people who want a finished product in a cold garage, that is a strong option. ProbeHarbor is the better fit when you want a waterproof probe directly on the pipe, leak contacts and freeze alerts in one place, no proprietary hub, or software you can read and self-host: an ESP32 and probe cost about $25, email and chat alerts are free, and SMS is on Pro.",
+      "YoLink is the cheaper, easier choice for finished sensors: a hub-and-sensor kit is $59.99, and the hub's radio reaches outbuildings. Its YS8003 room sensor is rated only down to 14°F, though, so for a pipe in a freezing space you want YoLink's YS8004 probe or a DIY ESP32 probe.",
+    lede: "YoLink sells a starter kit, the YS1603 hub plus a YS8003 sensor, for $59.99, and the hub's radio reaches up to a quarter mile in the open, which suits detached garages and outbuildings. Mind the model, though: YoLink rates the YS8003 for 14°F to 122°F in indoor, dry locations. For freezing spaces it sells the YS8004, with a wired probe rated −40°F to 221°F, for $35.49. Push and email alerts are free; SMS is limited unless you add a paid plan. The DIY route is an ESP32 with a waterproof probe on the pipe, about $25 in parts, posting straight to ProbeHarbor with no hub.",
     whenProbeHarbor: [
-      "You want a waterproof probe taped to the pipe itself rather than a room sensor on the wall",
+      "You want a probe on the pipe and no proprietary hub: the board posts straight to the internet",
       "You already run Home Assistant, ESPHome, or MQTT and want one more destination, not another hub",
-      "You want source-available software, an HTTP API you can post to from any board, and no vendor hardware",
+      "You want source-available software and an HTTP API any board can post to",
       "You want forecast freeze warnings and a time-to-freeze estimate alongside threshold alerts",
     ],
     whenOther: [
-      "You want finished battery sensors with no wiring or flashing",
-      "There is no outlet where the sensor needs to go",
-      "You want push, email, and SMS alerts from one vendor app",
-      "The space is far from your Wi‑Fi and a long-range hub suits it better",
+      "You want finished battery sensors with no wiring or flashing, and a hub is fine",
+      "The space is far from your Wi‑Fi: the YoLink hub's radio reaches up to a quarter mile in the open",
+      "You want YoLink's other devices (leak sensors, valves, sirens) in one app, with a built-in Home Assistant integration",
+      "There is no outlet where the sensor goes",
+    ],
+    diySteps: [
+      'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts.',
+      'Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta). The board joins your Wi‑Fi and reports to ProbeHarbor directly, with no hub.',
+      "Strap the probe to the coldest pipe and power the board from a USB supply somewhere dry. One board can carry several probes on the same wire.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert, so a dead board or a Wi‑Fi drop is reported too.",
+    ],
+    limitations: [
+      "YoLink sensors run on batteries, and its hub radio reaches outbuildings your Wi‑Fi may not. The ESP32 needs USB power and Wi‑Fi where it sits.",
+      "A finished YoLink kit is quicker to set up than building a probe.",
+      "For a cheap room sensor in a heated space, a $21.99 YS8003 costs less than building one.",
+      "SMS and webhook alerts need Pro ($10 a month).",
     ],
     rows: [
       {
         capability: "Hardware",
         probeharbor: "DIY: ESP32 / Pico / Arduino + DS18B20 or DHT22",
-        other: "Finished battery sensor; YoLink hub required",
+        other: "Finished battery sensors; YoLink hub required",
       },
       {
         capability: "Up-front cost",
         probeharbor: "About $25 in parts per probe",
-        other: "$59.99 for a hub and two sensors",
+        other: "$59.99 hub-and-sensor kit; YS8004 probe sensor $35.49",
       },
       {
         capability: "Ongoing cost",
         probeharbor: "Free plan; Member $4/mo; Pro $10/mo for SMS",
-        other: "Not stated on the product page",
+        other: "Push and email free; SMS limited without a paid plan",
       },
       {
-        capability: "Rated for freezing spaces",
-        probeharbor: "Yes (DS18B20 probe: −67°F to 257°F)",
-        other: "Yes (−22°F to 140°F)",
-      },
-      {
-        capability: "Power",
-        probeharbor: "USB power at the board",
-        other: "Two batteries, 2+ years expected",
+        capability: "Rated temperature range",
+        probeharbor: "DS18B20 probe: −67°F to 257°F",
+        other: "YS8003: 14°F to 122°F, indoor; YS8004 probe: −40°F to 221°F",
       },
       {
         capability: "Pipe-mounted probe",
         probeharbor: "Yes (waterproof DS18B20 on the pipe)",
-        other: "Separate outdoor sensor with probe (YS8005)",
+        other: "Yes, with the YS8004 (3.3 ft cable)",
+      },
+      {
+        capability: "Distance from your router",
+        probeharbor: "Needs Wi‑Fi or Ethernet at the board",
+        other: "Hub radio up to ¼ mile in the open",
       },
       {
         capability: "Alert channels",
         probeharbor: "Email, push, chat apps free; SMS, webhooks on Pro",
-        other: "Push, email, SMS",
+        other: "Push and email; SMS limited or paid",
       },
-      { capability: "Data export", probeharbor: "CSV (Member+), API (Pro)", other: "CSV export" },
+      {
+        capability: "Data export",
+        probeharbor: "CSV (Member+), API (Pro)",
+        other: "Export from the app",
+      },
       {
         capability: "Home Assistant",
         probeharbor: "Official HACS integration + push from HA",
-        other: "Listed as compatible",
+        other: "Built-in integration (cloud push)",
       },
     ],
     faqs: [
       {
         question: "Is YoLink cheaper than ProbeHarbor?",
         answer:
-          "For finished sensors, usually yes. YoLink's hub with two sensors is $59.99. Two ProbeHarbor probes cost about $50 in parts and the Free plan includes email alerts, but you build them, and SMS needs Pro.",
+          "For finished sensors, usually yes. The hub-and-sensor kit is $59.99 and extra YS8003 sensors are $21.99. A ProbeHarbor probe costs about $25 in parts and the Free plan includes email alerts, but you build it, and SMS needs Pro.",
       },
       {
         question: "Does YoLink need a hub?",
@@ -703,24 +719,28 @@ export const compareGuides: CompareGuide[] = [
       {
         question: "Can YoLink sensors work in an unheated garage?",
         answer:
-          "Yes. YoLink rates its YS8003 sensor for −22°F to 140°F and lists freezers among its uses.",
+          "Pick the model. YoLink rates the YS8003 for 14°F to 122°F in indoor, dry locations, so a garage that gets colder is outside its range. The YS8004 has a wired probe rated −40°F to 221°F and is the one YoLink points to for freezers.",
       },
       {
-        question: "Why choose ProbeHarbor over YoLink?",
+        question: "Why build a ProbeHarbor probe instead of buying YoLink?",
         answer:
-          "For the probe placement and the openness: a waterproof probe on the coldest pipe, several probes on one board, leak contacts on the same account, and source-available software that takes readings from any device that can send an HTTPS request.",
+          "For openness more than hardware: no proprietary hub, several probes on one board, leak contacts on the same account, and source-available software that takes readings from any device that can send an HTTPS request.",
       },
     ],
     sources: {
-      checkedOn: "October 2026",
+      checkedOn: "December 2026",
       links: [
         {
-          label: "YoLink hub with two temperature and humidity sensors ($59.99)",
-          url: "https://shop.yosmart.com/products/ys1603-2ys8003",
+          label: "YoLink temperature sensor guide (kit and model prices)",
+          url: "https://shop.yosmart.com/pages/temperature-humidity-guide",
         },
         {
-          label: "YoLink YS8003 product support (manuals and spec sheets)",
+          label: "YoLink YS8003 product support (manuals)",
           url: "https://shop.yosmart.com/pages/product-support?q=YS8003",
+        },
+        {
+          label: "YoLink and Home Assistant",
+          url: "https://shop.yosmart.com/pages/home-assistant",
         },
       ],
     },

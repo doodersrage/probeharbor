@@ -558,95 +558,118 @@ export default {
   },
   yolink: {
     title: "ProbeHarbor vs. YoLink",
-    seoTitle: "YoLink-Alternative für Frostalarme an Leitungen",
-    headline: "ProbeHarbor vs. YoLink-Temperatursensoren",
+    seoTitle: "DIY-Alternative zu YoLink für Frostalarme am Rohr",
+    headline: "Eine DIY-Alternative zu YoLink für Frostalarme am Rohr",
     description:
-      "YoLink vs. ProbeHarbor: ein Hub-Set für 59,99 US$ mit fertigen Batteriesensoren und SMS oder Eigenbaufühler direkt am Rohr mit quelltextoffener Software.",
+      "Das YoLink-Kit für 59,99 $ ist günstig und fertig, sein Raumsensor reicht aber nur bis −10 °C. Dagegen ein ESP32-Rohrfühler für 25 $: Kosten, Schritte, Grenzen.",
     summary:
-      "YoLink ist bei fertigen Sensoren die einfachere und oft günstigere Wahl: Ein Hub mit zwei Batteriesensoren kostet 59,99 US$ und alarmiert per Push, E-Mail und SMS. ProbeHarbor passt, wenn du einen Fühler direkt am Rohr, keinen Hub, eigene Hardware oder Messwerte in einem offenen System willst.",
-    lede: "YoLink verkauft einen Hub mit zwei batteriebetriebenen Temperatur- und Feuchtesensoren für 59,99 US$. Die Sensoren sind für −30 °C bis 60 °C (−22 °F bis 140 °F) ausgelegt, laufen mit zwei Batterien zwei Jahre oder länger und senden Alarme per Push, E-Mail und SMS. Für die meisten, die ein fertiges Produkt für eine kalte Garage wollen, ist das eine starke Option. ProbeHarbor passt besser, wenn du einen wasserdichten Fühler direkt am Rohr, Leckkontakte und Frostalarme an einem Ort, keinen proprietären Hub oder Software willst, die du lesen und selbst hosten kannst: Ein ESP32 mit Fühler kostet rund 25 US$, Alarme per E-Mail und Chat sind kostenlos, SMS gibt es mit Pro.",
+      "YoLink ist die günstigere, einfachere Wahl bei fertigen Sensoren: Ein Kit aus Hub und Sensor kostet 59,99 US$, und der Hub-Funk erreicht Nebengebäude. Der Raumsensor YS8003 ist aber nur bis −10 °C ausgelegt; für ein Rohr in einem frostgefährdeten Raum brauchst du den YS8004-Fühler von YoLink oder einen DIY-Fühler mit ESP32.",
+    lede: "YoLink verkauft ein Starterkit aus dem Hub YS1603 und einem YS8003-Sensor für 59,99 US$, und der Hub-Funk reicht im Freien bis zu 400 Meter, ideal für freistehende Garagen und Nebengebäude. Achte aber auf das Modell: YoLink spezifiziert den YS8003 für −10 °C bis 50 °C in trockenen Innenräumen. Für frostgefährdete Räume gibt es den YS8004 mit kabelgebundenem Fühler für −40 °C bis 105 °C für 35,49 US$. Push- und E-Mail-Alarme sind kostenlos; SMS sind ohne bezahlten Tarif begrenzt. Der DIY-Weg ist ein ESP32 mit wasserdichtem Fühler am Rohr, etwa 25 $ an Teilen, der ohne Hub direkt an ProbeHarbor meldet.",
     whenProbeHarbor: [
-      "Du willst einen wasserdichten Fühler direkt am Rohr statt eines Raumsensors an der Wand",
+      "Du willst einen Fühler am Rohr und keinen proprietären Hub: Das Board meldet direkt ins Internet",
       "Du nutzt schon Home Assistant, ESPHome oder MQTT und willst ein weiteres Ziel, keinen weiteren Hub",
-      "Du willst quelltextoffene Software, eine HTTP-API, an die jedes Board senden kann, und keine Herstellerhardware",
-      "Du willst neben Schwellenwertalarmen auch Frostwarnungen per Prognose und eine Schätzung der Zeit bis zum Frost",
+      "Du willst Software mit offenem Quellcode und eine HTTP-API, an die jedes Board senden kann",
+      "Du willst Frostwarnungen per Vorhersage und eine Zeit-bis-Frost-Schätzung zusätzlich zu Schwellenalarmen",
     ],
     whenOther: [
-      "Du willst fertige Batteriesensoren ohne Verkabeln oder Flashen",
-      "Wo der Sensor hin muss, gibt es keine Steckdose",
-      "Du willst Push-, E-Mail- und SMS-Alarme aus der App eines einzigen Herstellers",
-      "Der Raum ist weit von deinem WLAN entfernt, und ein Hub mit großer Reichweite passt besser",
+      "Du willst fertige Batteriesensoren ohne Verkabeln oder Flashen, und ein Hub stört dich nicht",
+      "Der Raum ist weit vom WLAN entfernt: Der Funk des YoLink-Hubs reicht im Freien bis zu 400 Meter",
+      "Du willst die anderen YoLink-Geräte (Lecksensoren, Ventile, Sirenen) in einer App, mit eingebauter Home-Assistant-Integration",
+      "Am Einbauort gibt es keine Steckdose",
+    ],
+    diySteps: [
+      'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile.',
+      'Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta). Das Board verbindet sich mit deinem WLAN und meldet ohne Hub direkt an ProbeHarbor.',
+      "Befestige den Fühler am kältesten Rohr und versorge das Board an einem trockenen Ort über ein USB-Netzteil. Ein Board kann mehrere Fühler an derselben Leitung tragen.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein, damit auch ein ausgefallenes Board oder WLAN gemeldet wird.",
+    ],
+    limitations: [
+      "YoLink-Sensoren laufen mit Batterien, und der Hub-Funk erreicht Nebengebäude, die dein WLAN vielleicht nicht erreicht. Der ESP32 braucht am Standort USB-Strom und WLAN.",
+      "Ein fertiges YoLink-Kit ist schneller eingerichtet als ein selbst gebauter Fühler.",
+      "Für einen günstigen Raumsensor in einem beheizten Raum kostet ein YS8003 für 21,99 US$ weniger als ein Eigenbau.",
+      "SMS- und Webhook-Alarme brauchen Pro (10 $ im Monat).",
     ],
     rows: [
       {
         capability: "Hardware",
-        probeharbor: "Eigenbau: ESP32 / Pico / Arduino + DS18B20 oder DHT22",
-        other: "Fertiger Batteriesensor; YoLink-Hub erforderlich",
+        probeharbor: "DIY: ESP32 / Pico / Arduino + DS18B20 oder DHT22",
+        other: "Fertige Batteriesensoren; YoLink-Hub erforderlich",
       },
       {
         capability: "Anschaffungskosten",
-        probeharbor: "Rund 25 US$ Teile pro Fühler",
-        other: "59,99 US$ für einen Hub und zwei Sensoren",
+        probeharbor: "Etwa 25 US$ an Teilen pro Fühler",
+        other: "Kit aus Hub und Sensor 59,99 US$; Fühlersensor YS8004 35,49 US$",
       },
       {
         capability: "Laufende Kosten",
-        probeharbor: "Free-Plan; Member 4 US$/Monat; Pro 10 US$/Monat für SMS",
-        other: "Auf der Produktseite nicht angegeben",
+        probeharbor: "Free-Tarif; Member 4 US$/Monat; Pro 10 US$/Monat für SMS",
+        other: "Push und E-Mail kostenlos; SMS ohne bezahlten Tarif begrenzt",
       },
       {
-        capability: "Für Räume mit Frost ausgelegt",
-        probeharbor: "Ja (DS18B20-Fühler: −55 °C bis 125 °C (−67 °F bis 257 °F))",
-        other: "Ja (−30 °C bis 60 °C (−22 °F bis 140 °F))",
-      },
-      {
-        capability: "Stromversorgung",
-        probeharbor: "USB am Board",
-        other: "Zwei Batterien, voraussichtlich 2+ Jahre",
+        capability: "Temperaturbereich",
+        probeharbor: "DS18B20-Fühler: −55 °C bis 125 °C",
+        other: "YS8003: −10 °C bis 50 °C, innen; YS8004-Fühler: −40 °C bis 105 °C",
       },
       {
         capability: "Fühler am Rohr",
         probeharbor: "Ja (wasserdichter DS18B20 am Rohr)",
-        other: "Separater Außensensor mit Fühler (YS8005)",
+        other: "Ja, mit dem YS8004 (1 m Kabel)",
+      },
+      {
+        capability: "Entfernung zum Router",
+        probeharbor: "Braucht WLAN oder Ethernet am Board",
+        other: "Hub-Funk bis ¼ Meile (400 m) im Freien",
       },
       {
         capability: "Alarmkanäle",
-        probeharbor: "E-Mail, Push, Chat-Apps kostenlos; SMS, Webhooks in Pro",
-        other: "Push, E-Mail, SMS",
+        probeharbor: "E-Mail, Push, Chat-Apps kostenlos; SMS, Webhooks mit Pro",
+        other: "Push und E-Mail; SMS begrenzt oder kostenpflichtig",
       },
-      { capability: "Datenexport", probeharbor: "CSV (ab Member), API (Pro)", other: "CSV-Export" },
+      {
+        capability: "Datenexport",
+        probeharbor: "CSV (Member+), API (Pro)",
+        other: "Export aus der App",
+      },
       {
         capability: "Home Assistant",
-        probeharbor: "Offizielle HACS-Integration + Versand aus HA",
-        other: "Als kompatibel aufgeführt",
+        probeharbor: "Offizielle HACS-Integration + Push aus HA",
+        other: "Eingebaute Integration (Cloud-Push)",
       },
     ],
     faqs: [
       {
         question: "Ist YoLink günstiger als ProbeHarbor?",
         answer:
-          "Bei fertigen Sensoren meist ja. Der YoLink-Hub mit zwei Sensoren kostet 59,99 US$. Zwei ProbeHarbor-Fühler kosten rund 50 US$ an Teilen, und der Free-Plan enthält E-Mail-Alarme, aber du baust sie selbst, und SMS braucht Pro.",
+          "Bei fertigen Sensoren meist ja. Das Kit aus Hub und Sensor kostet 59,99 US$, jeder weitere YS8003 21,99 US$. Ein ProbeHarbor-Fühler kostet etwa 25 US$ an Teilen, und der Free-Tarif enthält E-Mail-Alarme, aber du baust ihn selbst, und SMS brauchen Pro.",
       },
       {
         question: "Braucht YoLink einen Hub?",
         answer:
-          "Ja. YoLink-Sensoren sprechen mit einem YoLink-Hub, der mit deinem Netzwerk verbunden ist. ProbeHarbor-Geräte senden direkt ins Internet, per WLAN, Ethernet oder Mobilfunk, ganz ohne Hub.",
+          "Ja. YoLink-Sensoren funken an einen YoLink-Hub, der sich mit deinem Netzwerk verbindet. ProbeHarbor-Geräte senden ohne Hub direkt per WLAN, Ethernet oder Mobilfunk ins Internet.",
       },
       {
         question: "Funktionieren YoLink-Sensoren in einer unbeheizten Garage?",
         answer:
-          "Ja. YoLink gibt seinen YS8003-Sensor für −30 °C bis 60 °C (−22 °F bis 140 °F) an und nennt Gefriergeräte als Einsatzzweck.",
+          "Das hängt vom Modell ab. YoLink spezifiziert den YS8003 für −10 °C bis 50 °C in trockenen Innenräumen; eine kältere Garage liegt also außerhalb seines Bereichs. Der YS8004 hat einen kabelgebundenen Fühler für −40 °C bis 105 °C und ist das Modell, das YoLink für Gefriergeräte empfiehlt.",
       },
       {
-        question: "Warum ProbeHarbor statt YoLink?",
+        question: "Warum einen ProbeHarbor-Fühler bauen statt YoLink zu kaufen?",
         answer:
-          "Wegen der Fühlerposition und der Offenheit: ein wasserdichter Fühler an der kältesten Leitung, mehrere Fühler an einem Board, Leckkontakte im selben Konto und quelltextoffene Software, die Messwerte von jedem Gerät annimmt, das eine HTTPS-Anfrage senden kann.",
+          "Eher wegen der Offenheit als wegen der Hardware: kein proprietärer Hub, mehrere Fühler an einem Board, Leckkontakte im selben Konto und Software mit offenem Quellcode, die Messwerte von jedem Gerät annimmt, das eine HTTPS-Anfrage senden kann.",
       },
     ],
     sources: {
-      checkedOn: "Oktober 2026",
+      checkedOn: "Dezember 2026",
       links: [
-        { label: "YoLink-Hub mit zwei Temperatur- und Feuchtesensoren (59,99 US$)" },
-        { label: "YoLink YS8003 Produktsupport (Anleitungen und Datenblätter)" },
+        {
+          label: "YoLink-Ratgeber Temperatursensoren (Kit- und Modellpreise)",
+        },
+        {
+          label: "YoLink-YS8003-Support (Handbücher)",
+        },
+        {
+          label: "YoLink und Home Assistant",
+        },
       ],
     },
   },
