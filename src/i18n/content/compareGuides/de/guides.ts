@@ -205,133 +205,244 @@ export default {
   },
   nest: {
     title: "ProbeHarbor vs. Nest Thermostat",
-    seoTitle: "Nest-Thermostat vs. Frostsensor für die Garage",
-    headline: "ProbeHarbor vs. ein Nest Thermostat zum Frostschutz in unbeheizten Räumen",
+    seoTitle: "Nest-Thermostat-Frostalarm vs DIY-Fühler in der Garage",
+    headline: "Nest-Sicherheitstemperatur vs DIY-Frostfühler in der Garage",
     description:
-      "Ein Nest-Thermostat bekommt aus einer unbeheizten Garage kein Signal. ProbeHarbor misst dort und kann deinen Nest-Wert bei Frostalarmen anzeigen.",
+      "Die Nest-Sicherheitstemperatur schützt das beheizte Haus. Für eine unbeheizte Garage baust du einen ESP32-Fühler für 25 $. Abdeckung, Schritte, Grenzen.",
     summary:
-      "Nest steuert deine Heizung hervorragend und meldet die Temperatur dort, wo es (oder ein Nest Temperature Sensor) installiert ist, also fast nie in der Garage, im Kriechkeller oder in der Werkstatt, wo Leitungen tatsächlich einfrieren. ProbeHarbor überwacht diesen Raum direkt und holt, wenn du dein Nest-Konto verbindest, dessen Messwert und Heizstatus als Kontext in jeden Frostalarm.",
-    lede: "Nest macht eine Sache sehr gut: die Heizung steuern und die Temperatur des Raums verfolgen, in dem es hängt. Eine unbeheizte Garage, ein Kriechkeller oder eine Werkstatt ist bewusst nicht klimatisiert, also hat Nest von dort überhaupt keinen Messwert, und es gibt nichts, worauf es reagieren könnte. ProbeHarbor setzt einen eigenen Fühler in diesen Raum, und wenn du dein Nest-Konto verbindest (Pro), zeigt jeder Frostalarm die Innentemperatur deines Hauses und ob gerade geheizt wird. So siehst du auf einen Blick, ob die Kälte normal ist (Garage unbeheizt, Haus in Ordnung) oder ob wirklich etwas nicht stimmt.",
+      "Die Heiz-Sicherheitstemperatur von Nest ist standardmäßig an: Wird es im Haus zu kalt, schaltet Nest die Heizung ein und benachrichtigt dein Handy. Eine Garage unter dem Gefrierpunkt kann sie nicht überwachen. Ein ESP32-Fühler für 25 $ schon, und mit Pro fügt ProbeHarbor jedem Frostalarm den Nest-Messwert hinzu.",
+    lede: "Ein Nest-Thermostat schützt den beheizten Teil des Hauses bereits. Seine Heiz-Sicherheitstemperatur ist standardmäßig aktiv: Kühlt das Haus bis dahin ab, schaltet Nest die Heizung ein, auch wenn das Thermostat auf Aus steht, und schickt eine Benachrichtigung an dein Handy. Nicht überwachen kann es eine unbeheizte Garage, einen Kriechkeller oder eine Werkstatt. Nest-Temperatursensoren sind für 0 °C bis 40 °C und nur für Innenräume ausgelegt, und laut Google wird die Benachrichtigung nicht gesendet, solange dein WLAN ausgefallen ist. Die DIY-Lösung ist ein ESP32 mit wasserdichtem Fühler am Garagenrohr, etwa 25 $ an Teilen, der an ProbeHarbor meldet. Lass die Sicherheitstemperatur in jedem Fall an: Sie ist es, die die Heizung einschaltet.",
     whenProbeHarbor: [
-      "Du hast eine Garage, einen Kriechkeller, Keller oder eine Werkstatt außerhalb des Nest-Heizkreises",
-      "Du willst einen Alarm aus genau dem unbeheizten Raum, keine Schätzung über das Thermostat",
-      "Du nutzt schon Nest und willst dessen Wert neben Frostalarmen sehen, statt es zu ersetzen",
+      "Du hast eine Garage, einen Kriechkeller oder eine Werkstatt außerhalb des beheizten Bereichs, wo Nest keinen dafür ausgelegten Sensor hat",
+      "Du willst einen Alarm direkt vom Rohr, per E-Mail, Chat-App oder SMS, nicht nur eine Handy-Benachrichtigung",
+      "Du willst erfahren, wenn der Fühler verstummt, auch wenn das WLAN zu Hause ausgefallen ist",
+      "Du hast schon Nest und willst seinen Messwert neben jedem Frostalarm",
     ],
     whenOther: [
-      "Du brauchst nur die Temperatur der von Nest beheizten Wohnräume",
-      "Du willst Heiz- und Kühlzeiten steuern, nicht nur einen kalten Raum überwachen",
-      "Du hast keinen separaten unbeheizten Raum, der einen eigenen Fühler braucht",
+      "Alle Rohre liegen im beheizten Haus: Die Sicherheitstemperatur schaltet die Heizung schon ein und benachrichtigt dein Handy, ohne Mehrkosten",
+      "Der Raum, den du überwachen willst, bleibt über null und liegt höchstens etwa 15 Meter vom Thermostat entfernt, sodass ein Nest-Temperatursensor ihn abdecken kann",
+      "Eine Handy-Benachrichtigung reicht dir, du brauchst keine Alarme per E-Mail, Chat oder SMS",
+      "Du willst etwas, das die Heizung einschaltet, nicht nur einen Alarm",
+    ],
+    diySteps: [
+      'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile. Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta).',
+      "Befestige den Fühler am kältesten Rohr in Garage oder Kriechkeller und versorge das Board an einem trockenen Ort über ein USB-Netzteil.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein. Er wird von den ProbeHarbor-Servern gesendet, wenn der Fühler nicht mehr meldet, und erreicht dein Handy deshalb auch bei ausgefallenem Heim-WLAN.",
+      "Verbinde mit Pro dein Nest unter Dashboard → Devices → Thermostat. Jeder Frostalarm enthält dann eine Zeile mit Temperatur, Sollwert und Heizmodus des Hausthermostats, damit du eine kalte Garage von einem Heizungsausfall unterscheiden kannst.",
+      "Lass die Heiz-Sicherheitstemperatur von Nest an. ProbeHarbor alarmiert nur; die Heizung schaltet Nest ein.",
+    ],
+    limitations: [
+      "ProbeHarbor kann die Heizung nicht einschalten. Es sagt dir Bescheid; Nest handelt.",
+      "Die Nest-Verbindung liest nur das Thermostat. Googles Device Access stellt Nest-Temperatursensoren nicht bereit.",
+      "Nest-Verbindung und SMS-Alarme gibt es mit Pro. E-Mail- und Chat-Alarme für den Fühler sind kostenlos.",
+      "Das Board braucht USB-Strom. Bei Stromausfall meldet es nicht mehr; ProbeHarbor schickt den Ausfallalarm, aber Messwerte gibt es erst wieder mit Strom, außer du ergänzt eine USB-Powerbank.",
+      "Du baust und platzierst den Fühler selbst; ein Nest wird einmal installiert.",
     ],
     rows: [
       {
         capability: "Hauptaufgabe",
-        probeharbor: "Frost-/Lecküberwachung für jeden Raum",
-        other: "Heizungs- und Klimasteuerung für beheizte Räume",
+        probeharbor: "Frost- und Leckalarme für jeden Raum",
+        other: "Heizungs- und Kühlsteuerung für das Haus",
       },
       {
-        capability: "Erfasst eine unbeheizte Garage / einen Kriechkeller",
-        probeharbor: "Ja: eigener Fühler",
-        other: "Nein: unbeheizte Räume liegen außerhalb des Kreises",
+        capability: "Alarm bei niedriger Temperatur",
+        probeharbor: "Deine Schwelle, per E-Mail, Push oder Chat-App; SMS mit Pro",
+        other:
+          "Sicherheitstemperatur: schaltet die Heizung ein und benachrichtigt das Handy; standardmäßig an",
       },
       {
-        capability: "Frost-/Leckalarme (SMS, Push, E-Mail)",
-        probeharbor: "Ja, plus Countdown der Reststunden bis zum Frost",
-        other: "Nein",
+        capability: "Unbeheizte Garage unter null",
+        probeharbor: "Wasserdichter Fühler für −55 °C bis 125 °C",
+        other: "Nest-Temperatursensor: 0–40 °C, nur innen",
       },
       {
-        capability: "Zeigt Thermostatwert bei Frostalarmen",
-        probeharbor: "Ja, wenn verbunden (Pro)",
-        other: "Entfällt",
+        capability: "Alarm bei ausgefallenem Heim-WLAN",
+        probeharbor: "Ausfallalarm aus der Cloud, wenn der Fühler verstummt",
+        other: "Nein; laut Google wird die Benachrichtigung nicht gesendet",
       },
-      { capability: "Steuert Heizzeiten", probeharbor: "Nein", other: "Ja" },
       {
-        capability: "Ergänzen sich die beiden?",
-        probeharbor: "Ja: verbinde beide",
-        other: "Ja: verbinde beide",
+        capability: "Schaltet die Heizung ein",
+        probeharbor: "Nein",
+        other: "Ja, auch wenn auf Aus",
+      },
+      {
+        capability: "Leckerkennung",
+        probeharbor: "Ja, Leckkontakte",
+        other: "Nicht angegeben",
+      },
+      {
+        capability: "Thermostatwert im Frostalarm",
+        probeharbor: "Ja mit Pro: Temperatur, Sollwert, Modus",
+        other: "N/A",
+      },
+      {
+        capability: "Entwickler-API",
+        probeharbor: "HTTP-Ingest in jedem Tarif; API-Schlüssel mit Pro",
+        other: "Device Access: einmalig 5 $; Sensoren nicht verfügbar",
       },
     ],
     faqs: [
       {
-        question: "Sieht Nest meine unbeheizte Garage?",
+        question: "Sendet ein Nest-Thermostat Frostalarme?",
         answer:
-          "Meist nicht. Nest meldet den beheizten Raum, in dem es (oder ein Nest Temperature Sensor) installiert ist. Unbeheizte Garagen und Kriechkeller liegen außerhalb dieses Kreises.",
+          "Ja, für das Haus. Die Heiz-Sicherheitstemperatur ist standardmäßig an: Kühlt das Haus bis dahin ab, schaltet Nest die Heizung ein, auch auf Aus, und schickt eine Benachrichtigung an dein Handy. Gemessen wird dort, wo das Thermostat oder ein Nest-Temperatursensor sitzt, nicht in einer unbeheizten Garage.",
       },
       {
-        question: "Kann ProbeHarbor Nest-Werte anzeigen?",
+        question: "Kann ich einen Nest-Temperatursensor in die Garage legen?",
         answer:
-          "Ja, in Pro, wenn Nest per OAuth verbunden ist: Frostalarme und Overview können Innentemperatur und Heizstatus des Hauses neben deinem Garagenfühler zeigen.",
+          "Google gibt ihn für 0 °C bis 40 °C und nur für Innenräume an, mit etwa 15 Metern Bluetooth-Reichweite; eine Garage mit Frost liegt also außerhalb seiner Spezifikation. Außerdem heizt Nest bei einem aktiven Sensor das Haus nach dessen Temperatur, und das willst du bei einer Garage nicht.",
       },
       {
-        question: "Sollte ich Nest durch ProbeHarbor ersetzen?",
+        question: "Warnt mich Nest, wenn das WLAN ausfällt?",
         answer:
-          "Nein. Nest steuert die Heizung; ProbeHarbor überwacht unbeheizte Räume. Verbinde beide, wenn du Thermostatkontext in Frostalarmen willst.",
+          "Laut Google bekommst du keine Benachrichtigung, wenn dein WLAN beim Erreichen der Sicherheitstemperatur ausgefallen ist; das Thermostat heizt aber weiter. Der Ausfallalarm von ProbeHarbor wird von dessen Servern gesendet, wenn ein Fühler nicht mehr meldet, und erreicht dein Handy über mobile Daten.",
+      },
+      {
+        question: "Kann ProbeHarbor meinen Nest-Messwert anzeigen?",
+        answer:
+          "Ja, mit Pro. Verbinde Nest, dann enthält jeder Frostalarm Temperatur, Sollwert und Heizmodus des Hausthermostats. Googles Device Access stellt Nest-Temperatursensoren nicht bereit, daher erscheint nur der Messwert des Thermostats selbst.",
       },
     ],
+    sources: {
+      checkedOn: "Dezember 2026",
+      links: [
+        {
+          label: "Google Nest: Sicherheitstemperaturen",
+        },
+        {
+          label: "Google Home: Nest-Benachrichtigungseinstellungen",
+        },
+        {
+          label: "Google Home: Nest-Temperatursensor",
+        },
+        {
+          label: "Technische Daten des Nest-Temperatursensors",
+        },
+        {
+          label: "Device Access: unterstützte Geräte",
+        },
+        {
+          label: "Device Access: Registrierungsgebühr",
+        },
+      ],
+    },
   },
   ecobee: {
     title: "ProbeHarbor vs. Ecobee Thermostat",
-    seoTitle: "Ecobee-Thermostat vs. Frostsensor für die Garage",
-    headline: "ProbeHarbor vs. ein Ecobee Thermostat zum Frostschutz in unbeheizten Räumen",
+    seoTitle: "ecobee-Kältealarm vs DIY-Frostfühler in der Garage",
+    headline: "ecobee-Alarme bei niedriger Temperatur vs DIY-Frostfühler in der Garage",
     description:
-      "Ein Ecobee-Thermostat bekommt aus einer unbeheizten Garage kein Signal. ProbeHarbor misst dort und kann deinen Ecobee-Wert bei Frostalarmen anzeigen.",
+      "ecobee warnt bei Kälte im Haus und in Räumen mit SmartSensor. Für eine unbeheizte Garage baust du einen ESP32-Fühler für 25 $. Abdeckung, Schritte, Grenzen.",
     summary:
-      "Ecobee steuert deine Heizung hervorragend und meldet die Temperatur dort, wo es (oder ein Ecobee SmartSensor) installiert ist, also fast nie in der Garage, im Kriechkeller oder in der Werkstatt, wo Leitungen tatsächlich einfrieren. ProbeHarbor überwacht diesen Raum direkt und holt, wenn du dein Ecobee-Konto verbindest, dessen Messwert und Heizstatus als Kontext in jeden Frostalarm.",
-    lede: "Ecobee macht eine Sache sehr gut: die Heizung steuern und die Temperatur des Raums verfolgen, in dem es hängt. Eine unbeheizte Garage, ein Kriechkeller oder eine Werkstatt ist bewusst nicht klimatisiert, also hat Ecobee von dort überhaupt keinen Messwert, und es gibt nichts, worauf es reagieren könnte. ProbeHarbor setzt einen eigenen Fühler in diesen Raum, und wenn du dein Ecobee-Konto verbindest (Pro), zeigt jeder Frostalarm die Innentemperatur deines Hauses und ob gerade geheizt wird. So siehst du auf einen Blick, ob die Kälte normal ist (Garage unbeheizt, Haus in Ordnung) oder ob wirklich etwas nicht stimmt.",
+      "ecobee-Thermostate haben einen Alarm bei niedriger Temperatur, und SmartSensors bringen Messwerte aus anderen Innenräumen bis 18 Meter Entfernung. Keins davon ist für eine Garage mit Frost gedacht. Ein ESP32-Fühler für 25 $ schon, und ProbeHarbor kann den ecobee-Messwert daneben anzeigen.",
+    lede: "Ein ecobee deckt das Haus besser ab, als viele denken. In den Einstellungen gibt es einen Alarm bei niedriger Temperatur mit frei wählbarer Schwelle, und laut ecobee meldet die App plötzliche Temperaturstürze, durch die Rohre einfrieren oder platzen könnten. SmartSensors liefern Temperatur und Anwesenheit aus anderen Räumen, bis 18 Meter entfernt über 915-MHz-Funk. Sie sind aber nur für Innenräume gedacht, und ecobee veröffentlicht keinen Betriebsbereich für kalte Räume. Für eine freistehende Garage, einen Kriechkeller oder eine Werkstatt unter null ist die DIY-Lösung ein ESP32 mit wasserdichtem Fühler am Rohr, etwa 25 $ an Teilen, der an ProbeHarbor meldet.",
     whenProbeHarbor: [
-      "Du hast eine Garage, einen Kriechkeller, Keller oder eine Werkstatt außerhalb des Ecobee-Heizkreises",
-      "Du willst einen Alarm aus genau dem unbeheizten Raum, keine Schätzung über das Thermostat",
-      "Du nutzt schon Ecobee und willst dessen Wert neben Frostalarmen sehen, statt es zu ersetzen",
+      "Du hast eine freistehende Garage, einen Kriechkeller oder eine Werkstatt unter null, wofür SmartSensors nicht ausgelegt sind",
+      "Du willst den Messwert am Rohr, nicht die Raumluft",
+      "Du willst Alarme per E-Mail, Chat-App oder SMS, dazu einen Alarm, wenn der Fühler verstummt",
+      "Du willst Leckkontakte und Frostalarme im selben Konto",
     ],
     whenOther: [
-      "Du brauchst nur die Temperatur der von Ecobee beheizten Wohnräume",
-      "Du willst Heiz- und Kühlzeiten steuern, nicht nur einen kalten Raum überwachen",
-      "Du hast keinen separaten unbeheizten Raum, der einen eigenen Fühler braucht",
+      "Du willst einen Alarm bei niedriger Temperatur für das Haus selbst: Den deckt der Kältealarm des ecobee ab",
+      "Die Räume, um die du dir Sorgen machst, sind beheizt und höchstens 18 Meter vom Thermostat entfernt, sodass SmartSensors sie abdecken, mit Anwesenheitserkennung als Bonus",
+      "Du nutzt schon ecobee Smart Security mit Türsensoren und willst alles in einer App (Tarife ab 5 $ im Monat)",
+      "Du willst etwas, das die Heizung steuert, nicht nur einen Alarm",
+    ],
+    diySteps: [
+      'Kauf einen ESP32, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $; das <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile. Installiere die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta).',
+      "Befestige den Fühler am kältesten Rohr in Garage oder Kriechkeller: die Aufgabe, die SmartSensors nur für Innenräume nicht übernehmen können.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein, den die ProbeHarbor-Server senden, wenn der Fühler nicht mehr meldet.",
+      'Um das Haus neben der Garage zu sehen, verbinde ecobee unter Dashboard → Devices → Thermostat (Pro), wo diese Option angeboten wird. ecobee nimmt keine neuen Entwickler-Registrierungen an; wenn dein ecobee schon an Home Assistant meldet, kannst du stattdessen seinen Messwert mit <code>thermaltrace.push</code> senden (siehe <a class="text-link" href="/integrations/home-assistant#push">Home-Assistant-Anleitung</a>) und ihn im selben Tab als Innenreferenz wählen.',
+      "Lass den Kältealarm des ecobee für das Haus an.",
+    ],
+    limitations: [
+      "ProbeHarbor steuert deine Heizung nicht; das macht der ecobee.",
+      "ecobee nimmt keine neuen Entwickler-Registrierungen an, daher wird eine direkte ecobee-Verbindung eventuell nicht angeboten; der Weg über Home Assistant ist die Alternative.",
+      "Bei direkter Verbindung liest ProbeHarbor Temperatur, Sollwert und Modus, die das Thermostat meldet, nicht jeden SmartSensor einzeln.",
+      "Das Board braucht USB-Strom. Bei Stromausfall meldet es nicht mehr; ProbeHarbor schickt den Ausfallalarm, aber Messwerte gibt es erst wieder mit Strom, außer du ergänzt eine USB-Powerbank.",
+      "Du baust und platzierst den Fühler selbst; SmartSensors koppeln sich direkt mit dem Thermostat.",
     ],
     rows: [
       {
         capability: "Hauptaufgabe",
-        probeharbor: "Frost-/Lecküberwachung für jeden Raum",
-        other: "Heizungs- und Klimasteuerung für beheizte Räume",
+        probeharbor: "Frost- und Leckalarme für jeden Raum",
+        other: "Heizungs- und Kühlsteuerung für das Haus",
       },
       {
-        capability: "Erfasst eine unbeheizte Garage / einen Kriechkeller",
-        probeharbor: "Ja: eigener Fühler",
-        other: "Nein: unbeheizte Räume liegen außerhalb des Kreises",
+        capability: "Alarm bei niedriger Temperatur",
+        probeharbor: "Deine Schwelle, per E-Mail, Push oder Chat-App; SMS mit Pro",
+        other: "Einstellbarer Kältealarm; App warnt bei plötzlichen Temperaturstürzen",
       },
       {
-        capability: "Frost-/Leckalarme (SMS, Push, E-Mail)",
-        probeharbor: "Ja, plus Countdown der Reststunden bis zum Frost",
-        other: "Nein",
+        capability: "Externe Sensoren",
+        probeharbor: "Wasserdichte Fühler für −55 °C bis 125 °C, überall mit WLAN",
+        other: "SmartSensor: 915 MHz, bis 18 m, nur innen",
       },
       {
-        capability: "Zeigt Thermostatwert bei Frostalarmen",
-        probeharbor: "Ja, wenn verbunden (Pro)",
-        other: "Entfällt",
+        capability: "Anwesenheitserkennung",
+        probeharbor: "Nein",
+        other: "Ja, in SmartSensors",
       },
-      { capability: "Steuert Heizzeiten", probeharbor: "Nein", other: "Ja" },
       {
-        capability: "Ergänzen sich die beiden?",
-        probeharbor: "Ja: verbinde beide",
-        other: "Ja: verbinde beide",
+        capability: "Steuert die Heizung",
+        probeharbor: "Nein",
+        other: "Ja",
+      },
+      {
+        capability: "Leckerkennung",
+        probeharbor: "Ja, Leckkontakte",
+        other: "Nicht angegeben",
+      },
+      {
+        capability: "Thermostatwert im Frostalarm",
+        probeharbor: "Mit Pro, wo die ecobee-Verbindung angeboten wird",
+        other: "N/A",
+      },
+      {
+        capability: "Entwickler-API",
+        probeharbor: "HTTP-Ingest in jedem Tarif; API-Schlüssel mit Pro",
+        other: "Keine neuen Entwickler-Registrierungen",
       },
     ],
     faqs: [
       {
-        question: "Sieht Ecobee meine unbeheizte Garage?",
+        question: "Sendet ein ecobee Frostalarme?",
         answer:
-          "Meist nicht. Ecobee meldet die beheizten Wohnräume (oder SmartSensors in diesem Kreis), standardmäßig aber keine freistehende Garage und keinen Kriechkeller.",
+          "Für das Haus, ja. In den ecobee-Einstellungen gibt es einen Alarm bei niedriger Temperatur mit einstellbarer Schwelle, und laut ecobee meldet die App plötzliche Temperaturstürze, durch die Rohre einfrieren könnten. Eine unbeheizte Garage sieht er nur mit einem Sensor dort, und SmartSensors sind nur für Innenräume gedacht.",
       },
       {
-        question: "Kann ProbeHarbor Ecobee-Werte anzeigen?",
+        question: "Kann ich einen ecobee SmartSensor in die Garage legen?",
         answer:
-          "Ja, in Pro, wenn Ecobee-OAuth verfügbar und verbunden ist. Ist die Entwickleranmeldung bei Ecobee geschlossen, nutze stattdessen Home Assistant → Datenversand → Innenreferenz.",
+          "Laut ecobee sind SmartSensors nur für Innenräume gedacht und sollen höchstens 18 Meter vom Thermostat entfernt sein. ecobee nennt einen Lagerbereich (−35 °C bis 45 °C), aber keinen Betriebsbereich; eine Garage mit Frost liegt also außerhalb dessen, was ecobee dokumentiert.",
       },
       {
-        question: "Sollte ich Ecobee durch ProbeHarbor ersetzen?",
+        question: "Kann ProbeHarbor meinen ecobee-Messwert anzeigen?",
         answer:
-          "Nein. Ecobee steuert die Heizung; ProbeHarbor überwacht unbeheizte Räume. Die beiden ergänzen sich.",
+          "Mit Pro, wo die ecobee-Verbindung angeboten wird: Jeder Frostalarm enthält dann Temperatur, Sollwert und Heizmodus des Thermostats. ecobee nimmt keine neuen Entwickler-Registrierungen an; die Alternative ist, den Messwert aus Home Assistant zu senden und als Innenreferenz festzulegen.",
+      },
+      {
+        question: "Soll ich meinen ecobee durch ProbeHarbor ersetzen?",
+        answer:
+          "Nein. Der ecobee steuert deine Heizung und überwacht das Haus; ProbeHarbor überwacht den unbeheizten Raum. Nutze beide.",
       },
     ],
+    sources: {
+      checkedOn: "Dezember 2026",
+      links: [
+        {
+          label: "ecobee SmartSensor (Reichweite, Funk, Alarme)",
+        },
+        {
+          label: "ecobee-API: Thermostat-Einstellungen (Kältealarm)",
+        },
+        {
+          label: "ecobee für Entwickler (Registrierungsstatus)",
+        },
+        {
+          label: "ecobee-Smart-Security-Tarife",
+        },
+      ],
+    },
   },
   tempstick: {
     title: "ProbeHarbor vs. TempStick",

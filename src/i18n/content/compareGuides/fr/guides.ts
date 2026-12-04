@@ -205,133 +205,244 @@ export default {
   },
   nest: {
     title: "ProbeHarbor vs thermostat Nest",
-    seoTitle: "Thermostat Nest ou capteur de gel pour le garage",
-    headline: "ProbeHarbor vs un thermostat Nest pour protéger du gel les locaux non chauffés",
+    seoTitle: "Alertes gel du thermostat Nest vs une sonde DIY au garage",
+    headline: "Température de sécurité Nest vs une sonde antigel DIY au garage",
     description:
-      "Un thermostat Nest ne reçoit aucun signal d’un garage non chauffé. ProbeHarbor surveille ce local et peut afficher la mesure du Nest dans les alertes gel.",
+      "La température de sécurité Nest protège la maison chauffée. Pour un garage non chauffé, construisez une sonde ESP32 à 25 $. Couverture, étapes et limites.",
     summary:
-      "Nest excelle à piloter votre chauffage et à indiquer la température là où il est installé (lui ou un Nest Temperature Sensor) : presque jamais le garage, le vide sanitaire ou l’atelier où les canalisations gèlent vraiment. ProbeHarbor surveille directement ce local et, si vous connectez votre compte Nest, ajoute sa mesure et l’état du chauffage à chaque alerte gel pour donner du contexte.",
-    lede: "Nest fait très bien une chose : piloter la chaudière et suivre la température de la pièce où il se trouve. Un garage, un vide sanitaire ou un atelier non chauffé n’est pas climatisé par définition, donc Nest n’en a aucune mesure : il n’y a rien sur quoi alerter. ProbeHarbor place une sonde dédiée dans ce local et, si vous connectez votre compte Nest (Pro), chaque alerte gel affiche la température intérieure de la maison et indique si le chauffage tourne, pour savoir d’un coup d’œil si le froid est normal (le garage n’est pas chauffé, la maison va bien) ou si quelque chose ne va vraiment pas.",
+      "La température de sécurité de chauffage de Nest, activée par défaut, rallume le chauffage et prévient votre téléphone quand la maison devient trop froide. Elle ne peut pas surveiller un garage qui passe sous zéro. Une sonde ESP32 à 25 $ le peut, et sur Pro ProbeHarbor ajoute la mesure de votre Nest à chaque alerte gel.",
+    lede: "Un thermostat Nest protège déjà la partie chauffée de la maison. Sa température de sécurité de chauffage est activée par défaut : quand la maison descend jusqu’à elle, Nest rallume le chauffage, même si le thermostat est sur Arrêt, et envoie une notification à votre téléphone. Ce qu’il ne peut pas surveiller, c’est un garage, un vide sanitaire ou un atelier non chauffé. Les capteurs de température Nest sont prévus pour 0 °C à 40 °C, en intérieur uniquement, et Google indique que la notification n’est pas envoyée si votre Wi‑Fi est coupé. La réponse DIY : un ESP32 avec une sonde étanche sur le tuyau du garage, environ 25 $ de pièces, qui envoie à ProbeHarbor. Gardez la température de sécurité activée dans tous les cas : c’est elle qui rallume le chauffage.",
     whenProbeHarbor: [
-      "Vous avez un garage, un vide sanitaire, un sous-sol ou un atelier hors du circuit de chauffage de Nest",
-      "Vous voulez une alerte provenant du local non chauffé lui-même, pas une déduction à partir du thermostat",
-      "Vous utilisez déjà Nest et voulez voir sa mesure à côté des alertes gel, pas le remplacer",
+      "Vous avez un garage, un vide sanitaire ou un atelier hors de la zone chauffée, où Nest n’a aucun capteur prévu pour ça",
+      "Vous voulez une alerte venant du tuyau lui-même, par e-mail, messagerie ou SMS, pas seulement une notification sur le téléphone",
+      "Vous voulez être prévenu quand la sonde se tait, même si le Wi‑Fi de la maison est coupé",
+      "Vous avez déjà un Nest et voulez sa mesure à côté de chaque alerte gel",
     ],
     whenOther: [
-      "Il vous faut seulement la température des pièces de vie chauffées par Nest",
-      "Vous voulez piloter les horaires de chauffage et de climatisation, pas seulement surveiller un local froid",
-      "Vous n’avez pas de local séparé non chauffé qui nécessite sa propre sonde",
+      "Tous vos tuyaux sont dans la maison chauffée : la température de sécurité rallume déjà le chauffage et prévient votre téléphone, sans surcoût",
+      "La pièce à surveiller reste au-dessus de zéro et se trouve à moins d’une quinzaine de mètres du thermostat, donc un capteur de température Nest peut la couvrir",
+      "Une notification sur le téléphone vous suffit et vous n’avez pas besoin d’alertes par e-mail, messagerie ou SMS",
+      "Vous voulez quelque chose qui rallume le chauffage, pas seulement une alarme",
+    ],
+    diySteps: [
+      'Achetez un ESP32, une sonde DS18B20 étanche et une résistance de 4,7 kΩ, environ 25 $ au total ; le <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 antigel</a> donne la liste exacte. Installez le firmware depuis Chrome ou Edge avec le <a class="text-link" href="/flash">flasheur web</a> (bêta).',
+      "Fixez la sonde sur le tuyau le plus froid du garage ou du vide sanitaire et alimentez la carte avec un chargeur USB dans un endroit sec.",
+      "Dans Dashboard → Alerts, réglez un seuil de gel entre 34 °F et 38 °F (1–3 °C) et activez l’alerte de coupure. Elle part des serveurs de ProbeHarbor quand la sonde cesse d’envoyer, donc elle atteint votre téléphone même si le Wi‑Fi de la maison est coupé.",
+      "Sur Pro, connectez Nest dans Dashboard → Devices → Thermostat. Chaque alerte gel ajoute alors une ligne avec la température, la consigne et le mode de chauffage du thermostat de la maison, pour distinguer un garage froid d’une panne de chauffage.",
+      "Laissez la température de sécurité de chauffage de Nest activée. ProbeHarbor ne fait qu’alerter ; c’est Nest qui rallume le chauffage.",
+    ],
+    limitations: [
+      "ProbeHarbor ne peut pas rallumer le chauffage. Il vous prévient ; Nest agit.",
+      "La connexion Nest ne lit que le thermostat. Device Access de Google ne donne pas accès aux capteurs de température Nest.",
+      "La connexion Nest et les alertes SMS sont sur Pro. Les alertes de la sonde par e-mail et messagerie sont gratuites.",
+      "La carte a besoin d’une alimentation USB. En cas de coupure de courant elle cesse d’envoyer ; ProbeHarbor envoie l’alerte de coupure, mais les mesures s’arrêtent jusqu’au retour du courant sauf si vous ajoutez une batterie USB.",
+      "Vous construisez et placez la sonde vous-même ; un Nest s’installe une fois.",
     ],
     rows: [
       {
         capability: "Rôle principal",
-        probeharbor: "Surveillance gel/fuite de n’importe quel local",
-        other: "Pilotage du chauffage et de la climatisation des pièces chauffées",
+        probeharbor: "Alertes gel et fuite pour tout espace",
+        other: "Pilotage du chauffage et de la climatisation de la maison",
       },
       {
-        capability: "Voit un garage / vide sanitaire non chauffé",
-        probeharbor: "Oui : sonde dédiée",
-        other: "Non : les locaux non chauffés sont hors du circuit",
+        capability: "Alerte de basse température",
+        probeharbor: "Votre seuil, par e-mail, push ou messagerie ; SMS sur Pro",
+        other:
+          "Température de sécurité : rallume le chauffage et prévient le téléphone ; activée par défaut",
       },
       {
-        capability: "Alertes gel/fuite (SMS, push, e-mail)",
-        probeharbor: "Oui, avec le délai restant avant le gel",
-        other: "Non",
+        capability: "Garage non chauffé sous zéro",
+        probeharbor: "Sonde étanche prévue de −55 °C à 125 °C",
+        other: "Capteur de température Nest : 0–40 °C, intérieur uniquement",
       },
       {
-        capability: "Affiche la mesure du thermostat dans les alertes gel",
-        probeharbor: "Oui, si connecté (Pro)",
-        other: "Sans objet",
+        capability: "Alerte quand le Wi‑Fi de la maison est coupé",
+        probeharbor: "Alerte de coupure envoyée depuis le cloud quand la sonde se tait",
+        other: "Non ; Google indique que la notification n’est pas envoyée",
       },
-      { capability: "Pilote les horaires de chauffage", probeharbor: "Non", other: "Oui" },
       {
-        capability: "Complémentaires ?",
-        probeharbor: "Oui : connectez les deux",
-        other: "Oui : connectez les deux",
+        capability: "Rallume le chauffage",
+        probeharbor: "Non",
+        other: "Oui, même sur Arrêt",
+      },
+      {
+        capability: "Détection de fuite",
+        probeharbor: "Oui, détecteurs de fuite",
+        other: "Non mentionné",
+      },
+      {
+        capability: "Mesure du thermostat dans les alertes gel",
+        probeharbor: "Oui sur Pro : température, consigne, mode",
+        other: "N/A",
+      },
+      {
+        capability: "API développeur",
+        probeharbor: "Ingestion HTTP sur toutes les offres ; clés API sur Pro",
+        other: "Device Access : 5 $ une fois ; capteurs non exposés",
       },
     ],
     faqs: [
       {
-        question: "Nest voit-il mon garage non chauffé ?",
+        question: "Un thermostat Nest envoie-t-il des alertes gel ?",
         answer:
-          "En général, non. Nest mesure l’espace chauffé où il est installé (lui ou un Nest Temperature Sensor). Les garages et vides sanitaires non chauffés sont hors de ce circuit.",
+          "Oui, pour la maison. La température de sécurité de chauffage est activée par défaut : quand la maison descend jusqu’à elle, Nest rallume le chauffage, même sur Arrêt, et envoie une notification à votre téléphone. Elle mesure là où se trouvent le thermostat ou un capteur de température Nest, pas dans un garage non chauffé.",
       },
       {
-        question: "ProbeHarbor peut-il afficher les mesures du Nest ?",
+        question: "Puis-je mettre un capteur de température Nest au garage ?",
         answer:
-          "Oui, sur Pro lorsque Nest est connecté via OAuth : les alertes gel et la vue Overview peuvent afficher la température intérieure de la maison et l’état du chauffage à côté de la sonde du garage.",
+          "Google le prévoit pour 0 °C à 40 °C, en intérieur uniquement, avec une portée Bluetooth d’une quinzaine de mètres ; un garage qui gèle sort donc de sa plage. Et quand un capteur est actif, Nest chauffe la maison d’après la température de ce capteur, ce qu’on ne veut pas pour un garage.",
       },
       {
-        question: "Dois-je remplacer Nest par ProbeHarbor ?",
+        question: "Nest me prévient-il si le Wi‑Fi tombe ?",
         answer:
-          "Non. Nest pilote le chauffage ; ProbeHarbor surveille les locaux non chauffés. Connectez les deux si vous voulez le contexte du thermostat dans les alertes gel.",
+          "Google indique que si votre Wi‑Fi est coupé quand la température de sécurité est atteinte, vous ne recevrez pas la notification, même si le thermostat continue de chauffer. L’alerte de coupure de ProbeHarbor part de ses serveurs quand une sonde cesse d’envoyer, donc elle atteint votre téléphone via les données mobiles.",
+      },
+      {
+        question: "ProbeHarbor peut-il afficher la mesure de mon Nest ?",
+        answer:
+          "Oui, sur Pro. Connectez Nest et chaque alerte gel ajoute la température, la consigne et le mode de chauffage du thermostat de la maison. Device Access de Google ne donne pas accès aux capteurs de température Nest, donc seule la mesure du thermostat lui-même apparaît.",
       },
     ],
+    sources: {
+      checkedOn: "décembre 2026",
+      links: [
+        {
+          label: "Google Nest : températures de sécurité",
+        },
+        {
+          label: "Google Home : réglages des notifications Nest",
+        },
+        {
+          label: "Google Home : capteur de température Nest",
+        },
+        {
+          label: "Caractéristiques du capteur de température Nest",
+        },
+        {
+          label: "Device Access : appareils compatibles",
+        },
+        {
+          label: "Device Access : frais d’inscription",
+        },
+      ],
+    },
   },
   ecobee: {
     title: "ProbeHarbor vs thermostat Ecobee",
-    seoTitle: "Thermostat Ecobee ou capteur de gel pour le garage",
-    headline: "ProbeHarbor vs un thermostat Ecobee pour protéger du gel les locaux non chauffés",
+    seoTitle: "Alertes de froid ecobee vs une sonde antigel DIY au garage",
+    headline: "Alertes de basse température ecobee vs une sonde antigel DIY au garage",
     description:
-      "Un thermostat Ecobee ne reçoit aucun signal d’un garage non chauffé. ProbeHarbor surveille ce local et peut afficher la mesure de l’Ecobee dans les alertes.",
+      "ecobee alerte sur le froid dans la maison et les pièces équipées de SmartSensor. Pour un garage non chauffé : une sonde ESP32 à 25 $. Étapes, limites.",
     summary:
-      "Ecobee excelle à piloter votre chauffage et à indiquer la température là où il est installé (lui ou un Ecobee SmartSensor) : presque jamais le garage, le vide sanitaire ou l’atelier où les canalisations gèlent vraiment. ProbeHarbor surveille directement ce local et, si vous connectez votre compte Ecobee, ajoute sa mesure et l’état du chauffage à chaque alerte gel pour donner du contexte.",
-    lede: "Ecobee fait très bien une chose : piloter la chaudière et suivre la température de la pièce où il se trouve. Un garage, un vide sanitaire ou un atelier non chauffé n’est pas climatisé par définition, donc Ecobee n’en a aucune mesure : il n’y a rien sur quoi alerter. ProbeHarbor place une sonde dédiée dans ce local et, si vous connectez votre compte Ecobee (Pro), chaque alerte gel affiche la température intérieure de la maison et indique si le chauffage tourne, pour savoir d’un coup d’œil si le froid est normal (le garage n’est pas chauffé, la maison va bien) ou si quelque chose ne va vraiment pas.",
+      "Les thermostats ecobee ont une alerte de basse température, et les SmartSensor étendent les mesures à d’autres pièces intérieures à moins de 18 mètres. Aucun n’est prévu pour un garage qui gèle. Une sonde ESP32 à 25 $ l’est, et ProbeHarbor peut afficher la mesure de l’ecobee à côté.",
+    lede: "Un ecobee couvre la maison mieux qu’on ne le pense. Ses réglages comprennent une alerte de basse température au seuil de votre choix, et ecobee indique que son appli vous prévient des chutes brusques de température qui pourraient geler ou faire éclater des tuyaux. Les SmartSensor ajoutent température et présence dans d’autres pièces, jusqu’à 18 mètres par radio 915 MHz. Ils sont toutefois réservés à l’intérieur, et ecobee ne publie aucune plage de fonctionnement pour les espaces froids. Pour un garage détaché, un vide sanitaire ou un atelier qui passe sous zéro, la réponse DIY est un ESP32 avec une sonde étanche sur le tuyau, environ 25 $ de pièces, qui envoie à ProbeHarbor.",
     whenProbeHarbor: [
-      "Vous avez un garage, un vide sanitaire, un sous-sol ou un atelier hors du circuit de chauffage d’Ecobee",
-      "Vous voulez une alerte provenant du local non chauffé lui-même, pas une déduction à partir du thermostat",
-      "Vous utilisez déjà Ecobee et voulez voir sa mesure à côté des alertes gel, pas le remplacer",
+      "Vous avez un garage détaché, un vide sanitaire ou un atelier qui passe sous zéro, là où les SmartSensor ne sont pas prévus pour aller",
+      "Vous voulez la mesure sur le tuyau, pas celle de l’air d’une pièce",
+      "Vous voulez des alertes par e-mail, messagerie ou SMS, plus une alerte quand la sonde se tait",
+      "Vous voulez des détecteurs de fuite et des alertes gel sur le même compte",
     ],
     whenOther: [
-      "Il vous faut seulement la température des pièces de vie chauffées par Ecobee",
-      "Vous voulez piloter les horaires de chauffage et de climatisation, pas seulement surveiller un local froid",
-      "Vous n’avez pas de local séparé non chauffé qui nécessite sa propre sonde",
+      "Vous voulez une alerte de basse température pour la maison elle-même : l’alerte de basse température de l’ecobee s’en charge",
+      "Les pièces qui vous inquiètent sont chauffées et à moins de 18 mètres du thermostat, donc les SmartSensor peuvent les couvrir, avec la détection de présence en prime",
+      "Vous utilisez déjà ecobee Smart Security avec des capteurs de porte et voulez tout dans une seule appli (offres à partir de 5 $ par mois)",
+      "Vous voulez quelque chose qui pilote le chauffage, pas seulement une alarme",
+    ],
+    diySteps: [
+      'Achetez un ESP32, une sonde DS18B20 étanche et une résistance de 4,7 kΩ, environ 25 $ au total ; le <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 antigel</a> donne la liste exacte. Installez le firmware depuis Chrome ou Edge avec le <a class="text-link" href="/flash">flasheur web</a> (bêta).',
+      "Fixez la sonde sur le tuyau le plus froid du garage ou du vide sanitaire : le travail que les SmartSensor, réservés à l’intérieur, ne peuvent pas faire.",
+      "Dans Dashboard → Alerts, réglez un seuil de gel entre 34 °F et 38 °F (1–3 °C) et activez l’alerte de coupure, envoyée par les serveurs de ProbeHarbor quand la sonde cesse d’envoyer.",
+      'Pour voir la maison à côté du garage, connectez ecobee dans Dashboard → Devices → Thermostat (Pro) là où cette option est proposée. ecobee n’accepte plus de nouvelles inscriptions de développeurs ; si votre ecobee remonte déjà dans Home Assistant, vous pouvez plutôt envoyer sa mesure avec <code>thermaltrace.push</code> (voir le <a class="text-link" href="/integrations/home-assistant#push">guide Home Assistant</a>) et la choisir comme référence intérieure dans le même onglet.',
+      "Gardez activée l’alerte de basse température de l’ecobee pour la maison.",
+    ],
+    limitations: [
+      "ProbeHarbor ne pilote pas votre chauffage ; l’ecobee, si.",
+      "ecobee n’accepte plus de nouvelles inscriptions de développeurs, donc une connexion directe à ecobee peut ne pas être proposée ; la voie Home Assistant sert de solution de repli.",
+      "Avec une connexion directe, ProbeHarbor lit la température, la consigne et le mode rapportés par le thermostat, pas chaque SmartSensor séparément.",
+      "La carte a besoin d’une alimentation USB. En cas de coupure de courant elle cesse d’envoyer ; ProbeHarbor envoie l’alerte de coupure, mais les mesures s’arrêtent jusqu’au retour du courant sauf si vous ajoutez une batterie USB.",
+      "Vous construisez et placez la sonde vous-même ; les SmartSensor s’appairent au thermostat directement.",
     ],
     rows: [
       {
         capability: "Rôle principal",
-        probeharbor: "Surveillance gel/fuite de n’importe quel local",
-        other: "Pilotage du chauffage et de la climatisation des pièces chauffées",
+        probeharbor: "Alertes gel et fuite pour tout espace",
+        other: "Pilotage du chauffage et de la climatisation de la maison",
       },
       {
-        capability: "Voit un garage / vide sanitaire non chauffé",
-        probeharbor: "Oui : sonde dédiée",
-        other: "Non : les locaux non chauffés sont hors du circuit",
+        capability: "Alerte de basse température",
+        probeharbor: "Votre seuil, par e-mail, push ou messagerie ; SMS sur Pro",
+        other: "Alerte de basse température réglable ; l’appli signale les chutes brusques",
       },
       {
-        capability: "Alertes gel/fuite (SMS, push, e-mail)",
-        probeharbor: "Oui, avec le délai restant avant le gel",
-        other: "Non",
+        capability: "Capteurs déportés",
+        probeharbor: "Sondes étanches de −55 °C à 125 °C, partout où il y a du Wi‑Fi",
+        other: "SmartSensor : 915 MHz, jusqu’à 18 m, intérieur uniquement",
       },
       {
-        capability: "Affiche la mesure du thermostat dans les alertes gel",
-        probeharbor: "Oui, si connecté (Pro)",
-        other: "Sans objet",
+        capability: "Détection de présence",
+        probeharbor: "Non",
+        other: "Oui, dans les SmartSensor",
       },
-      { capability: "Pilote les horaires de chauffage", probeharbor: "Non", other: "Oui" },
       {
-        capability: "Complémentaires ?",
-        probeharbor: "Oui : connectez les deux",
-        other: "Oui : connectez les deux",
+        capability: "Pilote le chauffage",
+        probeharbor: "Non",
+        other: "Oui",
+      },
+      {
+        capability: "Détection de fuite",
+        probeharbor: "Oui, détecteurs de fuite",
+        other: "Non mentionné",
+      },
+      {
+        capability: "Mesure du thermostat dans les alertes gel",
+        probeharbor: "Sur Pro, là où la connexion ecobee est proposée",
+        other: "N/A",
+      },
+      {
+        capability: "API développeur",
+        probeharbor: "Ingestion HTTP sur toutes les offres ; clés API sur Pro",
+        other: "N’accepte plus de nouvelles inscriptions de développeurs",
       },
     ],
     faqs: [
       {
-        question: "Ecobee voit-il mon garage non chauffé ?",
+        question: "Un ecobee envoie-t-il des alertes gel ?",
         answer:
-          "En général, non. Ecobee mesure les pièces de vie chauffées (ou les SmartSensors de ce circuit), pas un garage séparé ni un vide sanitaire par défaut.",
+          "Pour la maison, oui. Les réglages ecobee comprennent une alerte de basse température au seuil que vous fixez, et ecobee indique que son appli vous prévient des chutes brusques de température qui pourraient geler les tuyaux. Il ne voit pas un garage non chauffé sans capteur sur place, et les SmartSensor sont réservés à l’intérieur.",
       },
       {
-        question: "ProbeHarbor peut-il afficher les mesures de l’Ecobee ?",
+        question: "Puis-je mettre un SmartSensor ecobee au garage ?",
         answer:
-          "Oui, sur Pro lorsque l’OAuth Ecobee est disponible et connecté. Si l’inscription développeur d’Ecobee est fermée, passez plutôt par Home Assistant → envoi de données → référence intérieure.",
+          "ecobee indique que les SmartSensor sont réservés à l’intérieur et doivent être à moins de 18 mètres du thermostat. Il publie une plage de stockage (−35 °C à 45 °C) mais pas de plage de fonctionnement, donc un garage qui gèle sort de ce qu’ecobee documente.",
       },
       {
-        question: "Dois-je remplacer Ecobee par ProbeHarbor ?",
+        question: "ProbeHarbor peut-il afficher la mesure de mon ecobee ?",
         answer:
-          "Non. Ecobee pilote le chauffage ; ProbeHarbor surveille les locaux non chauffés. Ils sont complémentaires.",
+          "Sur Pro, là où la connexion ecobee est proposée : chaque alerte gel ajoute alors la température, la consigne et le mode de chauffage du thermostat. ecobee n’accepte plus de nouvelles inscriptions de développeurs ; la solution de repli consiste à envoyer la mesure depuis Home Assistant et à la définir comme référence intérieure.",
+      },
+      {
+        question: "Dois-je remplacer mon ecobee par ProbeHarbor ?",
+        answer:
+          "Non. L’ecobee pilote votre chauffage et surveille la maison ; ProbeHarbor surveille l’espace non chauffé. Utilisez les deux.",
       },
     ],
+    sources: {
+      checkedOn: "décembre 2026",
+      links: [
+        {
+          label: "ecobee SmartSensor (portée, radio, alertes)",
+        },
+        {
+          label: "API ecobee : réglages du thermostat (alerte de basse température)",
+        },
+        {
+          label: "Développeurs ecobee (état des inscriptions)",
+        },
+        {
+          label: "Offres ecobee Smart Security",
+        },
+      ],
+    },
   },
   tempstick: {
     title: "ProbeHarbor vs TempStick",

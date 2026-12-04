@@ -243,139 +243,259 @@ export const compareGuides: CompareGuide[] = [
     slug: "nest",
     path: "/compare/nest",
     title: "ProbeHarbor vs Nest Thermostat",
-    seoTitle: "Nest thermostat vs a garage freeze sensor",
-    headline: "ProbeHarbor vs a Nest Thermostat for freeze protection in unheated spaces",
+    seoTitle: "Nest thermostat freeze alerts vs a DIY garage probe",
+    headline: "Nest Safety Temperature vs a DIY freeze probe in the garage",
     description:
-      "A Nest thermostat has no signal from an unheated garage. ProbeHarbor probes that space and can show your Nest reading with freeze alerts.",
+      "Nest's Safety Temperature protects the heated house. For an unheated garage, build a $25 ESP32 probe. What each covers, setup steps, and limits.",
     competitor: "Nest Thermostat",
     summary:
-      "Nest is excellent at running your HVAC and reporting the temperature where it (or a Nest Temperature Sensor) is installed -- almost never the garage, crawlspace, or shop where pipes actually freeze. ProbeHarbor watches that space directly, and if you connect your Nest account, pulls its reading and heating status into every freeze alert for context.",
-    lede: "Nest does one job very well: run the furnace and track the temperature of the room it's in. An unheated garage, crawlspace, or workshop is unconditioned by design, so Nest has no reading from it at all -- there's nothing to alert on. ProbeHarbor puts a dedicated probe in that space, and if you connect your Nest account (Pro), every freeze alert shows your house's indoor temperature and whether it's actively heating, so you can tell at a glance whether the cold is expected (garage is unconditioned, house is fine) or something's actually wrong.",
+      "Nest's heating Safety Temperature, on by default, turns the heat on and notifies your phone when the house gets too cold. It can't watch a garage that drops below freezing. A $25 ESP32 probe can, and on Pro ProbeHarbor adds your Nest reading to each freeze alert.",
+    lede: "A Nest thermostat already guards the heated part of the house. Its heating Safety Temperature is on by default: when the house cools to it, Nest turns the heat on, even if the thermostat is set to Off, and sends a notification to your phone. What it can't watch is an unheated garage, crawlspace, or shop. Nest Temperature Sensors are rated 32°F to 104°F for indoor use only, and Google says the notification is not sent while your Wi‑Fi is down. The DIY answer is an ESP32 with a waterproof probe on the garage pipe, about $25 in parts, reporting to ProbeHarbor. Keep the Safety Temperature on either way: it is what turns the heat on.",
     photoId: "crawlspace",
     whenProbeHarbor: [
-      "You have a garage, crawlspace, basement, or shop that isn't on Nest's heating loop",
-      "You want an alert from the specific unconditioned space, not an inference from the thermostat",
-      "You already use Nest and want its reading shown alongside freeze alerts, not replaced",
+      "You have a garage, crawlspace, or shop outside the heated house, where Nest has no rated sensor",
+      "You want an alert from the pipe itself, by email, chat apps, or SMS, not only a phone notification",
+      "You want to hear about it when the probe goes quiet, even if your home Wi‑Fi is down",
+      "You already have Nest and want its reading next to each freeze alert",
     ],
     whenOther: [
-      "You only need the temperature of Nest-conditioned living space",
-      "You want to control heating/cooling schedules, not just monitor a cold space",
-      "You don't have a separate unconditioned space that needs its own probe",
+      "All your pipes are inside the heated house: the Safety Temperature already turns the heat on and notifies your phone, at no extra cost",
+      "The room you want to watch stays above freezing and is within about 50 feet of the thermostat, so a Nest Temperature Sensor can cover it",
+      "A phone notification is enough and you don't need email, chat, or SMS alerts",
+      "You want something that turns the heat on, not just an alarm",
+    ],
+    diySteps: [
+      'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts. Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta).',
+      "Strap the probe to the coldest pipe in the garage or crawlspace and power the board from a USB supply somewhere dry.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert. It is sent from ProbeHarbor's servers when the probe stops reporting, so it reaches your phone even when your home Wi‑Fi is down.",
+      "On Pro, connect Nest under Dashboard → Devices → Thermostat. Each freeze alert then adds one line with the house thermostat's temperature, setpoint, and heating mode, so you can tell a cold garage from a heating failure.",
+      "Leave Nest's heating Safety Temperature on. ProbeHarbor only alerts; Nest is what turns the heat on.",
+    ],
+    limitations: [
+      "ProbeHarbor can't turn the heat on. It tells you; Nest acts.",
+      "The Nest connection reads the thermostat only. Google's Device Access does not expose Nest Temperature Sensors.",
+      "The Nest connection and SMS alerts are on Pro. Email and chat-app alerts for the probe are free.",
+      "The board needs USB power. In a power cut it stops reporting; ProbeHarbor sends the outage alert, but readings stop until power returns unless you add a USB battery pack.",
+      "You build and place the probe yourself; a Nest is installed once.",
     ],
     rows: [
       {
         capability: "Primary job",
-        probeharbor: "Freeze/leak monitoring for any space",
-        other: "HVAC control for conditioned space",
+        probeharbor: "Freeze and leak alerts for any space",
+        other: "Heating and cooling control for the house",
       },
       {
-        capability: "Sees an unheated garage/crawlspace",
-        probeharbor: "Yes: dedicated probe",
-        other: "No: unconditioned spaces aren't on the loop",
+        capability: "Low-temperature alert",
+        probeharbor: "Your threshold, by email, push, or chat apps; SMS on Pro",
+        other: "Safety Temperature: turns the heat on and notifies your phone; on by default",
       },
       {
-        capability: "Freeze/leak alerts (SMS, push, email)",
-        probeharbor: "Yes, plus remaining-hours time-to-freeze",
-        other: "No",
+        capability: "Unheated garage below freezing",
+        probeharbor: "Waterproof probe rated −67°F to 257°F",
+        other: "Nest Temperature Sensor rated 32–104°F, indoor use only",
       },
       {
-        capability: "Shows thermostat reading on freeze alerts",
-        probeharbor: "Yes, if connected (Pro)",
+        capability: "Alert while home Wi‑Fi is down",
+        probeharbor: "Outage alert sent from the cloud when the probe goes quiet",
+        other: "No; Google says the notification is not sent",
+      },
+      {
+        capability: "Turns the heat on",
+        probeharbor: "No",
+        other: "Yes, even when set to Off",
+      },
+      {
+        capability: "Leak sensing",
+        probeharbor: "Yes, leak contacts",
+        other: "Not listed",
+      },
+      {
+        capability: "Thermostat reading on freeze alerts",
+        probeharbor: "Yes on Pro: temperature, setpoint, mode",
         other: "N/A",
       },
-      { capability: "Controls heating schedules", probeharbor: "No", other: "Yes" },
       {
-        capability: "Complements the other?",
-        probeharbor: "Yes: connect both",
-        other: "Yes: connect both",
+        capability: "Developer API",
+        probeharbor: "HTTP ingest on every plan; API keys on Pro",
+        other: "Device Access: US$5 one-time; sensors not exposed",
       },
     ],
     faqs: [
       {
-        question: "Does Nest see my unheated garage?",
+        question: "Does a Nest thermostat send freeze alerts?",
         answer:
-          "Usually no. Nest reports the conditioned space where it (or a Nest Temperature Sensor) is installed. Unheated garages and crawlspaces are off that loop.",
+          "Yes, for the house. The heating Safety Temperature is on by default: when the house cools to it, Nest turns the heat on, even if set to Off, and sends a notification to your phone. It measures where the thermostat or a Nest Temperature Sensor is, not an unheated garage.",
       },
       {
-        question: "Can ProbeHarbor show Nest readings?",
+        question: "Can I put a Nest Temperature Sensor in the garage?",
         answer:
-          "Yes on Pro when Nest OAuth is connected: freeze alerts and Overview can show house indoor temp and heating status beside your garage probe.",
+          "Google rates it for 32°F to 104°F and indoor use only, with a Bluetooth range of about 50 feet, so a garage that freezes is outside its rating. And when a sensor is active, Nest heats the house according to that sensor's temperature, which is not what you want from a garage.",
       },
       {
-        question: "Should I replace Nest with ProbeHarbor?",
+        question: "Will Nest warn me if the Wi‑Fi goes out?",
         answer:
-          "No. Nest runs HVAC; ProbeHarbor watches unconditioned spaces. Connect both when you want thermostat context on freeze alerts.",
+          "Google says that if your Wi‑Fi is down when the Safety Temperature is reached, you won't get the notification, though the thermostat keeps heating. ProbeHarbor's outage alert is sent from its servers when a probe stops reporting, so it reaches your phone over mobile data.",
+      },
+      {
+        question: "Can ProbeHarbor show my Nest reading?",
+        answer:
+          "Yes, on Pro. Connect Nest and each freeze alert adds the house thermostat's temperature, setpoint, and heating mode. Google's Device Access doesn't expose Nest Temperature Sensors, so only the thermostat's own reading appears.",
       },
     ],
+    sources: {
+      checkedOn: "December 2026",
+      links: [
+        {
+          label: "Google Nest: Safety Temperatures",
+          url: "https://support.google.com/googlenest/answer/9249790?hl=en",
+        },
+        {
+          label: "Google Home: Nest notification settings",
+          url: "https://support.google.com/googlehome/answer/9244826?hl=en",
+        },
+        {
+          label: "Google Home: Nest Temperature Sensor",
+          url: "https://support.google.com/googlehome/answer/9248154?hl=en",
+        },
+        {
+          label: "Nest Temperature Sensor specifications",
+          url: "https://store.google.com/us/product/nest_temperature_sensor_specs",
+        },
+        {
+          label: "Device Access: supported devices",
+          url: "https://developers.google.com/nest/device-access/supported-devices",
+        },
+        {
+          label: "Device Access: registration fee",
+          url: "https://developers.google.com/nest/device-access/get-started",
+        },
+      ],
+    },
   },
   {
     slug: "ecobee",
     path: "/compare/ecobee",
     title: "ProbeHarbor vs Ecobee Thermostat",
-    seoTitle: "Ecobee thermostat vs a garage freeze sensor",
-    headline: "ProbeHarbor vs an Ecobee Thermostat for freeze protection in unheated spaces",
+    seoTitle: "Ecobee low-temp alerts vs a DIY garage freeze probe",
+    headline: "Ecobee cold-temperature alerts vs a DIY freeze probe in the garage",
     description:
-      "An Ecobee thermostat has no signal from an unheated garage. ProbeHarbor probes that space and can show your Ecobee reading with freeze alerts.",
+      "Ecobee alerts on cold in the house and its SmartSensor rooms. For an unheated garage, build a $25 ESP32 probe. What each covers, setup steps, and limits.",
     competitor: "Ecobee Thermostat",
     summary:
-      "Ecobee is excellent at running your HVAC and reporting the temperature where it (or an Ecobee SmartSensor) is installed -- almost never the garage, crawlspace, or shop where pipes actually freeze. ProbeHarbor watches that space directly, and if you connect your Ecobee account, pulls its reading and heating status into every freeze alert for context.",
-    lede: "Ecobee does one job very well: run the furnace and track the temperature of the room it's in. An unheated garage, crawlspace, or workshop is unconditioned by design, so Ecobee has no reading from it at all -- there's nothing to alert on. ProbeHarbor puts a dedicated probe in that space, and if you connect your Ecobee account (Pro), every freeze alert shows your house's indoor temperature and whether it's actively heating, so you can tell at a glance whether the cold is expected (garage is unconditioned, house is fine) or something's actually wrong.",
+      "Ecobee thermostats have a cold temperature alert, and SmartSensors extend readings to other indoor rooms within 60 feet. Neither is meant for a garage that freezes. A $25 ESP32 probe is, and ProbeHarbor can show the ecobee's reading beside it.",
+    lede: "An ecobee covers the house better than people expect. Its settings include a cold temperature alert at a threshold you choose, and ecobee says its app notifies you of sudden temperature drops that could freeze or burst pipes. SmartSensors add temperature and occupancy readings in other rooms, up to 60 feet away over 915 MHz radio. They are for indoor use only, though, and ecobee publishes no operating range for cold spaces. For a detached garage, crawlspace, or shop that drops below freezing, the DIY answer is an ESP32 with a waterproof probe on the pipe, about $25 in parts, reporting to ProbeHarbor.",
     photoId: "basement-pex-pipes",
     whenProbeHarbor: [
-      "You have a garage, crawlspace, basement, or shop that isn't on Ecobee's heating loop",
-      "You want an alert from the specific unconditioned space, not an inference from the thermostat",
-      "You already use Ecobee and want its reading shown alongside freeze alerts, not replaced",
+      "You have a detached garage, crawlspace, or shop that drops below freezing, where SmartSensors aren't rated to go",
+      "You want the reading at the pipe, not the air in a room",
+      "You want alerts by email, chat apps, or SMS, plus an alert when the probe goes quiet",
+      "You want leak contacts and freeze alerts on the same account",
     ],
     whenOther: [
-      "You only need the temperature of Ecobee-conditioned living space",
-      "You want to control heating/cooling schedules, not just monitor a cold space",
-      "You don't have a separate unconditioned space that needs its own probe",
+      "You want a low-temperature alert for the house itself: the ecobee's cold temperature alert covers that",
+      "The rooms you worry about are heated and within 60 feet of the thermostat, so SmartSensors can cover them, with occupancy as a bonus",
+      "You already use ecobee Smart Security with door sensors and want it all in one app (plans start at $5 a month)",
+      "You want something that runs the heating, not just an alarm",
+    ],
+    diySteps: [
+      'Buy an ESP32, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all; the <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> lists exact parts. Install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta).',
+      "Mount the probe on the coldest pipe in the garage or crawlspace: the outdoor-side job that indoor-only SmartSensors can't do.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert, which ProbeHarbor's servers send when the probe stops reporting.",
+      'To see the house beside the garage, connect ecobee under Dashboard → Devices → Thermostat (Pro) where that option is available. ecobee isn\'t accepting new developer registrations, so if your ecobee already reports to Home Assistant, you can instead push its reading with <code>thermaltrace.push</code> (see the <a class="text-link" href="/integrations/home-assistant#push">Home Assistant guide</a>) and pick it as the indoor reference on the same tab.',
+      "Keep the ecobee's own cold temperature alert on for the house.",
+    ],
+    limitations: [
+      "ProbeHarbor can't run your heating; the ecobee does.",
+      "ecobee isn't accepting new developer registrations, so a direct ecobee connection may not be offered; the Home Assistant route is the fallback.",
+      "With a direct connection, ProbeHarbor reads the thermostat's reported temperature, setpoint, and mode, not each SmartSensor separately.",
+      "The board needs USB power. In a power cut it stops reporting; ProbeHarbor sends the outage alert, but readings stop until power returns unless you add a USB battery pack.",
+      "You build and place the probe yourself; SmartSensors pair with the thermostat out of the box.",
     ],
     rows: [
       {
         capability: "Primary job",
-        probeharbor: "Freeze/leak monitoring for any space",
-        other: "HVAC control for conditioned space",
+        probeharbor: "Freeze and leak alerts for any space",
+        other: "Heating and cooling control for the house",
       },
       {
-        capability: "Sees an unheated garage/crawlspace",
-        probeharbor: "Yes: dedicated probe",
-        other: "No: unconditioned spaces aren't on the loop",
+        capability: "Low-temperature alert",
+        probeharbor: "Your threshold, by email, push, or chat apps; SMS on Pro",
+        other: "Configurable cold temperature alert; app warns of sudden drops",
       },
       {
-        capability: "Freeze/leak alerts (SMS, push, email)",
-        probeharbor: "Yes, plus remaining-hours time-to-freeze",
-        other: "No",
+        capability: "Remote sensors",
+        probeharbor: "Waterproof probes rated −67°F to 257°F, anywhere with Wi‑Fi",
+        other: "SmartSensor: 915 MHz, up to 60 ft, indoor use only",
       },
       {
-        capability: "Shows thermostat reading on freeze alerts",
-        probeharbor: "Yes, if connected (Pro)",
+        capability: "Occupancy sensing",
+        probeharbor: "No",
+        other: "Yes, in SmartSensors",
+      },
+      {
+        capability: "Runs the heating",
+        probeharbor: "No",
+        other: "Yes",
+      },
+      {
+        capability: "Leak sensing",
+        probeharbor: "Yes, leak contacts",
+        other: "Not listed",
+      },
+      {
+        capability: "Thermostat reading on freeze alerts",
+        probeharbor: "On Pro, where the ecobee connection is offered",
         other: "N/A",
       },
-      { capability: "Controls heating schedules", probeharbor: "No", other: "Yes" },
       {
-        capability: "Complements the other?",
-        probeharbor: "Yes: connect both",
-        other: "Yes: connect both",
+        capability: "Developer API",
+        probeharbor: "HTTP ingest on every plan; API keys on Pro",
+        other: "Not accepting new developer registrations",
       },
     ],
     faqs: [
       {
-        question: "Does Ecobee see my unheated garage?",
+        question: "Does an ecobee send freeze alerts?",
         answer:
-          "Usually no. Ecobee reports conditioned living space (or SmartSensors on that loop), not a detached garage or crawlspace by default.",
+          "For the house, yes. ecobee's settings include a cold temperature alert at a threshold you set, and ecobee says its app notifies you of sudden temperature drops that could freeze pipes. It does not see an unheated garage unless a sensor is there, and SmartSensors are for indoor use only.",
       },
       {
-        question: "Can ProbeHarbor show Ecobee readings?",
+        question: "Can I put an ecobee SmartSensor in the garage?",
         answer:
-          "Yes on Pro when Ecobee OAuth is available and connected. If Ecobee developer signup is closed, use Home Assistant → ingest → Indoor reference instead.",
+          "ecobee says SmartSensors are for indoor use only and should be within 60 feet of the thermostat. It publishes a storage range (−31°F to 113°F) but no operating range, so a garage that freezes is outside what ecobee documents.",
       },
       {
-        question: "Should I replace Ecobee with ProbeHarbor?",
+        question: "Can ProbeHarbor show my ecobee reading?",
         answer:
-          "No. Ecobee runs HVAC; ProbeHarbor monitors unconditioned spaces. They complement each other.",
+          "On Pro, where the ecobee connection is offered: each freeze alert then adds the thermostat's temperature, setpoint, and heating mode. ecobee isn't accepting new developer registrations, so the fallback is to push the reading from Home Assistant and set it as the indoor reference.",
+      },
+      {
+        question: "Should I replace my ecobee with ProbeHarbor?",
+        answer:
+          "No. The ecobee runs your heating and watches the house; ProbeHarbor watches the unheated space. Use both.",
       },
     ],
+    sources: {
+      checkedOn: "December 2026",
+      links: [
+        {
+          label: "ecobee SmartSensor (range, radio, alerts)",
+          url: "https://www.ecobee.com/en-us/sensors/smart-temperature-occupancy-sensor/",
+        },
+        {
+          label: "ecobee API: thermostat Settings (cold temperature alert)",
+          url: "https://www.ecobee.com/home/developer/api/documentation/v1/objects/Settings.shtml",
+        },
+        {
+          label: "ecobee developers (registration status)",
+          url: "https://www.ecobee.com/en-us/developers/",
+        },
+        {
+          label: "ecobee Smart Security plans",
+          url: "https://www.ecobee.com/en-us/smart-security/",
+        },
+      ],
+    },
   },
   {
     slug: "tempstick",

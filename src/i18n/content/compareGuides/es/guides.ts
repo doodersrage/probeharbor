@@ -204,135 +204,245 @@ export default {
   },
   nest: {
     title: "ProbeHarbor vs termostato Nest",
-    seoTitle: "Termostato Nest vs sensor de helada para el garaje",
-    headline:
-      "ProbeHarbor vs un termostato Nest para proteger de heladas los espacios sin calefacción",
+    seoTitle: "Alertas de helada del termostato Nest vs una sonda casera",
+    headline: "Temperatura de seguridad de Nest vs una sonda casera contra heladas en el garaje",
     description:
-      "Un termostato Nest no recibe señal de un garaje sin calefacción. ProbeHarbor vigila ese espacio y puede mostrar la lectura de tu Nest en las alertas.",
+      "La temperatura de seguridad de Nest protege la casa calefactada. Para un garaje sin calefacción, monta una sonda ESP32 de 25 US$. Cobertura, pasos y límites.",
     summary:
-      "Nest es excelente controlando tu climatización e informando de la temperatura donde está instalado (él o un Nest Temperature Sensor): casi nunca el garaje, el sótano o el taller donde de verdad se congelan las tuberías. ProbeHarbor vigila ese espacio directamente y, si conectas tu cuenta de Nest, añade su lectura y el estado de la calefacción a cada alerta de helada como contexto.",
-    lede: "Nest hace muy bien una cosa: controlar la caldera y seguir la temperatura de la habitación donde está. Un garaje, sótano o taller sin calefacción no está climatizado por diseño, así que Nest no tiene ninguna lectura de ahí: no hay nada sobre lo que alertar. ProbeHarbor coloca una sonda dedicada en ese espacio y, si conectas tu cuenta de Nest (Pro), cada alerta de helada muestra la temperatura interior de tu casa y si la calefacción está funcionando, para que sepas de un vistazo si el frío es lo esperado (el garaje no está climatizado y la casa está bien) o si algo va mal de verdad.",
+      "La temperatura de seguridad de calefacción de Nest, activada de serie, enciende la calefacción y avisa a tu teléfono cuando la casa se enfría demasiado. No puede vigilar un garaje que baja de cero. Una sonda ESP32 de 25 US$ sí, y en Pro ProbeHarbor añade la lectura de tu Nest a cada alerta de helada.",
+    lede: "Un termostato Nest ya protege la parte con calefacción de la casa. Su temperatura de seguridad de calefacción viene activada de serie: cuando la casa se enfría hasta ella, Nest enciende la calefacción, aunque el termostato esté en Apagado, y envía una notificación a tu teléfono. Lo que no puede vigilar es un garaje, un sótano sin calefacción o un taller. Los sensores de temperatura Nest están clasificados para 0 °C a 40 °C y solo para interiores, y Google indica que la notificación no se envía si tu Wi‑Fi está caído. La solución casera es un ESP32 con una sonda impermeable en la tubería del garaje, unos 25 US$ en piezas, que envía a ProbeHarbor. Deja activada la temperatura de seguridad en cualquier caso: es lo que enciende la calefacción.",
     whenProbeHarbor: [
-      "Tienes un garaje, sótano o taller que no está en el circuito de calefacción de Nest",
-      "Quieres una alerta del espacio concreto sin climatizar, no una deducción a partir del termostato",
-      "Ya usas Nest y quieres ver su lectura junto a las alertas de helada, no sustituirlo",
+      "Tienes un garaje, sótano o taller fuera de la zona con calefacción, donde Nest no tiene un sensor clasificado",
+      "Quieres una alerta desde la propia tubería, por correo, apps de chat o SMS, no solo una notificación en el teléfono",
+      "Quieres enterarte cuando la sonda deja de enviar, aunque el Wi‑Fi de casa esté caído",
+      "Ya tienes Nest y quieres su lectura junto a cada alerta de helada",
     ],
     whenOther: [
-      "Solo necesitas la temperatura de la vivienda climatizada por Nest",
-      "Quieres controlar horarios de calefacción y refrigeración, no solo vigilar un espacio frío",
-      "No tienes un espacio aparte sin climatizar que necesite su propia sonda",
+      "Todas tus tuberías están dentro de la casa con calefacción: la temperatura de seguridad ya enciende la calefacción y avisa a tu teléfono, sin coste extra",
+      "La habitación que quieres vigilar no baja de cero y está a unos 15 metros del termostato, así que un sensor de temperatura Nest puede cubrirla",
+      "Una notificación en el teléfono te basta y no necesitas alertas por correo, chat o SMS",
+      "Quieres algo que encienda la calefacción, no solo una alarma",
+    ],
+    diySteps: [
+      'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas. Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta).',
+      "Sujeta la sonda a la tubería más fría del garaje o del sótano y alimenta la placa con un cargador USB en un lugar seco.",
+      "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída. La envían los servidores de ProbeHarbor cuando la sonda deja de informar, así que llega a tu teléfono aunque el Wi‑Fi de casa esté caído.",
+      "En Pro, conecta Nest en Dashboard → Devices → Thermostat. Cada alerta de helada añade entonces una línea con la temperatura, la consigna y el modo de calefacción del termostato de la casa, para distinguir un garaje frío de un fallo de la calefacción.",
+      "Deja activada la temperatura de seguridad de calefacción de Nest. ProbeHarbor solo avisa; Nest es lo que enciende la calefacción.",
+    ],
+    limitations: [
+      "ProbeHarbor no puede encender la calefacción. Te avisa; Nest actúa.",
+      "La conexión con Nest solo lee el termostato. Device Access de Google no da acceso a los sensores de temperatura Nest.",
+      "La conexión con Nest y las alertas por SMS están en Pro. Las alertas de la sonda por correo y apps de chat son gratis.",
+      "La placa necesita alimentación USB. Si se va la luz deja de informar; ProbeHarbor envía la alerta de caída, pero no hay lecturas hasta que vuelva la luz salvo que añadas una batería USB.",
+      "La sonda la montas y colocas tú; un Nest se instala una vez.",
     ],
     rows: [
       {
         capability: "Función principal",
-        probeharbor: "Vigilancia de heladas y fugas en cualquier espacio",
-        other: "Control de la climatización del espacio acondicionado",
+        probeharbor: "Alertas de helada y fugas para cualquier espacio",
+        other: "Control de calefacción y refrigeración de la casa",
       },
       {
-        capability: "Ve un garaje o sótano sin calefacción",
-        probeharbor: "Sí: sonda dedicada",
-        other: "No: los espacios sin climatizar quedan fuera del circuito",
+        capability: "Alerta de temperatura baja",
+        probeharbor: "Tu umbral, por correo, push o apps de chat; SMS en Pro",
+        other:
+          "Temperatura de seguridad: enciende la calefacción y avisa al teléfono; activada de serie",
       },
       {
-        capability: "Alertas de helada y fugas (SMS, push, correo)",
-        probeharbor: "Sí, además del tiempo restante hasta la helada",
-        other: "No",
+        capability: "Garaje sin calefacción bajo cero",
+        probeharbor: "Sonda impermeable clasificada de −55 °C a 125 °C",
+        other: "Sensor de temperatura Nest: 0–40 °C, solo interiores",
       },
       {
-        capability: "Muestra la lectura del termostato en las alertas",
-        probeharbor: "Sí, si está conectado (Pro)",
-        other: "No aplica",
+        capability: "Alerta con el Wi‑Fi de casa caído",
+        probeharbor: "Alerta de caída enviada desde la nube cuando la sonda calla",
+        other: "No; Google indica que la notificación no se envía",
       },
-      { capability: "Controla los horarios de calefacción", probeharbor: "No", other: "Sí" },
       {
-        capability: "¿Se complementan?",
-        probeharbor: "Sí: conecta ambos",
-        other: "Sí: conecta ambos",
+        capability: "Enciende la calefacción",
+        probeharbor: "No",
+        other: "Sí, incluso en Apagado",
+      },
+      {
+        capability: "Detección de fugas",
+        probeharbor: "Sí, sensores de fuga",
+        other: "No figura",
+      },
+      {
+        capability: "Lectura del termostato en las alertas",
+        probeharbor: "Sí en Pro: temperatura, consigna, modo",
+        other: "N/A",
+      },
+      {
+        capability: "API para desarrolladores",
+        probeharbor: "Ingesta HTTP en todos los planes; claves de API en Pro",
+        other: "Device Access: 5 US$ una vez; sensores no disponibles",
       },
     ],
     faqs: [
       {
-        question: "¿Nest ve mi garaje sin calefacción?",
+        question: "¿Un termostato Nest envía alertas de helada?",
         answer:
-          "Normalmente no. Nest informa del espacio climatizado donde está instalado (él o un Nest Temperature Sensor). Los garajes y sótanos sin calefacción quedan fuera de ese circuito.",
+          "Sí, para la casa. La temperatura de seguridad de calefacción viene activada de serie: cuando la casa se enfría hasta ella, Nest enciende la calefacción, aunque esté en Apagado, y envía una notificación a tu teléfono. Mide donde están el termostato o un sensor de temperatura Nest, no un garaje sin calefacción.",
       },
       {
-        question: "¿ProbeHarbor puede mostrar lecturas de Nest?",
+        question: "¿Puedo poner un sensor de temperatura Nest en el garaje?",
         answer:
-          "Sí, en Pro con Nest conectado por OAuth: las alertas de helada y Overview pueden mostrar la temperatura interior de la casa y el estado de la calefacción junto a la sonda del garaje.",
+          "Google lo clasifica para 0 °C a 40 °C y solo para interiores, con un alcance Bluetooth de unos 15 metros, así que un garaje que se congela queda fuera de su clasificación. Además, cuando un sensor está activo, Nest calienta la casa según la temperatura de ese sensor, y eso no es lo que quieres de un garaje.",
       },
       {
-        question: "¿Debo sustituir Nest por ProbeHarbor?",
+        question: "¿Nest me avisará si se cae el Wi‑Fi?",
         answer:
-          "No. Nest controla la climatización; ProbeHarbor vigila los espacios sin climatizar. Conecta ambos si quieres el contexto del termostato en las alertas de helada.",
+          "Google indica que si tu Wi‑Fi está caído cuando se alcanza la temperatura de seguridad, no recibirás la notificación, aunque el termostato siga calentando. La alerta de caída de ProbeHarbor la envían sus servidores cuando una sonda deja de informar, así que llega a tu teléfono por datos móviles.",
+      },
+      {
+        question: "¿ProbeHarbor puede mostrar la lectura de mi Nest?",
+        answer:
+          "Sí, en Pro. Conecta Nest y cada alerta de helada añade la temperatura, la consigna y el modo de calefacción del termostato de la casa. Device Access de Google no da acceso a los sensores de temperatura Nest, así que solo aparece la lectura del propio termostato.",
       },
     ],
+    sources: {
+      checkedOn: "diciembre de 2026",
+      links: [
+        {
+          label: "Google Nest: temperaturas de seguridad",
+        },
+        {
+          label: "Google Home: ajustes de notificaciones de Nest",
+        },
+        {
+          label: "Google Home: sensor de temperatura Nest",
+        },
+        {
+          label: "Especificaciones del sensor de temperatura Nest",
+        },
+        {
+          label: "Device Access: dispositivos compatibles",
+        },
+        {
+          label: "Device Access: tarifa de registro",
+        },
+      ],
+    },
   },
   ecobee: {
     title: "ProbeHarbor vs termostato Ecobee",
-    seoTitle: "Termostato Ecobee vs sensor de helada para el garaje",
+    seoTitle: "Alertas de frío de ecobee vs una sonda casera para el garaje",
     headline:
-      "ProbeHarbor vs un termostato Ecobee para proteger de heladas los espacios sin calefacción",
+      "Alertas de baja temperatura de ecobee vs una sonda casera contra heladas en el garaje",
     description:
-      "Un termostato Ecobee no recibe señal de un garaje sin calefacción. ProbeHarbor vigila ese espacio y puede mostrar la lectura de tu Ecobee en las alertas.",
+      "ecobee avisa del frío en la casa y en las salas con SmartSensor. Para un garaje sin calefacción, monta una sonda ESP32 de 25 US$. Cobertura, pasos y límites.",
     summary:
-      "Ecobee es excelente controlando tu climatización e informando de la temperatura donde está instalado (él o un Ecobee SmartSensor): casi nunca el garaje, el sótano o el taller donde de verdad se congelan las tuberías. ProbeHarbor vigila ese espacio directamente y, si conectas tu cuenta de Ecobee, añade su lectura y el estado de la calefacción a cada alerta de helada como contexto.",
-    lede: "Ecobee hace muy bien una cosa: controlar la caldera y seguir la temperatura de la habitación donde está. Un garaje, sótano o taller sin calefacción no está climatizado por diseño, así que Ecobee no tiene ninguna lectura de ahí: no hay nada sobre lo que alertar. ProbeHarbor coloca una sonda dedicada en ese espacio y, si conectas tu cuenta de Ecobee (Pro), cada alerta de helada muestra la temperatura interior de tu casa y si la calefacción está funcionando, para que sepas de un vistazo si el frío es lo esperado (el garaje no está climatizado y la casa está bien) o si algo va mal de verdad.",
+      "Los termostatos ecobee tienen una alerta de baja temperatura, y los SmartSensor llevan las lecturas a otras salas interiores a menos de 18 metros. Ninguno está pensado para un garaje que se congela. Una sonda ESP32 de 25 US$ sí, y ProbeHarbor puede mostrar la lectura del ecobee a su lado.",
+    lede: "Un ecobee cubre la casa mejor de lo que se cree. Sus ajustes incluyen una alerta de baja temperatura con el umbral que elijas, y ecobee indica que su app te avisa de caídas bruscas de temperatura que podrían congelar o reventar tuberías. Los SmartSensor añaden lecturas de temperatura y presencia en otras salas, hasta a 18 metros por radio de 915 MHz. Pero son solo para interiores, y ecobee no publica un rango de funcionamiento para espacios fríos. Para un garaje independiente, un sótano o un taller que baja de cero, la solución casera es un ESP32 con una sonda impermeable en la tubería, unos 25 US$ en piezas, que envía a ProbeHarbor.",
     whenProbeHarbor: [
-      "Tienes un garaje, sótano o taller que no está en el circuito de calefacción de Ecobee",
-      "Quieres una alerta del espacio concreto sin climatizar, no una deducción a partir del termostato",
-      "Ya usas Ecobee y quieres ver su lectura junto a las alertas de helada, no sustituirlo",
+      "Tienes un garaje independiente, sótano o taller que baja de cero, donde los SmartSensor no están clasificados para funcionar",
+      "Quieres la lectura en la tubería, no la del aire de una sala",
+      "Quieres alertas por correo, apps de chat o SMS, y además una alerta cuando la sonda deja de enviar",
+      "Quieres sensores de fuga y alertas de helada en la misma cuenta",
     ],
     whenOther: [
-      "Solo necesitas la temperatura de la vivienda climatizada por Ecobee",
-      "Quieres controlar horarios de calefacción y refrigeración, no solo vigilar un espacio frío",
-      "No tienes un espacio aparte sin climatizar que necesite su propia sonda",
+      "Quieres una alerta de baja temperatura para la propia casa: la alerta de baja temperatura del ecobee lo cubre",
+      "Las salas que te preocupan tienen calefacción y están a menos de 18 metros del termostato, así que los SmartSensor pueden cubrirlas, con detección de presencia de regalo",
+      "Ya usas ecobee Smart Security con sensores de puerta y lo quieres todo en una app (planes desde 5 US$ al mes)",
+      "Quieres algo que gestione la calefacción, no solo una alarma",
+    ],
+    diySteps: [
+      'Compra un ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total; el <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas. Instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta).',
+      "Monta la sonda en la tubería más fría del garaje o del sótano: el trabajo que los SmartSensor, solo para interiores, no pueden hacer.",
+      "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída, que envían los servidores de ProbeHarbor cuando la sonda deja de informar.",
+      'Para ver la casa junto al garaje, conecta ecobee en Dashboard → Devices → Thermostat (Pro) donde esa opción esté disponible. ecobee no acepta nuevos registros de desarrolladores, así que si tu ecobee ya envía a Home Assistant, puedes enviar su lectura con <code>thermaltrace.push</code> (ver la <a class="text-link" href="/integrations/home-assistant#push">guía de Home Assistant</a>) y elegirla como referencia interior en la misma pestaña.',
+      "Mantén activada la alerta de baja temperatura del propio ecobee para la casa.",
+    ],
+    limitations: [
+      "ProbeHarbor no gestiona la calefacción; el ecobee sí.",
+      "ecobee no acepta nuevos registros de desarrolladores, así que puede que no se ofrezca una conexión directa con ecobee; la vía de Home Assistant es la alternativa.",
+      "Con conexión directa, ProbeHarbor lee la temperatura, la consigna y el modo que informa el termostato, no cada SmartSensor por separado.",
+      "La placa necesita alimentación USB. Si se va la luz deja de informar; ProbeHarbor envía la alerta de caída, pero no hay lecturas hasta que vuelva la luz salvo que añadas una batería USB.",
+      "La sonda la montas y colocas tú; los SmartSensor se emparejan con el termostato tal cual.",
     ],
     rows: [
       {
         capability: "Función principal",
-        probeharbor: "Vigilancia de heladas y fugas en cualquier espacio",
-        other: "Control de la climatización del espacio acondicionado",
+        probeharbor: "Alertas de helada y fugas para cualquier espacio",
+        other: "Control de calefacción y refrigeración de la casa",
       },
       {
-        capability: "Ve un garaje o sótano sin calefacción",
-        probeharbor: "Sí: sonda dedicada",
-        other: "No: los espacios sin climatizar quedan fuera del circuito",
+        capability: "Alerta de temperatura baja",
+        probeharbor: "Tu umbral, por correo, push o apps de chat; SMS en Pro",
+        other: "Alerta de baja temperatura configurable; la app avisa de caídas bruscas",
       },
       {
-        capability: "Alertas de helada y fugas (SMS, push, correo)",
-        probeharbor: "Sí, además del tiempo restante hasta la helada",
-        other: "No",
+        capability: "Sensores remotos",
+        probeharbor: "Sondas impermeables de −55 °C a 125 °C, donde haya Wi‑Fi",
+        other: "SmartSensor: 915 MHz, hasta 18 m, solo interiores",
       },
       {
-        capability: "Muestra la lectura del termostato en las alertas",
-        probeharbor: "Sí, si está conectado (Pro)",
-        other: "No aplica",
+        capability: "Detección de presencia",
+        probeharbor: "No",
+        other: "Sí, en los SmartSensor",
       },
-      { capability: "Controla los horarios de calefacción", probeharbor: "No", other: "Sí" },
       {
-        capability: "¿Se complementan?",
-        probeharbor: "Sí: conecta ambos",
-        other: "Sí: conecta ambos",
+        capability: "Gestiona la calefacción",
+        probeharbor: "No",
+        other: "Sí",
+      },
+      {
+        capability: "Detección de fugas",
+        probeharbor: "Sí, sensores de fuga",
+        other: "No figura",
+      },
+      {
+        capability: "Lectura del termostato en las alertas",
+        probeharbor: "En Pro, donde se ofrezca la conexión con ecobee",
+        other: "N/A",
+      },
+      {
+        capability: "API para desarrolladores",
+        probeharbor: "Ingesta HTTP en todos los planes; claves de API en Pro",
+        other: "No acepta nuevos registros de desarrolladores",
       },
     ],
     faqs: [
       {
-        question: "¿Ecobee ve mi garaje sin calefacción?",
+        question: "¿Un ecobee envía alertas de helada?",
         answer:
-          "Normalmente no. Ecobee informa de la vivienda climatizada (o de los SmartSensors de ese circuito), no de un garaje separado ni de un sótano por defecto.",
+          "Para la casa, sí. Los ajustes de ecobee incluyen una alerta de baja temperatura con el umbral que fijes, y ecobee indica que su app te avisa de caídas bruscas de temperatura que podrían congelar tuberías. No ve un garaje sin calefacción salvo que haya un sensor allí, y los SmartSensor son solo para interiores.",
       },
       {
-        question: "¿ProbeHarbor puede mostrar lecturas de Ecobee?",
+        question: "¿Puedo poner un SmartSensor de ecobee en el garaje?",
         answer:
-          "Sí, en Pro cuando el OAuth de Ecobee está disponible y conectado. Si el registro de desarrolladores de Ecobee está cerrado, usa Home Assistant → envío de datos → referencia interior.",
+          "ecobee indica que los SmartSensor son solo para interiores y deben estar a menos de 18 metros del termostato. Publica un rango de almacenamiento (−35 °C a 45 °C) pero no de funcionamiento, así que un garaje que se congela queda fuera de lo que ecobee documenta.",
       },
       {
-        question: "¿Debo sustituir Ecobee por ProbeHarbor?",
+        question: "¿ProbeHarbor puede mostrar la lectura de mi ecobee?",
         answer:
-          "No. Ecobee controla la climatización; ProbeHarbor vigila los espacios sin climatizar. Se complementan.",
+          "En Pro, donde se ofrezca la conexión con ecobee: cada alerta de helada añade la temperatura, la consigna y el modo de calefacción del termostato. ecobee no acepta nuevos registros de desarrolladores, así que la alternativa es enviar la lectura desde Home Assistant y fijarla como referencia interior.",
+      },
+      {
+        question: "¿Debo sustituir mi ecobee por ProbeHarbor?",
+        answer:
+          "No. El ecobee gestiona la calefacción y vigila la casa; ProbeHarbor vigila el espacio sin calefacción. Usa los dos.",
       },
     ],
+    sources: {
+      checkedOn: "diciembre de 2026",
+      links: [
+        {
+          label: "ecobee SmartSensor (alcance, radio, alertas)",
+        },
+        {
+          label: "API de ecobee: ajustes del termostato (alerta de baja temperatura)",
+        },
+        {
+          label: "Desarrolladores de ecobee (estado del registro)",
+        },
+        {
+          label: "Planes de ecobee Smart Security",
+        },
+      ],
+    },
   },
   tempstick: {
     title: "ProbeHarbor vs TempStick",
