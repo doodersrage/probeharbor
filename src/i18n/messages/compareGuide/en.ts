@@ -9,9 +9,10 @@ const en = {
   versusTitle: "ProbeHarbor vs {competitor}",
   tableCaption: "{headline} capability comparison",
   capability: "Capability",
-  whenTitle: "When to choose which",
   chooseProbeHarbor: "Choose ProbeHarbor when",
-  chooseOther: "Choose {competitor} when",
+  buyOtherTitle: "Buy {competitor} instead if",
+  diyTitle: "Build the DIY version",
+  limitationsTitle: "Where ProbeHarbor falls short",
   faqLede: "Straight answers for people comparing ProbeHarbor to {competitor}.",
   sourcesTitle: "Sources",
   sourcesNote:

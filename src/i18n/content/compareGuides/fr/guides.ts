@@ -335,13 +335,13 @@ export default {
   },
   tempstick: {
     title: "ProbeHarbor vs TempStick",
-    seoTitle: "Alternative à Temp Stick : capteurs de gel à monter soi-même",
-    headline: "ProbeHarbor vs capteurs Wi‑Fi Temp Stick",
+    seoTitle: "Alternative DIY au Temp Stick : alarme de gel ESP32",
+    headline: "Une alternative DIY au Temp Stick : construire une alarme de gel ESP32",
     description:
-      "Temp Stick vs ProbeHarbor : capteurs à 149–209 $ US avec SMS gratuits, ou sondes maison à 25 $ US multi-zones, avec détection de fuite et Home Assistant.",
+      "Une alarme de gel façon Temp Stick avec un ESP32 et une sonde à 25 $, ou le Temp Stick à 149 $. Étapes, coûts, limites, et qui doit l’acheter.",
     summary:
-      "Temp Stick est le choix le plus simple pour un ou deux locaux : un capteur sur pile prêt à l’emploi, sans abonnement, avec alertes gratuites par SMS, e-mail et application. ProbeHarbor coûte moins cher par capteur et offre plus de souplesse (plusieurs sondes, détecteurs de fuite, Home Assistant), mais vous montez le capteur et les SMS nécessitent Pro.",
-    lede: "Temp Stick vend des capteurs Wi‑Fi prêts à l’emploi : 149 $ US pour le modèle standard ou environ 199 $ US pour le PRO avec sonde à collier pour canalisation, avec alertes gratuites par SMS, e-mail et application, sans abonnement. Difficile de faire mieux si vous voulez un seul capteur sans aucune configuration. ProbeHarbor convient si vous voulez plusieurs sondes, un détecteur de fuite sous le chauffe-eau ou des relevés dans Home Assistant : un ESP32 et une sonde coûtent environ 25 $ US, les alertes par e-mail et messagerie sont gratuites, et les SMS sont inclus dans Pro.",
+      "Si vous savez brancher une carte et lancer un flasheur dans le navigateur, un ESP32 avec une sonde étanche fait le travail du Temp Stick pour environ 25 $ de pièces par point. Sinon, ou si vous voulez des SMS gratuits sans configuration, achetez le Temp Stick.",
+    lede: "Temp Stick vend des capteurs Wi‑Fi prêts à l’emploi : 149 $ pour le modèle standard ou environ 199 $ pour le PRO avec sonde à collier pour tuyau, avec alertes SMS, e-mail et appli gratuites et sans abonnement. La voie DIY, c’est un ESP32 et un DS18B20 étanche (environ 25 $ de pièces) installés depuis le navigateur, qui envoient à ProbeHarbor, lequel envoie les alertes : e-mail et messageries sur l’offre gratuite, SMS sur Pro. C’est rentable si vous voulez plusieurs sondes, un détecteur de fuite ou des mesures dans Home Assistant. Pour un seul capteur avec SMS gratuits, le Temp Stick est plus simple.",
     whenProbeHarbor: [
       "Vous voulez des sondes à plusieurs endroits (canalisations, côté porte, vide sanitaire) sans acheter un capteur à 149 $ US ou plus pour chacun",
       "Vous voulez des contacts de fuite humide/sec et des alertes gel sur un même compte",
@@ -349,10 +349,23 @@ export default {
       "Vous voulez des alertes de gel prévisionnelles, une estimation du délai avant le gel ou un logiciel dont vous pouvez examiner le code source",
     ],
     whenOther: [
-      "Vous voulez un capteur prêt à l’emploi, sans soudure, sans flashage, sans autre réglage que le Wi‑Fi",
-      "Il vous faut une alimentation sur pile là où il n’y a pas de prise",
+      "Vous voulez un capteur fini, sans câblage, sans flashage ni réglage autre que le Wi‑Fi",
+      "Il n’y a pas de prise à l’emplacement du capteur : le Temp Stick tient un an ou plus sur deux piles AA lithium",
       "Vous voulez des alertes SMS gratuites sans abonnement",
-      "Un ou deux capteurs couvrent tous vos besoins",
+      "Vous voulez des alertes de perte du Wi‑Fi, et de coupure de courant sur le PRO, sans rien configurer",
+    ],
+    diySteps: [
+      'Achetez une carte ESP32, une sonde DS18B20 étanche et une résistance de 4,7 kΩ, environ 25 $ au total. La page du <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 antigel</a> donne la liste exacte.',
+      "Câblez la sonde : alimentation sur 3,3 V, masse sur GND, données sur GPIO 4, avec la résistance entre données et 3,3 V.",
+      'Créez un compte gratuit et un appareil push dans Dashboard → Devices. Installez ensuite le firmware depuis Chrome ou Edge avec le <a class="text-link" href="/flash">flasheur web</a> (bêta), qui envoie votre Wi‑Fi et la clé de l’appareil par USB et confirme la première mesure.',
+      "Fixez la pointe de la sonde sur le tronçon de tuyau le plus froid, sous l’isolant s’il y en a, et placez la carte dans un endroit plus sec et plus tempéré que la sonde.",
+      "Dans Dashboard → Alerts, réglez un seuil de gel entre 34 °F et 38 °F (1–3 °C) et activez l’alerte de coupure, pour être aussi prévenu si la carte ou le Wi‑Fi tombe.",
+    ],
+    limitations: [
+      "Vous le construisez : une carte, une sonde, une alimentation USB et une dizaine de minutes avec le flasheur web. Un Temp Stick fonctionne dès la sortie de la boîte.",
+      "La carte a besoin d’une alimentation USB. Un Temp Stick fonctionne sur piles là où il n’y a pas de prise.",
+      "Les alertes SMS nécessitent Pro (10 $ par mois) ; celles du Temp Stick sont gratuites.",
+      "En cas de coupure de courant, une carte alimentée en USB se tait aussi. ProbeHarbor signale le silence, mais il faut une batterie USB ou un onduleur pour continuer à recevoir des mesures.",
     ],
     rows: [
       {
@@ -424,7 +437,7 @@ export default {
       },
     ],
     sources: {
-      checkedOn: "septembre 2026",
+      checkedOn: "décembre 2026",
       links: [
         { label: "Capteur Wi‑Fi Temp Stick (149 $ US)" },
         { label: "Temp Stick PRO avec collier pour canalisation" },

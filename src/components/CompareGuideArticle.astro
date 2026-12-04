@@ -68,6 +68,15 @@ const schema = [
       <a slot="actions" class="btn-secondary" href="/register?next=/dashboard/devices">{t.startFree}</a>
     </PageHeader>
 
+    <section class="card" id="buy-instead">
+      <h2 class="card-title">{fmt(t.buyOtherTitle, { competitor: guide.competitor })}</h2>
+      <ul class="text-sm space-y-2 mb-0">
+        {guide.whenOther.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
     {guide.photoId && <AboutCcFigure photoId={guide.photoId} />}
 
     <section class="card">
@@ -95,26 +104,31 @@ const schema = [
       </div>
     </section>
 
+    {guide.diySteps && (
+      <section class="card" id="build">
+        <h2 class="card-title">{t.diyTitle}</h2>
+        <ol class="text-sm space-y-2 pl-5 list-decimal mb-0">
+          {guide.diySteps.map((step) => <li set:html={step} />)}
+        </ol>
+      </section>
+    )}
+
+    {guide.limitations && (
+      <section class="card" id="limitations">
+        <h2 class="card-title">{t.limitationsTitle}</h2>
+        <ul class="text-sm space-y-2 mb-0">
+          {guide.limitations.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+    )}
+
     <section class="card">
-      <h2 class="card-title">{t.whenTitle}</h2>
-      <div class="grid gap-6 sm:grid-cols-2">
-        <div>
-          <h3 class="text-base font-semibold mb-2">{t.chooseProbeHarbor}</h3>
-          <ul class="text-sm space-y-2 mb-0">
-            {guide.whenProbeHarbor.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3 class="text-base font-semibold mb-2">{fmt(t.chooseOther, { competitor: guide.competitor })}</h3>
-          <ul class="text-sm space-y-2 mb-0">
-            {guide.whenOther.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <h2 class="card-title">{t.chooseProbeHarbor}</h2>
+      <ul class="text-sm space-y-2 mb-0">
+        {guide.whenProbeHarbor.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
     </section>
 
     <FaqSection

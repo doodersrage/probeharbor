@@ -10,9 +10,10 @@ const ptBr: CompareGuideMessages = {
   versusTitle: "ProbeHarbor vs {competitor}",
   tableCaption: "{headline}: comparação de recursos",
   capability: "Recurso",
-  whenTitle: "Quando escolher cada um",
   chooseProbeHarbor: "Escolha o ProbeHarbor quando",
-  chooseOther: "Escolha {competitor} quando",
+  buyOtherTitle: "Compre {competitor} se",
+  diyTitle: "Monte a versão DIY",
+  limitationsTitle: "Onde o ProbeHarbor fica atrás",
   faqLede: "Respostas diretas para quem está comparando o ProbeHarbor com {competitor}.",
   sourcesTitle: "Fontes",
   sourcesNote:

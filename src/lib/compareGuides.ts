@@ -12,7 +12,12 @@ export type CompareGuide = {
   /** Optional Creative Commons atmosphere photo. */
   photoId?: import("./aboutPhotos").AboutPhotoId;
   whenProbeHarbor: string[];
+  /** Shown near the top as "Buy {competitor} instead if…": who should not build anything. */
   whenOther: string[];
+  /** How to build the DIY version for this comparison's use case. */
+  diySteps?: string[];
+  /** Where ProbeHarbor is weaker than the competitor, stated plainly. */
+  limitations?: string[];
   rows: Array<{ capability: string; probeharbor: string; other: string }>;
   faqs: Array<{ question: string; answer: string }>;
   /** Where competitor facts came from, and when they were last checked. */
@@ -376,14 +381,14 @@ export const compareGuides: CompareGuide[] = [
     slug: "tempstick",
     path: "/compare/tempstick",
     title: "ProbeHarbor vs TempStick",
-    seoTitle: "Temp Stick alternative: DIY freeze sensors",
-    headline: "ProbeHarbor vs Temp Stick Wi‑Fi sensors",
+    seoTitle: "DIY Temp Stick alternative: an ESP32 freeze alarm",
+    headline: "A DIY alternative to Temp Stick: build an ESP32 freeze alarm",
     description:
-      "Temp Stick vs ProbeHarbor for freeze alerts: one-time $149–209 sensors with free SMS, or $25 DIY probes with multi-zone, leak contacts, and Home Assistant.",
+      "Build a Temp Stick-style freeze alarm from a $25 ESP32 and pipe probe, or buy the $149 Temp Stick. Steps, costs, limits, and who should just buy.",
     competitor: "Temp Stick",
     summary:
-      "Temp Stick is the easier choice for one or two spaces: a finished battery sensor, no subscription, and free text, email, and app alerts. ProbeHarbor is cheaper per sensor and more flexible (several probes, leak contacts, Home Assistant), but you build the sensor and SMS needs Pro.",
-    lede: "Temp Stick sells finished Wi‑Fi sensors: $149 for the standard model or about $199 for the PRO with a pipe clamp probe, with free text, email, and app alerts and no subscription. That is hard to beat if you want one sensor with zero setup. ProbeHarbor suits people who want several probes, a leak contact under the water heater, or readings inside Home Assistant: an ESP32 and probe cost about $25, email and chat alerts are free, and SMS is on Pro.",
+      "If you can plug in a board and run a browser flasher, an ESP32 with a waterproof probe does the Temp Stick's job for about $25 in parts per spot. If you can't, or want free SMS with no setup, buy the Temp Stick.",
+    lede: "Temp Stick sells finished Wi‑Fi sensors: $149 for the standard model or about $199 for the PRO with a pipe clamp probe, with free text, email, and app alerts and no subscription. The DIY route is an ESP32 and a waterproof DS18B20 (about $25 in parts) that you install from the browser and that reports to ProbeHarbor, which sends the alerts: email and chat apps on the free plan, SMS on Pro. It pays off when you want several probes, a leak contact, or readings in Home Assistant. For one sensor with free SMS, the Temp Stick is simpler.",
     photoId: "frozen-thermometer",
     whenProbeHarbor: [
       "You want probes in several spots (pipes, door side, crawlspace) without buying a $149+ sensor for each",
@@ -392,10 +397,23 @@ export const compareGuides: CompareGuide[] = [
       "You want forecast freeze warnings, a time-to-freeze estimate, or software whose source you can inspect",
     ],
     whenOther: [
-      "You want a finished sensor with no soldering, flashing, or setup beyond Wi‑Fi",
-      "You need battery power where there is no outlet",
+      "You want a finished sensor with no wiring, flashing, or setup beyond Wi‑Fi",
+      "There is no outlet where the sensor goes: Temp Stick runs a year or more on two AA lithium batteries",
       "You want free SMS alerts with no subscription",
-      "One or two sensors cover everything you need",
+      "You want Wi‑Fi-loss alerts, and power-outage alerts on the PRO, without setting anything up",
+    ],
+    diySteps: [
+      'Buy an ESP32 board, a waterproof DS18B20 probe, and a 4.7 kΩ resistor, about $25 in all. The <a class="text-link" href="/about/esp32-freeze-kit">ESP32 freeze kit</a> page lists exact parts.',
+      "Wire the probe: power to 3.3V, ground to GND, data to GPIO 4, with the resistor between data and 3.3V.",
+      'Create a free account and a push device under Dashboard → Devices. Then install the firmware from Chrome or Edge with the <a class="text-link" href="/flash">web flasher</a> (beta), which sends your Wi‑Fi and device key over USB and confirms the first reading.',
+      "Strap the probe tip to the coldest pipe run, under the insulation if there is any, and keep the board somewhere drier and warmer than the probe.",
+      "Under Dashboard → Alerts, set a freeze threshold between 34°F and 38°F and turn on the outage alert, so a dead board or a Wi‑Fi drop is reported too.",
+    ],
+    limitations: [
+      "You build it: a board, a probe, a USB power supply, and about ten minutes with the web flasher. A Temp Stick works out of the box.",
+      "The board needs USB power. A Temp Stick runs on batteries where there is no outlet.",
+      "SMS alerts need Pro ($10 a month); Temp Stick's are free.",
+      "When the power goes out, a USB-powered board goes quiet with it. ProbeHarbor reports the silence, but you need a USB battery pack or UPS to keep readings coming.",
     ],
     rows: [
       {
@@ -467,7 +485,7 @@ export const compareGuides: CompareGuide[] = [
       },
     ],
     sources: {
-      checkedOn: "September 2026",
+      checkedOn: "December 2026",
       links: [
         {
           label: "Temp Stick Wi‑Fi sensor ($149)",

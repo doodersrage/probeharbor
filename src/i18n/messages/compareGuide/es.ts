@@ -10,9 +10,10 @@ const es: CompareGuideMessages = {
   versusTitle: "ProbeHarbor frente a {competitor}",
   tableCaption: "{headline}: comparación de funciones",
   capability: "Función",
-  whenTitle: "Cuándo elegir cada uno",
   chooseProbeHarbor: "Elige ProbeHarbor si",
-  chooseOther: "Elige {competitor} si",
+  buyOtherTitle: "Compra {competitor} si",
+  diyTitle: "Monta la versión casera",
+  limitationsTitle: "Dónde se queda corto ProbeHarbor",
   faqLede: "Respuestas directas para quienes comparan ProbeHarbor con {competitor}.",
   sourcesTitle: "Fuentes",
   sourcesNote:

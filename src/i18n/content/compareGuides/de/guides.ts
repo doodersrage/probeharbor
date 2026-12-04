@@ -335,13 +335,13 @@ export default {
   },
   tempstick: {
     title: "ProbeHarbor vs. TempStick",
-    seoTitle: "Temp-Stick-Alternative: Frostsensoren zum Selbstbauen",
-    headline: "ProbeHarbor vs. Temp Stick WLAN-Sensoren",
+    seoTitle: "DIY-Alternative zum Temp Stick: Frostalarm mit ESP32",
+    headline: "Eine DIY-Alternative zum Temp Stick: einen Frostalarm mit ESP32 bauen",
     description:
-      "Temp Stick vs. ProbeHarbor: einmalig 149–209 US$ pro Sensor mit Gratis-SMS oder 25-US$-Eigenbaufühler mit mehreren Zonen, Leckkontakten und Home Assistant.",
+      "Frostalarm wie der Temp Stick aus ESP32 und 25-$-Rohrfühler, oder der Temp Stick für 149 $. Schritte, Kosten, Grenzen und wer kaufen sollte.",
     summary:
-      "Temp Stick ist für ein oder zwei Räume die einfachere Wahl: ein fertiger Batteriesensor, kein Abo und kostenlose Alarme per SMS, E-Mail und App. ProbeHarbor ist pro Sensor günstiger und flexibler (mehrere Fühler, Leckkontakte, Home Assistant), aber du baust den Sensor selbst, und SMS gibt es erst mit Pro.",
-    lede: "Temp Stick verkauft fertige WLAN-Sensoren: 149 US$ für das Standardmodell oder rund 199 US$ für die PRO-Version mit Rohrschellenfühler, mit kostenlosen Alarmen per SMS, E-Mail und App und ohne Abo. Das ist kaum zu schlagen, wenn du einen einzelnen Sensor ganz ohne Einrichtung willst. ProbeHarbor passt, wenn du mehrere Fühler, einen Leckkontakt unter dem Warmwasserspeicher oder Messwerte in Home Assistant willst: Ein ESP32 mit Fühler kostet rund 25 US$, Alarme per E-Mail und Chat sind kostenlos, SMS gibt es mit Pro.",
+      "Wenn du ein Board anschließen und einen Browser-Flasher starten kannst, erledigt ein ESP32 mit wasserdichtem Fühler die Aufgabe des Temp Stick für etwa 25 $ an Teilen pro Messstelle. Wenn nicht, oder wenn du kostenlose SMS ohne Einrichtung willst, kauf den Temp Stick.",
+    lede: "Temp Stick verkauft fertige WLAN-Sensoren: 149 $ für das Standardmodell oder etwa 199 $ für den PRO mit Rohrschellen-Fühler, mit kostenlosen SMS-, E-Mail- und App-Alarmen und ohne Abo. Der DIY-Weg ist ein ESP32 mit wasserdichtem DS18B20 (etwa 25 $ an Teilen), den du aus dem Browser installierst und der an ProbeHarbor meldet, das die Alarme verschickt: E-Mail und Chat-Apps im kostenlosen Tarif, SMS mit Pro. Das lohnt sich, wenn du mehrere Fühler, einen Leckkontakt oder Messwerte in Home Assistant willst. Für einen einzelnen Sensor mit kostenlosen SMS ist der Temp Stick einfacher.",
     whenProbeHarbor: [
       "Du willst Fühler an mehreren Stellen (Leitungen, Türseite, Kriechkeller), ohne für jede einen Sensor ab 149 US$ zu kaufen",
       "Du willst Nass/Trocken-Leckkontakte und Frostalarme in einem Konto",
@@ -349,10 +349,23 @@ export default {
       "Du willst Frostwarnungen per Prognose, eine Schätzung der Zeit bis zum Frost oder Software, deren Quellcode du prüfen kannst",
     ],
     whenOther: [
-      "Du willst einen fertigen Sensor ohne Löten, Flashen oder Einrichtung außer WLAN",
-      "Du brauchst Batteriebetrieb, wo keine Steckdose ist",
+      "Du willst einen fertigen Sensor ohne Verkabeln, Flashen oder Einrichtung außer dem WLAN",
+      "Am Einbauort gibt es keine Steckdose: Der Temp Stick läuft ein Jahr oder länger mit zwei AA-Lithiumbatterien",
       "Du willst kostenlose SMS-Alarme ohne Abo",
-      "Ein oder zwei Sensoren decken alles ab, was du brauchst",
+      "Du willst Alarme bei WLAN-Verlust, beim PRO auch bei Stromausfall, ohne etwas einzurichten",
+    ],
+    diySteps: [
+      'Kauf ein ESP32-Board, einen wasserdichten DS18B20-Fühler und einen 4,7-kΩ-Widerstand, zusammen etwa 25 $. Die Seite zum <a class="text-link" href="/about/esp32-freeze-kit">ESP32-Frostkit</a> listet die genauen Teile.',
+      "Verdrahte den Fühler: Versorgung an 3,3 V, Masse an GND, Daten an GPIO 4, mit dem Widerstand zwischen Daten und 3,3 V.",
+      'Lege ein kostenloses Konto und unter Dashboard → Devices ein Push-Gerät an. Installiere dann die Firmware in Chrome oder Edge mit dem <a class="text-link" href="/flash">Web-Flasher</a> (Beta). Er überträgt WLAN und Geräteschlüssel per USB und bestätigt den ersten Messwert.',
+      "Befestige die Fühlerspitze am kältesten Rohrabschnitt, unter der Dämmung, falls vorhanden, und bring das Board trockener und wärmer unter als den Fühler.",
+      "Setze unter Dashboard → Alerts eine Frostschwelle zwischen 34 °F und 38 °F (1–3 °C) und schalte den Ausfallalarm ein, damit auch ein ausgefallenes Board oder WLAN gemeldet wird.",
+    ],
+    limitations: [
+      "Du baust ihn selbst: ein Board, ein Fühler, ein USB-Netzteil und etwa zehn Minuten mit dem Web-Flasher. Ein Temp Stick funktioniert direkt aus der Packung.",
+      "Das Board braucht USB-Strom. Ein Temp Stick läuft mit Batterien, wo es keine Steckdose gibt.",
+      "SMS-Alarme brauchen Pro (10 $ im Monat); beim Temp Stick sind sie kostenlos.",
+      "Fällt der Strom aus, verstummt ein USB-versorgtes Board mit. ProbeHarbor meldet die Funkstille, aber für weitere Messwerte brauchst du eine USB-Powerbank oder USV.",
     ],
     rows: [
       {
@@ -424,7 +437,7 @@ export default {
       },
     ],
     sources: {
-      checkedOn: "September 2026",
+      checkedOn: "Dezember 2026",
       links: [
         { label: "Temp Stick WLAN-Sensor (149 US$)" },
         { label: "Temp Stick PRO mit Rohrschelle" },

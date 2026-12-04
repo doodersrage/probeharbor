@@ -336,13 +336,13 @@ export default {
   },
   tempstick: {
     title: "ProbeHarbor vs TempStick",
-    seoTitle: "Alternativa a Temp Stick: sensores de helada caseros",
-    headline: "ProbeHarbor vs sensores Wi‑Fi Temp Stick",
+    seoTitle: "Alternativa casera a Temp Stick: alarma de heladas ESP32",
+    headline: "Una alternativa casera a Temp Stick: monta una alarma de heladas con ESP32",
     description:
-      "Temp Stick vs ProbeHarbor: sensores de 149–209 US$ con SMS gratis, o sondas caseras de 25 US$ con varias zonas, sensores de fuga y Home Assistant.",
+      "Monta una alarma de heladas tipo Temp Stick con un ESP32 y una sonda de 25 US$, o compra el Temp Stick de 149 US$. Pasos, costes, límites y quién debe comprar.",
     summary:
-      "Temp Stick es la opción más sencilla para uno o dos espacios: un sensor a pilas terminado, sin suscripción y con alertas gratis por SMS, correo y app. ProbeHarbor sale más barato por sensor y es más flexible (varias sondas, sensores de fuga, Home Assistant), pero tú montas el sensor y los SMS requieren Pro.",
-    lede: "Temp Stick vende sensores Wi‑Fi terminados: 149 US$ el modelo estándar o unos 199 US$ el PRO con sonda de abrazadera para tubería, con alertas gratis por SMS, correo y app y sin suscripción. Es difícil de superar si quieres un solo sensor sin configurar nada. ProbeHarbor encaja si quieres varias sondas, un sensor de fuga bajo el calentador o lecturas dentro de Home Assistant: un ESP32 y una sonda cuestan unos 25 US$, las alertas por correo y chat son gratis y los SMS están en Pro.",
+      "Si sabes enchufar una placa y usar un flasheador en el navegador, un ESP32 con una sonda impermeable hace el trabajo del Temp Stick por unos 25 US$ en piezas por punto. Si no, o si quieres SMS gratis sin configurar nada, compra el Temp Stick.",
+    lede: "Temp Stick vende sensores Wi‑Fi terminados: 149 US$ el modelo estándar o unos 199 US$ el PRO con sonda de abrazadera para tubería, con alertas gratis por SMS, correo y app y sin suscripción. La vía casera es un ESP32 con un DS18B20 impermeable (unos 25 US$ en piezas) que instalas desde el navegador y que envía a ProbeHarbor, que manda las alertas: correo y apps de chat en el plan gratuito, SMS en Pro. Compensa si quieres varias sondas, un sensor de fuga o lecturas en Home Assistant. Para un solo sensor con SMS gratis, el Temp Stick es más sencillo.",
     whenProbeHarbor: [
       "Quieres sondas en varios puntos (tuberías, junto a la puerta, sótano) sin comprar un sensor de 149 US$ o más para cada uno",
       "Quieres sensores de fuga mojado/seco y alertas de helada en una sola cuenta",
@@ -350,10 +350,23 @@ export default {
       "Quieres avisos de helada por pronóstico, una estimación del tiempo hasta la helada o software cuyo código fuente puedas revisar",
     ],
     whenOther: [
-      "Quieres un sensor terminado sin soldar, flashear ni configurar nada más que el Wi‑Fi",
-      "Necesitas alimentación por pilas donde no hay enchufe",
+      "Quieres un sensor terminado sin cablear, flashear ni configurar nada más que el Wi‑Fi",
+      "No hay enchufe donde va el sensor: Temp Stick funciona un año o más con dos pilas AA de litio",
       "Quieres alertas por SMS gratis y sin suscripción",
-      "Uno o dos sensores cubren todo lo que necesitas",
+      "Quieres alertas de pérdida de Wi‑Fi, y de corte de luz en el PRO, sin configurar nada",
+    ],
+    diySteps: [
+      'Compra una placa ESP32, una sonda DS18B20 impermeable y una resistencia de 4,7 kΩ, unos 25 US$ en total. La página del <a class="text-link" href="/about/esp32-freeze-kit">kit ESP32 contra heladas</a> detalla las piezas.',
+      "Conecta la sonda: alimentación a 3,3 V, tierra a GND y datos a GPIO 4, con la resistencia entre datos y 3,3 V.",
+      'Crea una cuenta gratuita y un dispositivo push en Dashboard → Devices. Después instala el firmware desde Chrome o Edge con el <a class="text-link" href="/flash">flasheador web</a> (beta), que envía tu Wi‑Fi y la clave del dispositivo por USB y confirma la primera lectura.',
+      "Sujeta la punta de la sonda al tramo de tubería más frío, bajo el aislante si lo hay, y deja la placa en un sitio más seco y templado que la sonda.",
+      "En Dashboard → Alerts, fija un umbral de helada entre 34 °F y 38 °F (1–3 °C) y activa la alerta de caída, para que también se avise si la placa o el Wi‑Fi dejan de responder.",
+    ],
+    limitations: [
+      "Lo montas tú: una placa, una sonda, un alimentador USB y unos diez minutos con el flasheador web. Un Temp Stick funciona nada más sacarlo de la caja.",
+      "La placa necesita alimentación USB. Un Temp Stick funciona con pilas donde no hay enchufe.",
+      "Las alertas por SMS requieren Pro (10 US$ al mes); las de Temp Stick son gratis.",
+      "Si se va la luz, una placa alimentada por USB se queda callada con ella. ProbeHarbor avisa del silencio, pero necesitas una batería USB o un SAI para seguir recibiendo lecturas.",
     ],
     rows: [
       {
@@ -425,7 +438,7 @@ export default {
       },
     ],
     sources: {
-      checkedOn: "septiembre de 2026",
+      checkedOn: "diciembre de 2026",
       links: [
         { label: "Sensor Wi‑Fi Temp Stick (149 US$)" },
         { label: "Temp Stick PRO con abrazadera para tubería" },
