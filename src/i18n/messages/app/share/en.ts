@@ -144,14 +144,19 @@ const en = {
   grafana: {
     title: "Grafana setup wizard",
     introHtml:
-      "Scrape <code>probeharbor_sensor_value</code> from ProbeHarbor with a Pro API key, then import the bundled dashboard JSON.",
+      "Prometheus scrapes <code>probeharbor_sensor_value</code> from ProbeHarbor with a Pro API key; Grafana reads it from Prometheus. Then import the bundled dashboard JSON.",
     step1: "Create an API key above (prefix {prefix}).",
     prefixPending: "shown after create",
-    step2Lead: "In Grafana → Connections → Data sources → Add Prometheus, set URL to",
-    step2TailHtml: "and add header <code>Authorization: Bearer &lt;your-api-key&gt;</code>.",
+    step2Lead:
+      "Add the scrape config below to Prometheus (or a compatible scraper such as VictoriaMetrics). It scrapes",
+    step2TailHtml: "with your key as a Bearer token.",
+    step3DataSourceHtml:
+      "In Grafana → Connections → Data sources → Add Prometheus, set the URL to your Prometheus server (for example <code>http://localhost:9090</code>), not the ProbeHarbor metrics URL.",
     step3Lead: "Download",
     step3Tail: "and import via Dashboards → New → Import.",
     step4: "Optional: duplicate panels per probe label or household device name.",
+    guideHtml:
+      'Step by step: <a class="text-link" href="/integrations/grafana">Grafana setup guide</a>.',
     snippetLabel: "Scrape config snippet",
     jsonUrlLabel: "Dashboard JSON URL for automation:",
   },
