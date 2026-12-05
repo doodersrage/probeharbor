@@ -236,6 +236,46 @@ Copilot, Claude.
 5. How do I get freeze alerts for an empty house in winter?
 6. What is ProbeHarbor?
 
+### G0 results, 2026-12-05
+
+**How it was run:** by the owner, with all six questions in **one** message
+per assistant, not one per session. ChatGPT treated them as one project, so
+mentions in one answer may have carried into the others. Sign-in state was
+not recorded. G3 must use the same method to be comparable, or switch to
+one question per session and treat this as a rough baseline.
+
+Key: **L** = named and linked to probeharbor.dev; **N** = named, no link;
+**–** = not mentioned.
+
+| Question | ChatGPT | Perplexity | Gemini | Google AI |
+|---|---|---|---|---|
+| 1. Phone alert, garage pipes | – | L (`/answers/garage-pipe-freeze-temperature`) | – | – |
+| 2. DS18B20 -127 / 85°C | – | – | – | – |
+| 3. DIY TempStick alternative | – | L (home page) | – | – |
+| 4. ESP32 alert without Home Assistant | L (home page; option C of three, after ntfy and Telegram) | – | – | – |
+| 5. Empty house freeze alerts | – | N (silent-feed alerts; cites the GitHub repository) | – | – |
+| 6. What is ProbeHarbor? | L (home, `/flash`, `/hardware`) | L | N (gives the domain, no link) | – (doesn't know it) |
+
+**What the answers got right and wrong:**
+- **ChatGPT, Perplexity and Gemini** describe the product broadly
+  correctly: freeze, leak and heat alerts, history, ESP32 and DS18B20,
+  browser flashing, the free plan, time-to-freeze, silent-feed alerts, and
+  SMS on Pro. Every page they linked returns 200.
+- **Gemini's errors:**
+  - It calls ProbeHarbor "open-source-backed". It's source-available.
+  - It lists MQTT among the integrations. MQTT only works through an HTTPS
+    bridge, as `llms.txt` says.
+- **Google AI** says there's "no widely known … Probe Harbor" and suggests
+  a mix-up with Harbor Freight. That's the brand-search problem at the top
+  of this plan.
+
+**Notes:**
+- Question 2: no assistant cited `/answers/ds18b20-reads-minus-127-or-85`,
+  published 2026-12-04, the day before. They cited forums, Stack Exchange
+  and electricalflux.com. Check again at G3 before changing the page.
+- Ahrefs web-app numbers (`LLM` channel, AI crawlers) and the Cloudflare
+  AI Crawl Control check are not recorded yet.
+
 ### Steps
 
 - **G0. Baseline (owner, then here).**
@@ -284,7 +324,7 @@ Copilot, Claude.
 
 | Step | Status |
 |---|---|
-| G0. Baseline | Open (owner: prompt set, Ahrefs web app numbers, Cloudflare check) |
+| G0. Baseline | Prompt set done 2026-12-05 (one combined message per assistant); Ahrefs web app numbers and Cloudflare check open |
 | G1. Off-site mentions | Open (same as step 3) |
 | G2. On-site | Not started; waits for G0 |
 | G3. Review | Open |
