@@ -215,8 +215,8 @@ The scope and non-goals above still apply.
 
 | Source | What it shows | Status 2026-12-05 |
 |---|---|---|
-| Ahrefs Web Analytics, `llm` source channel and referrers | Visits referred by ChatGPT, Perplexity, Gemini, Copilot and others | Free plan; script already on marketing pages. Needs the project ID (not in the repo) |
-| Ahrefs Bot Analytics | Which AI crawlers fetch which pages, verified against their IP ranges | Free plan; needs the project ID, and the project must be connected to Cloudflare (not checked) |
+| Ahrefs Web Analytics, `llm` source channel and referrers | Visits referred by ChatGPT, Perplexity, Gemini, Copilot and others | Script on marketing pages; project 10508739. Visible in the Ahrefs web app; the API refuses it on the current plan (`Insufficient plan`, 2026-12-05) |
+| Ahrefs Bot Analytics | Which AI crawlers fetch which pages, verified against their IP ranges | API refuses it on the current plan; check in the web app whether it's set up (it needs the Cloudflare connection) |
 | Ahrefs Brand Radar, AI citation counts | Mentions and citations of ProbeHarbor in AI answers | Not on the current Ahrefs plan (`Insufficient plan`) |
 | Cloudflare AI Crawl Control (dashboard) | AI crawler requests, allowed or blocked | Not checked from here |
 | Manual prompt set | Whether each assistant names or links ProbeHarbor for a fixed set of questions | Costs nothing; owner runs it |
@@ -240,8 +240,9 @@ Copilot, Claude.
 
 - **G0. Baseline (owner, then here).**
   - Run the prompt set and record the results here, dated.
-  - Give the Ahrefs Web Analytics project ID. That allows pulling the
-    `llm` channel and AI crawler numbers into this file.
+  - In the Ahrefs web app (project 10508739): note the `LLM` channel
+    visits and, if Bot Analytics is set up, the AI crawlers. The API can't
+    read either on the current plan.
   - Check Cloudflare AI Crawl Control for blocked AI crawlers.
 - **G1. Off-site mentions.** Same work as step 3. It's the main lever for
   GEO too. Prefer places assistants are known to search:
@@ -283,7 +284,7 @@ Copilot, Claude.
 
 | Step | Status |
 |---|---|
-| G0. Baseline | Open (owner: prompt set, Ahrefs project ID, Cloudflare check) |
+| G0. Baseline | Open (owner: prompt set, Ahrefs web app numbers, Cloudflare check) |
 | G1. Off-site mentions | Open (same as step 3) |
 | G2. On-site | Not started; waits for G0 |
 | G3. Review | Open |
