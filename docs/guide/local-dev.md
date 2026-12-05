@@ -51,7 +51,10 @@ be local.)
 (localhost, a loopback address or a Unix socket), for both drivers, and
 every query fails with a message saying so. Set
 `ALLOW_REMOTE_DEV_DATABASE=1` to allow another host on purpose. The check
-runs in the dev server only, not in builds (`astro preview`, the Worker).
+runs in the dev server only, not in builds (`astro preview`, the Worker):
+it keys on `import.meta.env.DEV`, which Vite replaces with `false` when
+building. `pnpm check:build-dev-guard` reads the built Worker and fails if
+the guard isn't compiled off; CI and Deploy run it after every build.
 
 **Demo data.** `pnpm db:seed` creates `demo@probeharbor.test` with a random
 password (printed once), a household, two devices (Garage, Crawlspace) with

@@ -15,6 +15,7 @@
     "db:pending:prod": "node scripts/db-migrate.mjs --check --env-file .env.production",
     "db:migrate:prod": "node scripts/db-migrate.mjs --env-file .env.production",
     "db:seed": "node scripts/db-seed-demo.mjs",
+    "check:build-dev-guard": "node scripts/check-build-dev-guard.mjs",
     "secrets:push": "node scripts/push-worker-secrets.mjs",
     "secrets:push:dry": "node scripts/push-worker-secrets.mjs --dry-run",
     "operator:check": "node scripts/check-operator-secrets.mjs",
