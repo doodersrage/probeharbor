@@ -33,13 +33,42 @@ sure its `DATABASE_URL` points at your local database.
 
 ## Local database
 
-Use a Postgres 18 on this machine (the version production runs). Create a
-role and a database, then put the connection string in `.env`:
+Use a Postgres 18 on this machine (the version production runs).
+
+**1. A database cluster.** Skip this if `pg_isready -h 127.0.0.1` already
+says "accepting connections". On Arch and EndeavourOS the `postgresql`
+package doesn't create one:
 
 ```bash
-DATABASE_URL=postgresql://<role>:<password>@127.0.0.1:5432/<database>
-DATABASE_URL_UNPOOLED=postgresql://<role>:<password>@127.0.0.1:5432/<database>
+sudo -iu postgres initdb -D /var/lib/postgres/data
+sudo systemctl enable --now postgresql
 ```
+
+Debian and Ubuntu packages create and start a cluster when installed. On
+other systems, follow your package's instructions.
+
+**2. A role and a database** named `probeharbor_dev`, owned by that role.
+Run these as the `postgres` superuser:
+
+```bash
+sudo -iu postgres createuser --pwprompt probeharbor_dev
+sudo -iu postgres createdb --owner probeharbor_dev probeharbor_dev
+sudo -iu postgres psql -c "CREATE ROLE migration_reader NOLOGIN"
+```
+
+`probeharbor_dev` isn't a superuser and can't create roles. Migration
+`0005` grants the `migration_reader` role (used by the CI migration check),
+so create it once here. Without it, `pnpm db:migrate` stops at `0005` with
+"permission denied to create role".
+
+**3. The connection string in `.env`:**
+
+```bash
+DATABASE_URL=postgresql://probeharbor_dev:<password>@127.0.0.1:5432/probeharbor_dev
+DATABASE_URL_UNPOOLED=postgresql://probeharbor_dev:<password>@127.0.0.1:5432/probeharbor_dev
+```
+
+**4. Schema and demo data:** `pnpm db:migrate && pnpm db:seed`.
 
 Leave `DATABASE_DRIVER` unset: the app connects straight to `DATABASE_URL`
 with `pg`. (Production uses `DATABASE_DRIVER=hyperdrive` and the Worker's
