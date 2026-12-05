@@ -77,9 +77,58 @@ async function hyperdriveBinding(): Promise<{ connectionString?: string } | unde
   }
 }
 
+const LOCAL_DB_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+/**
+ * True when a connection string points at this machine: localhost, a
+ * loopback address, or a Unix socket. pg lets a `host` query parameter
+ * override the URL's host, so that wins when present. Anything that doesn't
+ * parse as a URL counts as remote.
+ */
+export function isLocalDatabaseUrl(connectionString: string): boolean {
+  // `postgresql://user@/db` (empty host: the default Unix socket) is valid for
+  // libpq but not for URL(); give it a local host so it parses.
+  const normalized = connectionString.replace(
+    /^([a-z][a-z0-9+.-]*:\/\/[^/?#@]*)@(?=[/?#]|$)/i,
+    "$1@localhost",
+  );
+  let url: URL;
+  try {
+    url = new URL(normalized);
+  } catch {
+    return false;
+  }
+  const host = url.searchParams.get("host") ?? url.hostname;
+  if (!host || host.startsWith("/")) return true;
+  return LOCAL_DB_HOSTS.has(host.toLowerCase());
+}
+
+/** Set to 1 to let local development reach a database on another machine. */
+export const ALLOW_REMOTE_DEV_DATABASE = "ALLOW_REMOTE_DEV_DATABASE";
+
+/**
+ * Local development (`astro dev`) may only reach a database on this machine,
+ * so a stray .env can't send dev traffic to production (issue #18). The
+ * check covers both drivers: the local Hyperdrive binding's connection string
+ * and DATABASE_URL. ALLOW_REMOTE_DEV_DATABASE=1 lifts it. Builds (the
+ * deployed Worker, `astro preview`) aren't checked.
+ */
+export function checkDevDbTarget(
+  target: DbTarget | null,
+  read: (key: string) => string | undefined,
+  isDev: boolean,
+): DbTarget | null {
+  if (!isDev || !target || isLocalDatabaseUrl(target.connectionString)) return target;
+  if (read(ALLOW_REMOTE_DEV_DATABASE)?.trim() === "1") return target;
+  throw new Error(
+    `Local development refused a database on another machine (${target.via === "hyperdrive" ? "Hyperdrive local connection string" : "DATABASE_URL"}). Point it at a local Postgres (docs/guide/local-dev.md), or set ${ALLOW_REMOTE_DEV_DATABASE}=1 to allow it.`,
+  );
+}
+
 /** The current target, for code that needs a connection of its own (Better Auth). */
 export async function currentDbTarget(): Promise<DbTarget | null> {
-  return resolveDbTarget(getRuntimeEnv, await hyperdriveBinding());
+  const target = resolveDbTarget(getRuntimeEnv, await hyperdriveBinding());
+  return checkDevDbTarget(target, getRuntimeEnv, import.meta.env.DEV === true);
 }
 
 /** Error thrown for every failed query: says which statement failed, never the URL or the values. */
@@ -111,7 +160,12 @@ export async function query<Row = Record<string, unknown>>(
 ): Promise<Row[]> {
   let run = testRunner;
   if (!run) {
-    const target = await currentDbTarget();
+    let target: DbTarget | null;
+    try {
+      target = await currentDbTarget();
+    } catch (error) {
+      throw new DbQueryError(describeStatement(text), error);
+    }
     if (!target) {
       // Unit tests set this hook (src/test/unitSetup.ts) so a query nobody mocked fails the test.
       (globalThis as { __unconfiguredQuery?: (statement: string) => void }).__unconfiguredQuery?.(

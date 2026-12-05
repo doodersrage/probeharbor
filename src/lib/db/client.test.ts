@@ -71,3 +71,87 @@ describe("resolveDbTarget", () => {
     expect(resolveDbTarget(env({ DATABASE_DRIVER: "hyperdrive" }), undefined)).toBeNull();
   });
 });
+
+describe("isLocalDatabaseUrl", () => {
+  it("accepts localhost, loopback addresses and Unix sockets", async () => {
+    const { isLocalDatabaseUrl } = await import("./client");
+    for (const url of [
+      "postgresql://dev:dev@localhost:5432/probeharbor_dev",
+      "postgres://dev@127.0.0.1/probeharbor_dev",
+      "postgresql://dev@[::1]:5432/probeharbor_dev",
+      "postgresql://dev@LOCALHOST/probeharbor_dev",
+      "postgresql:///probeharbor_dev",
+      "postgresql://dev@/probeharbor_dev?host=/var/run/postgresql",
+    ]) {
+      expect(isLocalDatabaseUrl(url), url).toBe(true);
+    }
+  });
+
+  it("matches the scripts' copy of the rule (scripts/lib/localDb.mjs)", async () => {
+    const { isLocalDatabaseUrl } = await import("./client");
+    const { isLocalDatabaseUrl: scriptRule } = await import("../../../scripts/lib/localDb.mjs");
+    for (const url of [
+      "postgresql://dev@localhost:5432/d",
+      "postgresql://dev@/d?host=/tmp",
+      "postgresql:///d",
+      "postgresql://u@db.example.invalid/d",
+      "postgresql://u@localhost/d?host=db.example.invalid",
+      "host=localhost dbname=d",
+    ]) {
+      expect(scriptRule(url), url).toBe(isLocalDatabaseUrl(url));
+    }
+  });
+
+  it("refuses other hosts, a host parameter that overrides a local host, and non-URLs", async () => {
+    const { isLocalDatabaseUrl } = await import("./client");
+    for (const url of [
+      "postgresql://user:pw@db.example.invalid:5432/app?sslmode=require",
+      "postgresql://user@10.0.0.5/app",
+      "postgresql://user@localhost.example.invalid/app",
+      "postgresql://user@localhost/app?host=db.example.invalid",
+      "postgresql://user@/app?host=db.example.invalid",
+      "host=localhost dbname=app",
+      "",
+    ]) {
+      expect(isLocalDatabaseUrl(url), url).toBe(false);
+    }
+  });
+});
+
+describe("checkDevDbTarget", () => {
+  const env = (vars: Record<string, string>) => (k: string) => vars[k];
+  const remote = {
+    via: "direct" as const,
+    connectionString: "postgresql://u:secretpw@db.example.invalid/app",
+  };
+  const remoteHd = {
+    via: "hyperdrive" as const,
+    connectionString: "postgresql://u@db.example.invalid/app",
+  };
+  const local = {
+    via: "direct" as const,
+    connectionString: "postgresql://dev@127.0.0.1:5432/probeharbor_dev",
+  };
+
+  it("refuses a remote target in development, for both drivers, without printing the URL", async () => {
+    const { checkDevDbTarget } = await import("./client");
+    expect(() => checkDevDbTarget(remote, env({}), true)).toThrow(
+      /DATABASE_URL.*ALLOW_REMOTE_DEV_DATABASE=1/,
+    );
+    expect(() => checkDevDbTarget(remoteHd, env({}), true)).toThrow(
+      /Hyperdrive local connection string/,
+    );
+    expect(() => checkDevDbTarget(remote, env({}), true)).not.toThrow(/secretpw|example\.invalid/);
+  });
+
+  it("allows a local target, an explicit override, and anything outside development", async () => {
+    const { checkDevDbTarget } = await import("./client");
+    expect(checkDevDbTarget(local, env({}), true)).toBe(local);
+    expect(checkDevDbTarget(remote, env({ ALLOW_REMOTE_DEV_DATABASE: "1" }), true)).toBe(remote);
+    expect(() =>
+      checkDevDbTarget(remote, env({ ALLOW_REMOTE_DEV_DATABASE: "true" }), true),
+    ).toThrow();
+    expect(checkDevDbTarget(remote, env({}), false)).toBe(remote);
+    expect(checkDevDbTarget(null, env({}), true)).toBeNull();
+  });
+});

@@ -190,6 +190,9 @@ jobs:
         run: pnpm test
       - if: env.skip != 'true'
         run: pnpm build || (rm -rf node_modules/.vite && pnpm build)
+      # The local-dev database guard (issue #18) must be compiled out of what ships.
+      - if: env.skip != 'true'
+        run: pnpm check:build-dev-guard
 
       - name: Build developer docs into the site (/developers/)
         if: env.skip != 'true'

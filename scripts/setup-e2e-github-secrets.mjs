@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Sync E2E credentials from .env → GitHub Actions secrets for ci.yml.
+ * Sync E2E credentials from .env.production → GitHub Actions secrets for ci.yml.
  *
  * Usage: pnpm setup:e2e-github-secrets
  *
- * Requires: gh CLI authenticated, .env with E2E_TEST_EMAIL, E2E_TEST_PASSWORD,
+ * Requires: gh CLI authenticated, .env.production with E2E_TEST_EMAIL, E2E_TEST_PASSWORD,
  * E2E_DATABASE_URL (the e2e database, never production) and
  * E2E_BETTER_AUTH_SECRET (any random value; CI only).
  */
@@ -49,16 +49,16 @@ function setSecret(name, value) {
   console.log(`✓ ${name}`);
 }
 
-const envPath = resolve(".env");
+const envPath = resolve(".env.production");
 if (!existsSync(envPath)) {
-  console.error("No .env file found.");
+  console.error("No .env.production file found.");
   process.exit(1);
 }
 
 const parsed = parseEnvFile(envPath);
 const missing = E2E_KEYS.filter((row) => row.required && !parsed[row.env]?.trim());
 if (missing.length > 0) {
-  console.error("Missing required .env keys:", missing.map((row) => row.env).join(", "));
+  console.error("Missing required .env.production keys:", missing.map((row) => row.env).join(", "));
   process.exit(1);
 }
 

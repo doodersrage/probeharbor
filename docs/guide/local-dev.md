@@ -1,5 +1,5 @@
 ---
-description: "Run ProbeHarbor locally: clone, install with pnpm, fill .env with database, sign-in and site keys, and start the Astro dev server."
+description: "Run ProbeHarbor locally against a Postgres on your own machine: clone, install with pnpm, fill .env with local values, migrate, seed demo data and start the Astro dev server."
 ---
 
 # Local development
@@ -8,20 +8,61 @@ description: "Run ProbeHarbor locally: clone, install with pnpm, fill .env with 
 git clone https://github.com/doodersrage/probeharbor.git
 cd probeharbor
 pnpm install
-cp .env.example .env   # fill DATABASE_URL, BETTER_AUTH_SECRET, SITE_URL, etc.
+cp .env.example .env   # local values only: see below
+pnpm db:migrate        # schema into your local database
+pnpm db:seed           # one demo household with simulated readings
 pnpm dev               # http://localhost:4321
 ```
 
-You typically need a database of your own (never production), `BETTER_AUTH_SECRET`, and `SITE_URL` / `ORIGIN` (e.g. `http://localhost:4321`). Turnstile keys are required for register/sign-in.
+## Two env files
 
-The database driver is chosen at runtime (`src/lib/db/client.ts`):
+- **`.env`: local development only.** A Postgres on this machine, a
+  throwaway `BETTER_AUTH_SECRET`, `SITE_URL` / `ORIGIN` =
+  `http://localhost:4321`. Leave out SMTP, SMS, push, Telegram, Discord,
+  WhatsApp and live Stripe keys; use Stripe **test** keys if you need billing.
+- **`.env.production`: production values** (maintainers only, git-ignored,
+  keep it in a password manager). Scripts that work on production read it:
+  `secrets:push`, `ops:check`, `operator:check`, `ops:dogfood`,
+  `ops:funnel`, `audit:*`, `stripe:*`, `smoke:portfolio-billing`,
+  `db:backup`, `db:pending:prod`, `db:migrate:prod`, `setup:github-secrets`,
+  `setup:e2e-github-secrets`, `test:e2e:auth` and `e2e:reset-password`.
 
-- **Any Postgres** (Layerbase, local, …): `DATABASE_DRIVER=hyperdrive` and
-  `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://…`
-  (the local stand-in for the Worker's Hyperdrive binding). This is how
-  production runs since 2026-11-15.
-- **Directly**: leave `DATABASE_DRIVER` unset and set `DATABASE_URL` to any
-  Postgres; the app connects with `pg` (no Hyperdrive).
+`.dev.vars` (read by `astro preview` and `wrangler dev`) is local-only too:
+`pnpm secrets:push` no longer writes it. If you have one from before, make
+sure its `DATABASE_URL` points at your local database.
+
+## Local database
+
+Use a Postgres 18 on this machine (the version production runs). Create a
+role and a database, then put the connection string in `.env`:
+
+```bash
+DATABASE_URL=postgresql://<role>:<password>@127.0.0.1:5432/<database>
+DATABASE_URL_UNPOOLED=postgresql://<role>:<password>@127.0.0.1:5432/<database>
+```
+
+Leave `DATABASE_DRIVER` unset: the app connects straight to `DATABASE_URL`
+with `pg`. (Production uses `DATABASE_DRIVER=hyperdrive` and the Worker's
+`HYPERDRIVE` binding; locally that binding reads
+`CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`, which must also
+be local.)
+
+**Guard.** `pnpm dev` refuses a database that isn't on this machine
+(localhost, a loopback address or a Unix socket), for both drivers, and
+every query fails with a message saying so. Set
+`ALLOW_REMOTE_DEV_DATABASE=1` to allow another host on purpose. The check
+runs in the dev server only, not in builds (`astro preview`, the Worker):
+it keys on `import.meta.env.DEV`, which Vite replaces with `false` when
+building. `pnpm check:build-dev-guard` reads the built Worker and fails if
+the guard isn't compiled off; CI and Deploy run it after every build.
+
+**Demo data.** `pnpm db:seed` creates `demo@probeharbor.test` with a random
+password (printed once), a household, two devices (Garage, Crawlspace) with
+five sensors, and 48 hours of readings every 5 minutes. The readings are
+simulated, not measured; the devices are named "(seed)" and carry
+`meta.seed = true`. It only runs against a local database and does nothing
+if the account already exists. To start over, drop and recreate the
+database, then `pnpm db:migrate && pnpm db:seed`.
 
 Useful scripts:
 
@@ -35,7 +76,7 @@ pnpm docs:dev          # this docs site locally (base /probeharbor/)
 pnpm docs:build
 ```
 
-Authenticated E2E: set `E2E_TEST_EMAIL` and `E2E_TEST_PASSWORD`, plus
+Authenticated E2E (in `.env.production`): set `E2E_TEST_EMAIL` and `E2E_TEST_PASSWORD`, plus
 `E2E_DATABASE_URL` and `E2E_BETTER_AUTH_SECRET`. The last two must match the
 preview's `DATABASE_URL` / `BETTER_AUTH_SECRET` (in `dist/server/.dev.vars`):
 the helper signs in through Better Auth with them and hands the session cookie
@@ -48,17 +89,18 @@ pnpm test:e2e:auth
 
 `pnpm setup:e2e-github-secrets` copies the four `E2E_*` values to GitHub for
 CI. `pnpm e2e:reset-password` sets a new e2e password in `DATABASE_URL` and
-`E2E_DATABASE_URL` and writes it to `.env`; sync GitHub afterwards.
+`E2E_DATABASE_URL` and writes it to `.env.production`; sync GitHub afterwards.
 
 ## Environment variables
 
-Configure in `.env` (local) and Cloudflare Worker secrets / vars (production). Full list: [`.env.example`](https://github.com/doodersrage/probeharbor/blob/main/.env.example). Do **not** commit `.env`.
+Configure in `.env` (local), and in `.env.production` plus Cloudflare Worker secrets / vars (production). Full list: [`.env.example`](https://github.com/doodersrage/probeharbor/blob/main/.env.example). Do **not** commit either file.
 
 | Variable | Purpose |
 |----------|---------|
 | `DATABASE_DRIVER` | `hyperdrive` = Postgres through the `HYPERDRIVE` binding (production); unset = straight to `DATABASE_URL` |
-| `DATABASE_URL` | Postgres (Layerbase in production) when not using Hyperdrive; also what local scripts (`ops:*`) connect to — server only |
-| `DATABASE_URL_UNPOOLED` | Direct connection for `db:migrate` / `db:backup` / `db-copy` (local only) |
+| `DATABASE_URL` | Postgres when not using Hyperdrive: your local database in `.env`, Layerbase in `.env.production` (what the `ops:*` / `audit:*` scripts read) — server only |
+| `DATABASE_URL_UNPOOLED` | Direct connection for `db:migrate` / `db-copy` (`.env`) and `db:backup` / `db:*:prod` (`.env.production`); not pushed |
+| `ALLOW_REMOTE_DEV_DATABASE` | `1` lets `pnpm dev` use a database on another machine (refused otherwise) |
 | `BETTER_AUTH_SECRET` | Signs sessions (Better Auth) |
 | `GOOGLE_*` / `DISCORD_*` / `GITHUB_*` | OAuth sign-in apps |
 | `GARAGE_TEMP_FEED_URL` | Default public probe JSON feed (guest Home demo) |
@@ -86,7 +128,9 @@ Migrations live in [`db/migrations/`](https://github.com/doodersrage/probeharbor
 
 ```bash
 pnpm db:pending        # list what isn't applied yet (exit 1 if any); read-only
-pnpm db:migrate        # apply them (DATABASE_URL_UNPOOLED)
+pnpm db:migrate        # apply them (DATABASE_URL_UNPOOLED from .env: local)
+pnpm db:pending:prod   # the same against production (.env.production)
+pnpm db:migrate:prod
 ```
 
 Access is enforced in the server-side queries, each scoped in SQL to the
@@ -100,7 +144,7 @@ See [Deploy & ops](/guide/deploy). Short path:
 ```bash
 pnpm ops:check
 pnpm test && pnpm typecheck && pnpm build
-pnpm db:pending   # then pnpm db:migrate if anything is listed
+pnpm db:pending:prod   # then pnpm db:migrate:prod if anything is listed
 pnpm secrets:push
 pnpm deploy
 ```

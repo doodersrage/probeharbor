@@ -7,10 +7,10 @@ description: "Deploy and operate a ProbeHarbor instance: checks, database migrat
 Production app: [probeharbor.dev](https://probeharbor.dev).
 
 ```bash
-pnpm ops:check              # verify .env has core keys
+pnpm ops:check              # verify .env.production has core keys
 pnpm test && pnpm typecheck && pnpm build
-pnpm db:pending             # migrations not applied yet (then pnpm db:migrate)
-pnpm secrets:push           # sync .env → Worker secrets
+pnpm db:pending:prod        # migrations not applied yet (then pnpm db:migrate:prod)
+pnpm secrets:push           # sync .env.production → Worker secrets
 pnpm deploy                 # astro build + wrangler deploy
 ```
 
@@ -21,7 +21,7 @@ After deploy:
 3. Confirm cron triggers (`0 * * * *` and `15,30,45 * * * *` in `wrangler.jsonc`) are active
 4. Enable Cloudflare **Email Sending** for the domain in `SMTP_MAIL_FROM` (see below)
 5. Point Stripe webhooks at `/api/stripe/webhook` with `STRIPE_WEBHOOK_SECRET`
-6. Optional: `node --env-file=.env scripts/rename-stripe-products.mjs` to rename Stripe product labels
+6. Optional: `pnpm stripe:rename` (reads `.env.production`) to rename Stripe product labels
 
 Keep display amounts aligned with live Stripe:
 
@@ -51,7 +51,7 @@ One-time (Cloudflare API token with Workers edit):
 CLOUDFLARE_API_TOKEN=... pnpm setup:github-secrets
 ```
 
-That syncs `CLOUDFLARE_*` plus build secrets from `.env` into GitHub Actions secrets. Pushes to `main` then run [`.github/workflows/deploy.yml`](https://github.com/doodersrage/probeharbor/blob/main/.github/workflows/deploy.yml). Without those secrets the workflow succeeds with a skip notice (use `pnpm deploy` locally).
+That syncs `CLOUDFLARE_*` plus build secrets from `.env.production` into GitHub Actions secrets. Pushes to `main` then run [`.github/workflows/deploy.yml`](https://github.com/doodersrage/probeharbor/blob/main/.github/workflows/deploy.yml). Without those secrets the workflow succeeds with a skip notice (use `pnpm deploy` locally).
 
 ### App version
 
@@ -81,10 +81,12 @@ and the OpenAPI spec keep semver, because devices and integrators compare them.
 ## Migrations and deploy order
 
 Pushes to `main` deploy the Workers automatically. **Database migrations do
-not run in CI**: apply them yourself with `pnpm db:migrate` (files in
-`db/migrations/`, direct connection `DATABASE_URL_UNPOOLED`). Each file runs
-in its own transaction and is recorded with a checksum; a changed file stops
-the run. Run `pnpm db:pending` first to list what isn't applied yet.
+not run in CI**: apply them yourself with `pnpm db:migrate:prod` (files in
+`db/migrations/`, direct connection `DATABASE_URL_UNPOOLED` from
+`.env.production`; plain `pnpm db:migrate` uses `.env`, your local database).
+Each file runs in its own transaction and is recorded with a checksum; a
+changed file stops the run. Run `pnpm db:pending:prod` first to list what
+isn't applied yet.
 
 - **Additive migrations** (new nullable column, new table, new index) can
   go first, then push the code. That's the default order.
@@ -93,15 +95,15 @@ the run. Run `pnpm db:pending` first to list what isn't applied yet.
 - If a migration **removes or tightens** something the old code still uses,
   deploy the code first, then apply the migration.
 - Each recent migration file starts with a comment giving its deploy order
-  and the SQL to undo it. Read it before `pnpm db:migrate`.
-- Before pushing, `pnpm db:pending` lists migrations not yet applied to
+  and the SQL to undo it. Read it before `pnpm db:migrate:prod`.
+- Before pushing, `pnpm db:pending:prod` lists migrations not yet applied to
   production (exit 1 if any). It's read-only.
 - After applying, run the read-only check from the migration's entry in
   `IMPLEMENTATION_LOG.md` when there is one (e.g. backfill counts).
 - **Migration gate.** The deploy checks production before building
   (`node scripts/db-migrate.mjs --gate`) and **stops** when a migration is
   pending and not marked `-- deploy: after`, or when an applied file was
-  edited or is missing. Fix: `pnpm db:migrate`, then re-run the Deploy
+  edited or is missing. Fix: `pnpm db:migrate:prod`, then re-run the Deploy
   workflow (Actions → Deploy → Run workflow). A migration the code doesn't
   need yet (a drop of something the old code still reads) gets a header line
   `-- deploy: after`: it doesn't block, and the log lists it to apply after
@@ -170,7 +172,7 @@ before a migration that changes or removes data:
 pnpm db:backup
 ```
 
-- It reads `DATABASE_URL_UNPOOLED` from `.env` (Layerbase's **direct**
+- It reads `DATABASE_URL_UNPOOLED` from `.env.production` (Layerbase's **direct**
   connection string; the pooled one doesn't work with `pg_dump`), or another
   variable with `--url-env NAME`. It's local only and
   isn't pushed to the Worker.
@@ -295,8 +297,11 @@ restore it with `scripts/db-restore.mjs` as above, into a new, empty database.
   recovered. The archive job had written no objects as of 2026-10-27
   (`history_archives` was empty); the bucket mainly holds shared chart
   images, which aren't in the database dump.
-- **Worker secrets** come from your local `.env` via `pnpm secrets:push`.
-  Keep `.env` in a password manager. A lost `.env` means rotating every key.
+- **Worker secrets** come from your local `.env.production` via
+  `pnpm secrets:push`, which refuses a file whose `DATABASE_URL` is on this
+  machine or whose `SITE_URL` isn't probeharbor.dev
+  (`ALLOW_NON_PROD_WORKER_SECRETS=1` overrides). Keep `.env.production` in a
+  password manager. A lost `.env.production` means rotating every key.
 - **Stripe** is the source of truth for subscriptions. After a database
   restore, subscription rows can be older than Stripe; compare affected
   accounts against the Stripe dashboard. (`pnpm audit:stripe` checks

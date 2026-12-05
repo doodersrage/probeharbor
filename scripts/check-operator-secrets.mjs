@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Operator readiness check — which optional deployment secrets are set in .env.
- * Usage: pnpm operator:check [--env-file .env]
+ * Operator readiness check — which optional deployment secrets are set in .env.production.
+ * Usage: pnpm operator:check [--env-file .env.production]
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const envFile = process.argv.includes("--env-file")
   ? process.argv[process.argv.indexOf("--env-file") + 1]
-  : ".env";
+  : ".env.production";
 
 const path = resolve(process.cwd(), envFile);
 let raw = "";

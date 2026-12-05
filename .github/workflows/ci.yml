@@ -135,6 +135,8 @@ jobs:
           ' >> "$GITHUB_STEP_SUMMARY"
       # Catches broken Astro imports (unit tests alone do not run Vite rollup).
       - run: pnpm build || (rm -rf node_modules/.vite && pnpm build)
+      # The local-dev database guard (issue #18) must be compiled out of the build.
+      - run: pnpm check:build-dev-guard
 
   # Neon move (IMPLEMENTATION_LOG.md): SQL and access tests against a real
   # Postgres 18 with db/migrations applied. Postgres runs only inside this job.
