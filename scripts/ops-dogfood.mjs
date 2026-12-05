@@ -4,7 +4,7 @@
  * Usage: pnpm ops:dogfood [baseUrl]
  *
  * Requires E2E_TEST_EMAIL, E2E_TEST_PASSWORD, DATABASE_URL and BETTER_AUTH_SECRET
- * in .env: the database and secret of the site under test (production by
+ * in .env.production: the database and secret of the site under test (production by
  * default). Signs in with the e2e account's password, without the Turnstile
  * form, and deletes the session at the end.
  * Admin email tests need the E2E user in the admin group.
@@ -13,7 +13,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { openDb, signInForScript } from "./lib/scriptDb.mjs";
 
-const envFile = resolve(process.cwd(), ".env");
+const envFile = resolve(process.cwd(), ".env.production");
 if (existsSync(envFile)) {
   process.loadEnvFile?.(envFile);
 }

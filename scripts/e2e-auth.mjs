@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Run authenticated Playwright tests with credentials from .env.
+ * Run authenticated Playwright tests with credentials from .env.production.
  * Usage: PLAYWRIGHT_BASE_URL=https://probeharbor.dev pnpm test:e2e:auth
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-const envFile = resolve(process.cwd(), ".env");
+const envFile = resolve(process.cwd(), ".env.production");
 if (existsSync(envFile)) {
   process.loadEnvFile?.(envFile);
 }

@@ -3,7 +3,7 @@
  * Set GitHub Actions secrets for Cloudflare deploy builds.
  *
  * Astro inlines import.meta.env at build time — Deploy must NOT use CI placeholders
- * or production auth will break. This syncs .env → GitHub secrets used by deploy.yml.
+ * or production auth will break. This syncs .env.production → GitHub secrets used by deploy.yml.
  *
  * Usage:
  *   CLOUDFLARE_API_TOKEN=... pnpm setup:github-secrets
@@ -79,9 +79,9 @@ if (!token) {
   process.exit(1);
 }
 
-const envPath = resolve(".env");
+const envPath = resolve(".env.production");
 if (!existsSync(envPath)) {
-  console.error("No .env file — needed to sync production build secrets to GitHub.");
+  console.error("No .env.production file — needed to sync production build secrets to GitHub.");
   process.exit(1);
 }
 
@@ -109,5 +109,7 @@ for (const key of BUILD_SECRET_KEYS) {
   synced += 1;
 }
 
-console.log(`\nSynced ${synced} build secrets from .env (${skipped} empty keys skipped).`);
+console.log(
+  `\nSynced ${synced} build secrets from .env.production (${skipped} empty keys skipped).`,
+);
 console.log("GitHub Actions Deploy can now build and publish a real production Worker.");

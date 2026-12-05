@@ -5,8 +5,8 @@
  * the copy you keep: run it before any risky migration or data fix. (The
  * scheduled off-site backup is .github/workflows/db-backup.yml.)
  *
- * Usage: pnpm db:backup [--env-file .env] [--out-dir backups] [--url-env NAME]
- * Reads DATABASE_URL_UNPOOLED from .env by default (the database's direct
+ * Usage: pnpm db:backup [--env-file .env.production] [--out-dir backups] [--url-env NAME]
+ * Reads DATABASE_URL_UNPOOLED from .env.production by default (the database's direct
  * connection string: pg_dump needs a direct session, not a pooler) and needs
  * pg_dump 18+ on PATH (the database runs Postgres 18).
  *
@@ -25,7 +25,7 @@ const argValue = (name, fallback) => {
   return i !== -1 && args[i + 1] ? args[i + 1] : fallback;
 };
 
-const envPath = resolve(argValue("--env-file", ".env"));
+const envPath = resolve(argValue("--env-file", ".env.production"));
 const outDir = resolve(argValue("--out-dir", "backups"));
 const urlEnv = argValue("--url-env", "DATABASE_URL_UNPOOLED");
 
@@ -33,7 +33,7 @@ const env = existsSync(envPath) ? parseEnvFile(readFileSync(envPath, "utf8")) : 
 const raw = (process.env[urlEnv] ?? env[urlEnv] ?? "").trim();
 if (!raw) {
   console.error(
-    `${urlEnv} is not set in ${envPath}. Copy the database's direct (unpooled) connection string into .env (docs/guide/deploy.md, Backups).`,
+    `${urlEnv} is not set in ${envPath}. Copy the database's direct (unpooled) connection string into .env.production (docs/guide/deploy.md, Backups).`,
   );
   process.exit(1);
 }

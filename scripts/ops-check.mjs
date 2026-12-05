@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Post-deploy checklist — verifies local .env has keys needed for alerts & billing.
+ * Post-deploy checklist — verifies .env.production has keys needed for alerts & billing.
  * Usage: pnpm ops:check
  */
 import { readFileSync } from "node:fs";
@@ -16,12 +16,14 @@ function parseEnvFile(path) {
   return out;
 }
 
-const envPath = resolve(".env");
+const envPath = resolve(".env.production");
 let env;
 try {
   env = parseEnvFile(envPath);
 } catch {
-  console.error("No .env file — copy .env.example and fill in values.");
+  console.error(
+    "No .env.production file: production settings live there (docs/guide/local-dev.md).",
+  );
   process.exit(1);
 }
 
@@ -76,7 +78,7 @@ let failed = false;
 const siteUrl = env.SITE_URL?.trim();
 if (siteUrl && !siteUrl.includes("probeharbor.dev")) {
   console.log(
-    `⚠ SITE_URL is "${siteUrl}" — production should use https://probeharbor.dev (run pnpm secrets:push after updating .env)`,
+    `⚠ SITE_URL is "${siteUrl}" — production should use https://probeharbor.dev (run pnpm secrets:push after updating .env.production)`,
   );
 }
 
@@ -99,7 +101,7 @@ for (const group of groups) {
 }
 
 console.log("\nNext steps:");
-console.log("  pnpm secrets:push     — sync .env secrets to Cloudflare Worker");
+console.log("  pnpm secrets:push     — sync .env.production secrets to Cloudflare Worker");
 console.log("  pnpm ops:smoke        — public pages + sitemap after deploy");
 console.log("  pnpm ops:dogfood      — alert test + Ops email smokes (needs E2E admin)");
 console.log("  pnpm test:e2e:auth    — authenticated alert settings (needs E2E_TEST_*)");
@@ -107,7 +109,9 @@ console.log(
   "  GSC                   — confirm https://probeharbor.dev/sitemap-index.xml in Search Console",
 );
 if (!env.TWILIO_ACCOUNT_SID?.trim()) {
-  console.log("  Twilio                — add TWILIO_* to .env for SMS/WhatsApp, then secrets:push");
+  console.log(
+    "  Twilio                — add TWILIO_* to .env.production for SMS/WhatsApp, then secrets:push",
+  );
 }
 if (
   !env.FCM_SERVICE_ACCOUNT_JSON?.trim() &&

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Reset the dedicated E2E user's password and write it to .env.
+ * Reset the dedicated E2E user's password and write it to .env.production.
  * Usage: pnpm e2e:reset-password
  *
  * Sets the same password in every database the e2e account is used with:
@@ -47,7 +47,7 @@ function upsertEnvKey(path, key, value) {
   }
 }
 
-const envPath = resolve(".env");
+const envPath = resolve(".env.production");
 const env = parseEnvFile(envPath);
 const email = env.E2E_TEST_EMAIL?.trim();
 const targets = [
@@ -56,11 +56,11 @@ const targets = [
 ].filter(([, url]) => url);
 
 if (!email) {
-  console.error("Set E2E_TEST_EMAIL in .env first");
+  console.error("Set E2E_TEST_EMAIL in .env.production first");
   process.exit(1);
 }
 if (targets.length === 0) {
-  console.error("Need DATABASE_URL (and optionally E2E_DATABASE_URL) in .env");
+  console.error("Need DATABASE_URL (and optionally E2E_DATABASE_URL) in .env.production");
   process.exit(1);
 }
 
@@ -86,12 +86,12 @@ for (const [label, url] of targets) {
 }
 
 if (updated === 0) {
-  console.error("No database was updated; .env keeps the old password.");
+  console.error("No database was updated; .env.production keeps the old password.");
   process.exit(1);
 }
-// Any database that took the new password needs it in .env, even if another failed.
+// Any database that took the new password needs it in .env.production, even if another failed.
 upsertEnvKey(envPath, "E2E_TEST_PASSWORD", password);
-console.log("Wrote E2E_TEST_PASSWORD to .env (not printed).");
+console.log("Wrote E2E_TEST_PASSWORD to .env.production (not printed).");
 if (failed) {
   console.error(
     "Some databases kept the old password (see above); fix them and re-run to bring all in line.",

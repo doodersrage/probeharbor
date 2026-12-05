@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 /**
- * Push Worker secrets from .env using wrangler secret bulk.
- * Usage: pnpm secrets:push [--env-file .env] [--dry-run]
+ * Push Worker secrets from .env.production using wrangler secret bulk.
+ * Usage: pnpm secrets:push [--env-file=.env.production] [--dry-run]
+ *
+ * .env holds local development values only (issue #18), so this reads
+ * .env.production and refuses a file whose DATABASE_URL is on this machine
+ * or whose SITE_URL isn't probeharbor.dev (ALLOW_NON_PROD_WORKER_SECRETS=1
+ * overrides). It no longer writes .dev.vars: that file is local-only now.
  */
-import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { resolve } from "node:path";
+import { isLocalDatabaseUrl } from "./lib/localDb.mjs";
 import { parseEnvFile as parseEnvText } from "./parseEnvFile.mjs";
 
 const SECRET_KEYS = [
@@ -72,7 +78,7 @@ const SECRET_KEYS = [
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const envFileArg = args.find((a) => a.startsWith("--env-file="));
-const envPath = resolve(envFileArg?.split("=")[1] ?? ".env");
+const envPath = resolve(envFileArg?.split("=")[1] ?? ".env.production");
 
 let parsed;
 try {
@@ -113,29 +119,25 @@ if (missingCritical.length > 0) {
   process.exit(1);
 }
 
+const notProduction = [];
+if (isLocalDatabaseUrl(secrets.DATABASE_URL)) notProduction.push("DATABASE_URL is on this machine");
+if (!(secrets.SITE_URL ?? "").includes("probeharbor.dev"))
+  notProduction.push("SITE_URL isn't probeharbor.dev");
+if (notProduction.length > 0 && process.env.ALLOW_NON_PROD_WORKER_SECRETS !== "1") {
+  console.error(
+    `Refusing to push ${envPath} to the production Worker: ${notProduction.join("; ")}. Set ALLOW_NON_PROD_WORKER_SECRETS=1 to push it anyway.`,
+  );
+  process.exit(1);
+}
+
 console.log(
   `Prepared ${Object.keys(secrets).length} secrets (${missing.length} optional keys empty).`,
 );
 
 if (dryRun) {
   console.log("Dry run — would push:", Object.keys(secrets).join(", "));
-  console.log("Dry run — would write .dev.vars with the same keys.");
   process.exit(0);
 }
-
-const devVarsPath = resolve(".dev.vars");
-const devVarsBody = Object.entries(secrets)
-  .map(([key, value]) => {
-    const escaped =
-      value.includes("\n") || value.includes('"') || value.includes(" ")
-        ? `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
-        : value;
-    return `${key}=${escaped}`;
-  })
-  .join("\n")
-  .concat("\n");
-writeFileSync(devVarsPath, devVarsBody);
-console.log(`Wrote ${Object.keys(secrets).length} keys to .dev.vars for local dev.`);
 
 const tmp = resolve(".wrangler-secrets.json");
 writeFileSync(tmp, JSON.stringify(secrets, null, 2));
