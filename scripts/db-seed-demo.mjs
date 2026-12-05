@@ -127,8 +127,9 @@ try {
   );
   await client.query(
     `insert into public.auth_accounts ("accountId", "providerId", "userId", password, "updatedAt")
-     values ($1, 'credential', $1, $2, now())`,
-    [user.id, await hashPassword(password)],
+     values ($1, 'credential', $2, $3, now())`,
+    // accountId is text and userId uuid: one parameter can't be both types.
+    [String(user.id), user.id, await hashPassword(password)],
   );
   const {
     rows: [member],
