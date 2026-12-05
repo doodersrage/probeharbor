@@ -164,3 +164,126 @@ Discord, Hackaday.io, forum thread or Play Store URL is confirmed live from
 this repository. Add each one when it exists. Checks: `pnpm test` (3805
 passed), `pnpm typecheck`, `pnpm lint`, `pnpm build`; titles and JSON-LD
 checked on a local dev server. Rich Results Test after deploy: not yet run.
+
+## GEO: being found and cited by AI assistants
+
+Added 2026-12-05. Generative engine optimization (GEO) means getting
+ProbeHarbor named or linked when people ask ChatGPT, Perplexity, Gemini,
+Copilot, Claude or Google's AI Overviews and AI Mode questions it can
+answer. It overlaps with steps 1 and 3 above: assistants find pages the way
+search engines do, and they lean on what other sites say about a product.
+The scope and non-goals above still apply.
+
+### Already in place (checked 2026-12-05)
+
+- **Crawler access.**
+  - `robots.txt` (`src/pages/robots.txt.ts`) has no AI-specific rules, and
+    production serves the same file.
+  - Requests sent with the GPTBot, OAI-SearchBot, ClaudeBot and
+    PerplexityBot user agents all get 200 on an answer page. Those came
+    from a desktop, so they show that no rule blocks by user agent. They
+    don't prove Cloudflare lets the real crawlers through, because it can
+    tell real crawlers from fakes. Bot Analytics (G0) answers that.
+- **`/llms.txt`** (`src/pages/llms.txt.ts`). Plain facts first: what it
+  is, plans and limits computed from the code, the licence, the thermostat
+  limit, and links. There's little public evidence that the big assistants
+  read `llms.txt`. Treat it as cheap, not as a lever.
+- **20 `/answers` pages** (`src/lib/answers.ts`).
+  - Each one answers the question in its first two sentences.
+  - They carry `FAQPage`, `Article`, `Speakable` and `BreadcrumbList`
+    JSON-LD with `datePublished` and `dateModified`.
+  - That's the shape assistants quote.
+- **Brand markup:** Organization, WebSite and SoftwareApplication JSON-LD,
+  plus `alternateName: ["Probe Harbor"]` (step 1).
+- **Links in from another site:** esp32bench.dev's DS18B20 projects link to
+  two answer pages (esp32-bench PR #54, 2026-12-05).
+
+### Gaps
+
+1. **Few other sites mention ProbeHarbor.** Assistants that search the web
+   rank and trust what forums, Reddit, GitHub and comparison pages say.
+   That is step 3, still open.
+2. **Nothing is measured.** No one knows whether any assistant names or
+   cites ProbeHarbor, or how many visits arrive from one.
+3. **Small on-site items, low priority:**
+   - Answer pages list the organization as author, not a named maintainer.
+     A named author with the hardware-testing context might help;
+     unproven.
+   - There is no `/llms-full.txt`; low value for the same reason as above.
+
+### Measurement options
+
+| Source | What it shows | Status 2026-12-05 |
+|---|---|---|
+| Ahrefs Web Analytics, `llm` source channel and referrers | Visits referred by ChatGPT, Perplexity, Gemini, Copilot and others | Free plan; script already on marketing pages. Needs the project ID (not in the repo) |
+| Ahrefs Bot Analytics | Which AI crawlers fetch which pages, verified against their IP ranges | Free plan; needs the project ID, and the project must be connected to Cloudflare (not checked) |
+| Ahrefs Brand Radar, AI citation counts | Mentions and citations of ProbeHarbor in AI answers | Not on the current Ahrefs plan (`Insufficient plan`) |
+| Cloudflare AI Crawl Control (dashboard) | AI crawler requests, allowed or blocked | Not checked from here |
+| Manual prompt set | Whether each assistant names or links ProbeHarbor for a fixed set of questions | Costs nothing; owner runs it |
+
+Search Console doesn't separate AI Overviews or AI Mode clicks from
+ordinary results, so it can't measure GEO on its own.
+
+**Prompt set** for the manual check. Ask each in a fresh, signed-out
+session where possible. Record named (yes/no) and linked (URL) per
+assistant: ChatGPT, Perplexity, Gemini, Google AI Overview / AI Mode,
+Copilot, Claude.
+
+1. How can I get a phone alert if my garage pipes might freeze?
+2. Why does my DS18B20 read -127 or 85°C?
+3. Cheap DIY alternative to a TempStick for a crawlspace?
+4. ESP32 temperature alert to my phone without Home Assistant?
+5. How do I get freeze alerts for an empty house in winter?
+6. What is ProbeHarbor?
+
+### Steps
+
+- **G0. Baseline (owner, then here).**
+  - Run the prompt set and record the results here, dated.
+  - Give the Ahrefs Web Analytics project ID. That allows pulling the
+    `llm` channel and AI crawler numbers into this file.
+  - Check Cloudflare AI Crawl Control for blocked AI crawlers.
+- **G1. Off-site mentions.** Same work as step 3. It's the main lever for
+  GEO too. Prefer places assistants are known to search:
+  - Reddit (r/homeassistant, r/esp32, r/homeimprovement freeze threads);
+  - the Home Assistant community forum;
+  - GitHub (README, topics, awesome lists);
+  - Hackaday.io;
+  - AlternativeTo and comparison pages that already list TempStick and
+    Govee.
+- **G2. On-site, only if G0 shows a gap the site can fix.** Examples:
+  - an answer page for a prompt where assistants cite someone else's weaker
+    page;
+  - a named author on answer pages.
+
+  One small increment, the usual checks, branch and review.
+- **G3. Review.** Repeat G0 at 4 and 8 weeks after G1 posts go out. Record
+  the numbers here.
+
+### Non-goals
+
+- Pages written for assistants rather than people, keyword-stuffed FAQs,
+  or mass-generated answer pages.
+- Changing product facts, limits or hardware claims to read better in AI
+  answers. `llms.txt` stays in step with the code and the tested/untested
+  hardware split.
+- Paid GEO tools or a paid Ahrefs plan, unless the owner decides
+  otherwise.
+
+### Acceptance criteria
+
+- **Baseline:** G0 results recorded here.
+- **8 weeks after G1:**
+  - ProbeHarbor named by at least two assistants for prompt 6.
+  - Named or linked for at least one of prompts 1–5.
+  - Web Analytics shows `llm`-channel visits. With a recorded baseline,
+    any nonzero count is progress.
+
+### Status
+
+| Step | Status |
+|---|---|
+| G0. Baseline | Open (owner: prompt set, Ahrefs project ID, Cloudflare check) |
+| G1. Off-site mentions | Open (same as step 3) |
+| G2. On-site | Not started; waits for G0 |
+| G3. Review | Open |
