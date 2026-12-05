@@ -1038,6 +1038,10 @@ if (c == 85.0f) {  // power-on value: no conversion finished
         label: "How do I get an alert when a sensor goes offline?",
         href: "/answers/sensor-offline-alert",
       },
+      {
+        label: "ESP32 Bench: a DS18B20 sketch that skips -127 before sending",
+        href: "https://esp32bench.dev/projects/ph-ds18b20/",
+      },
     ],
     sources: [
       {
