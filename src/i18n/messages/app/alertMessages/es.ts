@@ -50,9 +50,15 @@ const es: AlertMessages = {
     title: "Alerta de dispositivo caído",
     never: "{device} nunca ha enviado una lectura.",
     silent: "{device} lleva {hours} horas sin enviar datos (umbral de caída {threshold} h).",
+    probeSilent:
+      "{device} sigue enviando datos, pero la lectura de {sensor} se ha detenido: nada en {hours} horas (umbral de caída {threshold} h). Revisa esa sonda y su cableado, u oculta el sensor en Dispositivos si lo quitaste.",
     stillOffline: {
       one: "{count} dispositivo más sigue sin conexión desde alertas anteriores.",
       other: "{count} dispositivos más siguen sin conexión desde alertas anteriores.",
+    },
+    probesStillSilent: {
+      one: "{count} sonda más sigue sin datos desde alertas anteriores.",
+      other: "{count} sondas más siguen sin datos desde alertas anteriores.",
     },
   },
   runway: {
@@ -89,7 +95,8 @@ const es: AlertMessages = {
     powerBody:
       "Todos los sensores de corriente marcan encendido de nuevo. La alerta está cerrada; comprueba que los calefactores y las bombas se reiniciaron.",
     outageTitle: "Recuperado: los dispositivos vuelven a enviar datos",
-    outageBody: "Todos los dispositivos se han vuelto a conectar. La alerta de caída está cerrada.",
+    outageBody:
+      "Todos los dispositivos y sondas vuelven a enviar datos. La alerta de caída está cerrada.",
     stuckTitle: "Recuperado: las lecturas de la sonda vuelven a cambiar",
     stuckBody:
       "La sonda que parecía atascada vuelve a enviar temperaturas que cambian. La alerta está cerrada.",

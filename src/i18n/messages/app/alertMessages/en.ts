@@ -53,9 +53,15 @@ const en = {
     title: "Device outage alert",
     never: "{device} has never reported a reading.",
     silent: "{device} has been silent for {hours} hours (outage threshold {threshold}h).",
+    probeSilent:
+      "{device} is still reporting, but its {sensor} reading has stopped: nothing for {hours} hours (outage threshold {threshold}h). Check that probe and its wiring, or hide the sensor under Devices if you removed it.",
     stillOffline: {
       one: "{count} other device is still offline from earlier alerts.",
       other: "{count} other devices are still offline from earlier alerts.",
+    },
+    probesStillSilent: {
+      one: "{count} other probe is still silent from earlier alerts.",
+      other: "{count} other probes are still silent from earlier alerts.",
     },
   },
   runway: {
@@ -91,7 +97,7 @@ const en = {
     powerBody:
       "Every power sensor reads on again. The alert is closed; check that heaters and pumps restarted.",
     outageTitle: "Recovered: devices are reporting again",
-    outageBody: "Every device has checked in again. The outage alert is closed.",
+    outageBody: "Every device and probe is reporting again. The outage alert is closed.",
     stuckTitle: "Recovered: probe readings are changing again",
     stuckBody:
       "The probe that looked stuck is reporting changing temperatures again. The alert is closed.",

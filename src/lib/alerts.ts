@@ -905,6 +905,71 @@ export function evaluateOutage(
  * Devices that never reported have no outage start; they count as new only
  * when no outage alert has been sent yet.
  */
+/**
+ * Kinds that report on every post. Door, leak and power sensors may report
+ * only when they change, so a quiet one is not a failed one.
+ */
+const PROBE_SILENCE_KINDS: ReadonlySet<string> = new Set(["temperature", "humidity"]);
+
+export type SilentProbe = {
+  sensorId: string;
+  /** The probe's last stored reading; also its outage clock (see isNewOutage). */
+  lastAt: string;
+  message: string;
+};
+
+/**
+ * Probes that stopped while their device keeps reporting: one failed probe on
+ * a multi-probe board, or a Home Assistant sensor gone unavailable while
+ * others post. The device outage alert can't see these (the device's
+ * last_seen_at stays fresh), and isStaleAlertReading drops the probe from
+ * freeze checks, so without this nothing would say so. Same window as the
+ * device outage alert; no setting of its own.
+ *
+ * Skipped: alerts off or outage alerts off; a disabled device; a device that
+ * is itself past the outage window or has never reported (evaluateOutage
+ * covers it); hidden sensors (hiding one is how a removed probe is silenced);
+ * kinds outside PROBE_SILENCE_KINDS; and sensors with no stored reading (a
+ * feed can list a channel it never sends).
+ */
+export function findSilentProbes(
+  settings: AlertSettings,
+  device: {
+    name: string;
+    enabled: boolean;
+    last_seen_at: string | null;
+    sensors: Array<{ id: string; label: string; kind: string; visible: boolean }>;
+  },
+  latestAtBySensor: ReadonlyMap<string, string>,
+  now = Date.now(),
+  locale: Locale = "en",
+): SilentProbe[] {
+  if (!settings.enabled || !(settings.outageHours > 0) || !device.enabled) return [];
+  if (!device.last_seen_at) return [];
+  if (evaluateOutage(settings, device.name, device.last_seen_at, now, locale) !== null) return [];
+  const windowMs = settings.outageHours * 60 * 60 * 1000;
+  const t = alertMessages(locale).outage;
+  const silent: SilentProbe[] = [];
+  for (const sensor of device.sensors) {
+    if (!sensor.visible || !PROBE_SILENCE_KINDS.has(sensor.kind)) continue;
+    const lastAt = latestAtBySensor.get(sensor.id);
+    if (!lastAt) continue;
+    const last = Date.parse(lastAt);
+    if (!Number.isFinite(last) || now - last < windowMs) continue;
+    silent.push({
+      sensorId: sensor.id,
+      lastAt,
+      message: fmt(t.probeSilent, {
+        device: device.name,
+        sensor: sensor.label,
+        hours: alertNumber((now - last) / (60 * 60 * 1000), locale, 1),
+        threshold: alertNumber(settings.outageHours, locale),
+      }),
+    });
+  }
+  return silent;
+}
+
 export function isNewOutage(settings: AlertSettings, lastSeenAt: string | null): boolean {
   const lastAlert = settings.lastOutageAlertAt ? Date.parse(settings.lastOutageAlertAt) : NaN;
   if (Number.isNaN(lastAlert)) return true;

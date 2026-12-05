@@ -51,9 +51,15 @@ const fr: AlertMessages = {
     title: "Alerte panne d’appareil",
     never: "{device} n’a jamais envoyé de mesure.",
     silent: "{device} est silencieux depuis {hours} heures (seuil de panne {threshold} h).",
+    probeSilent:
+      "{device} envoie toujours des mesures, mais la mesure {sensor} s’est arrêtée : rien depuis {hours} heures (seuil de panne {threshold} h). Vérifiez cette sonde et son câblage, ou masquez le capteur dans Appareils si vous l’avez retiré.",
     stillOffline: {
       one: "{count} autre appareil est toujours hors ligne depuis des alertes précédentes.",
       other: "{count} autres appareils sont toujours hors ligne depuis des alertes précédentes.",
+    },
+    probesStillSilent: {
+      one: "{count} autre sonde est toujours silencieuse depuis des alertes précédentes.",
+      other: "{count} autres sondes sont toujours silencieuses depuis des alertes précédentes.",
     },
   },
   runway: {
@@ -90,7 +96,8 @@ const fr: AlertMessages = {
     powerBody:
       "Tous les capteurs de courant indiquent de nouveau « allumé ». L’alerte est close ; vérifiez que les chauffages et les pompes ont redémarré.",
     outageTitle: "Rétabli : les appareils envoient de nouveau des mesures",
-    outageBody: "Tous les appareils se sont de nouveau manifestés. L’alerte de panne est close.",
+    outageBody:
+      "Tous les appareils et toutes les sondes envoient de nouveau des mesures. L’alerte de panne est close.",
     stuckTitle: "Rétabli : les mesures de la sonde varient de nouveau",
     stuckBody:
       "La sonde qui semblait bloquée envoie de nouveau des températures qui varient. L’alerte est close.",

@@ -49,9 +49,15 @@ const ptBr: AlertMessages = {
     title: "Alerta de dispositivo fora do ar",
     never: "{device} nunca enviou uma leitura.",
     silent: "{device} está sem enviar dados há {hours} horas (limite de queda {threshold} h).",
+    probeSilent:
+      "{device} continua enviando dados, mas a leitura de {sensor} parou: nada há {hours} horas (limite de queda {threshold} h). Verifique essa sonda e a fiação, ou oculte o sensor em Dispositivos se você o removeu.",
     stillOffline: {
       one: "Mais {count} dispositivo continua offline desde alertas anteriores.",
       other: "Mais {count} dispositivos continuam offline desde alertas anteriores.",
+    },
+    probesStillSilent: {
+      one: "Mais {count} sonda continua sem dados desde alertas anteriores.",
+      other: "Mais {count} sondas continuam sem dados desde alertas anteriores.",
     },
   },
   runway: {
@@ -88,7 +94,8 @@ const ptBr: AlertMessages = {
     powerBody:
       "Todos os sensores de energia indicam ligado de novo. O alerta foi encerrado; confira se aquecedores e bombas voltaram a funcionar.",
     outageTitle: "Normalizado: os dispositivos voltaram a enviar dados",
-    outageBody: "Todos os dispositivos voltaram a se comunicar. O alerta de queda foi encerrado.",
+    outageBody:
+      "Todos os dispositivos e sondas voltaram a enviar dados. O alerta de queda foi encerrado.",
     stuckTitle: "Normalizado: as leituras da sonda voltaram a mudar",
     stuckBody:
       "A sonda que parecia travada voltou a enviar temperaturas que variam. O alerta foi encerrado.",

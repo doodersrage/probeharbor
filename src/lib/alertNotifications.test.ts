@@ -62,6 +62,7 @@ beforeEach(() => {
   mockBuildFreezeAlertContext.mockReset().mockResolvedValue(null);
   mockListRecentAlertEvents.mockReset().mockResolvedValue([]);
   mockHasNumericReadingAboveSince.mockReset().mockResolvedValue(false);
+  mockAutoResolveAlerts.mockReset().mockResolvedValue({ resolved: 0, channels: [] });
 });
 
 describe("sendThresholdAlertsIfNeeded escalation", () => {
@@ -311,6 +312,120 @@ describe("maybeSendRateAndOutageAlerts outages", () => {
     expect(body).not.toContain("Garage");
     expect(body).toContain("1 other device is still offline");
     expect(mockMarkCooldown).toHaveBeenCalledWith("user-1", "last_outage_alert_at");
+  });
+
+  describe("a probe silent on a device that still reports (issue #20)", () => {
+    const sensor = (id: string, label: string) =>
+      ({ id, label, kind: "temperature", visible: true, key: id }) as never;
+    const board = (lastSeenAt: string) =>
+      ({
+        id: "board",
+        name: "Crawlspace",
+        enabled: true,
+        last_seen_at: lastSeenAt,
+        sensors: [sensor("pipe", "Pipe probe"), sensor("air", "Air")],
+      }) as never;
+    const latest = (pipeAt: string, airAt: string) =>
+      [
+        { sensor: { id: "pipe" }, recorded_at: pipeAt },
+        { sensor: { id: "air" }, recorded_at: airAt },
+      ] as never;
+    const run = async (
+      devices: never[],
+      overrides: Partial<typeof settings>,
+      latestSensors: never | null | undefined,
+    ) => {
+      const { maybeSendRateAndOutageAlerts } = await import("./alertNotifications");
+      await maybeSendRateAndOutageAlerts(
+        "user-1",
+        "a@example.com",
+        devices,
+        { ...settings, ...overrides },
+        null,
+        undefined,
+        "en",
+        undefined,
+        latestSensors,
+      );
+    };
+    const outageResolves = () =>
+      mockAutoResolveAlerts.mock.calls.filter((call) =>
+        (call[1] as { kinds: string[] }).kinds.includes("outage"),
+      );
+
+    it("alerts once for the silent probe and arms the outage cooldown", async () => {
+      await run([board(hoursAgo(0.1))], {}, latest(hoursAgo(3), hoursAgo(0.1)));
+
+      expect(mockNotifyUser).toHaveBeenCalledTimes(1);
+      const payload = mockNotifyUser.mock.calls[0][3];
+      expect(payload.kind).toBe("outage");
+      expect(payload.body).toContain("Crawlspace is still reporting, but its Pipe probe reading");
+      expect(payload.body).not.toContain("Air");
+      expect(mockMarkCooldown).toHaveBeenCalledWith("user-1", "last_outage_alert_at");
+      expect(outageResolves()).toHaveLength(0);
+    });
+
+    it("does not repeat a probe already reported, and holds the recovery while it is silent", async () => {
+      await run(
+        [board(hoursAgo(0.1))],
+        { lastOutageAlertAt: hoursAgo(1) },
+        latest(hoursAgo(5), hoursAgo(0.1)),
+      );
+
+      expect(mockNotifyUser).not.toHaveBeenCalled();
+      expect(outageResolves()).toHaveLength(0);
+    });
+
+    it("counts an already-reported probe under a new outage", async () => {
+      const attic = {
+        id: "attic",
+        name: "Attic",
+        enabled: true,
+        last_seen_at: hoursAgo(3),
+        sensors: [],
+      } as never;
+      await run(
+        [board(hoursAgo(0.1)), attic],
+        // Past the 4 h outage cooldown; the pipe went silent before that alert.
+        { lastOutageAlertAt: hoursAgo(4.5) },
+        latest(hoursAgo(7), hoursAgo(0.1)),
+      );
+
+      const body: string = mockNotifyUser.mock.calls[0][3].body;
+      expect(body).toContain("Attic has been silent");
+      expect(body).toContain("1 other probe is still silent from earlier alerts.");
+      expect(body).not.toContain("Pipe probe");
+    });
+
+    it("reports a whole silent board once, as a device, not per probe", async () => {
+      await run([board(hoursAgo(4))], {}, latest(hoursAgo(4), hoursAgo(4)));
+
+      expect(mockNotifyUser).toHaveBeenCalledTimes(1);
+      const body: string = mockNotifyUser.mock.calls[0][3].body;
+      expect(body).toContain("Crawlspace has been silent");
+      expect(body).not.toContain("still reporting");
+    });
+
+    it("announces recovery once every probe reports again", async () => {
+      await run([board(hoursAgo(0.1))], {}, latest(hoursAgo(0.1), hoursAgo(0.1)));
+
+      expect(mockNotifyUser).not.toHaveBeenCalled();
+      expect(outageResolves()).toHaveLength(1);
+    });
+
+    it("announces no recovery when the latest readings could not be read", async () => {
+      await run([board(hoursAgo(0.1))], {}, null);
+
+      expect(mockNotifyUser).not.toHaveBeenCalled();
+      expect(outageResolves()).toHaveLength(0);
+    });
+
+    it("checks devices only when no readings are passed (previous behaviour)", async () => {
+      await run([board(hoursAgo(0.1))], {}, undefined);
+
+      expect(mockNotifyUser).not.toHaveBeenCalled();
+      expect(outageResolves()).toHaveLength(1);
+    });
   });
 });
 

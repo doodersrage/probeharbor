@@ -52,9 +52,15 @@ const de: AlertMessages = {
     never: "{device} hat noch nie einen Messwert gemeldet.",
     silent:
       "{device} meldet sich seit {hours} Stunden nicht (Ausfall-Schwellenwert {threshold} Std.).",
+    probeSilent:
+      "{device} meldet sich weiterhin, aber der Messwert {sensor} fehlt seit {hours} Stunden (Ausfall-Schwellenwert {threshold} Std.). Prüfe diesen Fühler und seine Verkabelung, oder blende den Sensor unter Geräte aus, wenn du ihn entfernt hast.",
     stillOffline: {
       one: "{count} weiteres Gerät ist seit früheren Alarmen noch offline.",
       other: "{count} weitere Geräte sind seit früheren Alarmen noch offline.",
+    },
+    probesStillSilent: {
+      one: "{count} weiterer Fühler ist seit früheren Alarmen noch stumm.",
+      other: "{count} weitere Fühler sind seit früheren Alarmen noch stumm.",
     },
   },
   runway: {
@@ -91,7 +97,7 @@ const de: AlertMessages = {
     powerBody:
       "Alle Strom-Sensoren melden wieder „an“. Der Alarm ist geschlossen; prüfe, ob Heizungen und Pumpen wieder laufen.",
     outageTitle: "Entwarnung: Geräte melden sich wieder",
-    outageBody: "Alle Geräte haben sich wieder gemeldet. Der Ausfall-Alarm ist geschlossen.",
+    outageBody: "Alle Geräte und Fühler melden sich wieder. Der Ausfall-Alarm ist geschlossen.",
     stuckTitle: "Entwarnung: Fühler-Messwerte ändern sich wieder",
     stuckBody:
       "Der Fühler, der eingefroren wirkte, meldet wieder wechselnde Temperaturen. Der Alarm ist geschlossen.",

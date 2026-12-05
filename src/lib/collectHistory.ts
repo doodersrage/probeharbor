@@ -8,6 +8,7 @@ import {
   listHouseholdMembers,
 } from "./households";
 import {
+  fetchAlertSensorValues,
   maybeSendRateAndOutageAlerts,
   maybeSendQuietHoursSummary,
   maybeSendDeviceHealthAlerts,
@@ -166,6 +167,20 @@ export async function collectHistoryForAllUsers(): Promise<{
         return pending;
       };
 
+      // Each sensor's latest reading, for probes gone silent on a device that
+      // still reports. Read once per household, after this run's pull readings
+      // were saved, and only if a member gets that far. null: the read failed.
+      let latestSensorsPending: Promise<Awaited<
+        ReturnType<typeof fetchAlertSensorValues>
+      > | null> | null = null;
+      const latestSensorsFor = () => {
+        latestSensorsPending ??= fetchAlertSensorValues(householdId).catch((error: unknown) => {
+          console.error(`collect-history: latest sensor values failed for ${householdId}:`, error);
+          return null;
+        });
+        return latestSensorsPending;
+      };
+
       const alertHouseholdId = householdId;
       // This household's own snooze / vacation (inbound webhook), read once
       // for all its members. It holds alerts for this household only.
@@ -211,6 +226,9 @@ export async function collectHistoryForAllUsers(): Promise<{
             undefined,
             memberLocale,
             { useCelsius: memberUser?.user_metadata?.use_celsius === true },
+            householdSettings.enabled && householdSettings.outageHours > 0
+              ? await latestSensorsFor()
+              : undefined,
           );
           // One recap of what quiet hours held, right after they end. It covers
           // the member's alerts from every household, so only their own
