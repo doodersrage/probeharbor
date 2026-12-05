@@ -7,11 +7,14 @@
  * .env.production and refuses a file whose DATABASE_URL is on this machine
  * or whose SITE_URL isn't probeharbor.dev (ALLOW_NON_PROD_WORKER_SECRETS=1
  * overrides). It no longer writes .dev.vars: that file is local-only now.
+ * Wrangler gets the same file (--env-file), which must hold
+ * CLOUDFLARE_API_TOKEN, so it never falls back to another logged-in account.
  */
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { isLocalDatabaseUrl } from "./lib/localDb.mjs";
+import { wranglerCredentialProblem, wranglerSecretBulkArgs } from "./lib/workerSecrets.mjs";
 import { parseEnvFile as parseEnvText } from "./parseEnvFile.mjs";
 
 const SECRET_KEYS = [
@@ -130,23 +133,29 @@ if (notProduction.length > 0 && process.env.ALLOW_NON_PROD_WORKER_SECRETS !== "1
   process.exit(1);
 }
 
+const credentialProblem = wranglerCredentialProblem(parsed);
+if (credentialProblem) {
+  console.error(`Refusing to push ${envPath}: ${credentialProblem}.`);
+  process.exit(1);
+}
+
+const tmp = resolve(".wrangler-secrets.json");
+const wranglerArgs = wranglerSecretBulkArgs(tmp, envPath);
+
 console.log(
   `Prepared ${Object.keys(secrets).length} secrets (${missing.length} optional keys empty).`,
 );
 
 if (dryRun) {
   console.log("Dry run — would push:", Object.keys(secrets).join(", "));
+  console.log(`Dry run — would run: pnpm ${wranglerArgs.join(" ")}`);
   process.exit(0);
 }
 
-const tmp = resolve(".wrangler-secrets.json");
 writeFileSync(tmp, JSON.stringify(secrets, null, 2));
 
 try {
-  execSync("pnpm exec wrangler secret bulk .wrangler-secrets.json", {
-    stdio: "inherit",
-    cwd: resolve("."),
-  });
+  execFileSync("pnpm", wranglerArgs, { stdio: "inherit", cwd: resolve(".") });
   console.log("Worker secrets updated.");
 } finally {
   try {

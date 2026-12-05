@@ -300,7 +300,11 @@ restore it with `scripts/db-restore.mjs` as above, into a new, empty database.
 - **Worker secrets** come from your local `.env.production` via
   `pnpm secrets:push`, which refuses a file whose `DATABASE_URL` is on this
   machine or whose `SITE_URL` isn't probeharbor.dev
-  (`ALLOW_NON_PROD_WORKER_SECRETS=1` overrides). Keep `.env.production` in a
+  (`ALLOW_NON_PROD_WORKER_SECRETS=1` overrides). It passes the same file to
+  wrangler (`--env-file`) and needs `CLOUDFLARE_API_TOKEN` in it, so wrangler
+  never falls back to whichever Cloudflare account `wrangler login` signed in.
+  Run other wrangler commands against production the same way, e.g.
+  `npx wrangler tail garage-temp --env-file .env.production`. Keep `.env.production` in a
   password manager. A lost `.env.production` means rotating every key.
 - **Stripe** is the source of truth for subscriptions. After a database
   restore, subscription rows can be older than Stripe; compare affected
