@@ -972,6 +972,7 @@ sensor:
     shortAnswer:
       "Neither is a real temperature. -127°C (-196.6°F) is the DallasTemperature library's error code for a sensor that didn't answer or sent corrupted data, usually wiring, the pull-up resistor, or power. 85°C (185°F) is the value the DS18B20 holds at power-on, so reading it means no temperature conversion finished, usually because the sensor lost power or was read too early.",
     datePublished: "2026-12-04",
+    dateModified: "2026-12-05",
     sections: [
       {
         heading: "What -127 means",
@@ -1011,7 +1012,7 @@ if (c == 85.0f) {  // power-on value: no conversion finished
         paragraphs: [
           "Sent as a temperature, -127°C looks like a deep freeze and fires every freeze alert. 85°C looks like a fire, and it would hide a real freeze. ProbeHarbor rejects both values at ingest (-196.6°F and 185°F, after unit conversion): they are not stored, and the alert check ignores them. The payload checker reports them as DS18B20 error values.",
           "The ProbeHarbor Arduino sketches and the probe firmware skip -127 before sending.",
-          "A probe that only ever sends error values stops counting as reporting, so the device outage alert fires once the outage window passes. On a board with several probes, one failed probe doesn't trigger it while the others keep reporting.",
+          "A probe that only ever sends error values stops counting as reporting, so the device outage alert fires once the outage window passes. On a board with several probes, one failed probe is named in the same alert once its last reading is older than the outage window, while the others keep reporting.",
         ],
       },
     ],
@@ -1135,10 +1136,11 @@ if (c == 85.0f) {  // power-on value: no conversion finished
     path: "/answers/sensor-offline-alert",
     question: "How do I get an alert when a sensor goes offline?",
     description:
-      "A freeze sensor that stops reporting can't warn you. How offline alerts work, what counts as a reading, and the gaps to know, for ESP32 and Home Assistant.",
+      "A freeze sensor that stops reporting can't warn you. How offline alerts work for a whole device or a single probe, and what counts as a reading.",
     shortAnswer:
-      "Use a service that expects regular readings and alerts you when they stop. In ProbeHarbor, turn on \"Alert if a sensor stops reporting\": when a device hasn't reported for 2 hours (the default; 30 minutes at the shortest), you get a device outage alert, and a recovery message once every device is back. It is checked every 15 minutes, from ProbeHarbor's servers, so it still works when the power or internet at the property is down.",
+      "Use a service that expects regular readings and alerts you when they stop. In ProbeHarbor, turn on \"Alert if a sensor stops reporting\": when a device hasn't reported for 2 hours (the default; 30 minutes at the shortest), you get a device outage alert. A single probe that stops while the rest of its device keeps reporting gets the same alert after the same time. A recovery message follows once every device and probe is back. It is checked every 15 minutes, from ProbeHarbor's servers, so it still works when the power or internet at the property is down.",
     datePublished: "2026-12-04",
+    dateModified: "2026-12-05",
     sections: [
       {
         heading: "What counts as reporting",
@@ -1155,16 +1157,17 @@ if (c == 85.0f) {  // power-on value: no conversion finished
         ],
       },
       {
-        heading: "The gap: one probe on a working device",
+        heading: "One probe on a working device",
         paragraphs: [
-          "The outage alert watches devices, not individual sensors. If one probe on a multi-probe board fails while the others keep reporting, the device still counts as reporting, and no outage alert fires for that probe alone.",
-          "Its readings stop, and once its last reading is older than the outage window, freeze alerts no longer treat it as current. Where a missed pipe reading matters, give that probe its own device.",
+          'If one probe on a multi-probe board fails while the others keep reporting, the device still counts as reporting. The same check then looks at each temperature and humidity probe on its own: one whose last reading is older than the outage window is named in the outage alert ("Crawlspace is still reporting, but its Pipe probe reading has stopped"), reported once, with the same cooldown and recovery message.',
+          "Once that probe's last reading is older than the window, freeze alerts no longer treat it as current, which is why it gets its own alert. If you removed a probe on purpose, hide its sensor under Devices and it is no longer checked.",
+          "Not checked per probe: door, leak and power sensors, which may only report when they change, and a probe that has never sent a reading.",
         ],
       },
       {
         heading: "Home Assistant sensors",
         paragraphs: [
-          "If Home Assistant pushes readings to ProbeHarbor (the thermaltrace.push service or a REST command), the outage alert covers Home Assistant and the internet connection: if either stops, readings stop. One sensor going unavailable while Home Assistant keeps posting others is the same gap as one failed probe above.",
+          "If Home Assistant pushes readings to ProbeHarbor (the thermaltrace.push service or a REST command), the outage alert covers Home Assistant and the internet connection: if either stops, readings stop. One sensor going unavailable while Home Assistant keeps posting others is handled like one failed probe above: it is named once its last reading is older than the window.",
           "Don't let the template replace a missing value with a number. Home Assistant's float filter uses its default when the conversion fails, for example when a sensor reports unavailable, so float(0) would send 0°F: a false freeze reading instead of a gap. Use float(none) and send null: ProbeHarbor stores no reading for a flat key such as temp1 that is null.",
         ],
       },

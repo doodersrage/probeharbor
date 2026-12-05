@@ -10,6 +10,7 @@ import {
   evaluatePowerAlerts,
   evaluateForecastFreeze,
   evaluateOutage,
+  findSilentProbes,
   isNewOutage,
   evaluateRateChange,
   evaluateRssiHealth,
@@ -1180,22 +1181,47 @@ export async function maybeSendRateAndOutageAlerts(
   readings: AlertReading[] = [],
   locale: Locale = "en",
   display?: AlertDisplay,
+  /**
+   * Each sensor's latest reading (fetchAlertSensorValues), for probes that went
+   * silent on a device that still reports. Omitted: devices only, as before.
+   * null: the read failed, so probe state is unknown and no recovery is announced.
+   */
+  latestSensors?: import("./sensorReadings").LatestSensorRow[] | null,
 ): Promise<void> {
   if (!settings.enabled) return;
   devices = excludeDemoDevices(devices);
   const t = await alertText(locale);
+  const nowMs = Date.now();
 
   const outageMessages: string[] = [];
   let stillOutCount = 0;
+  let stillSilentProbes = 0;
+  const latestAtBySensor = new Map(
+    (latestSensors ?? []).map((row) => [row.sensor.id, row.recorded_at] as const),
+  );
   for (const device of devices.filter((d) => d.enabled)) {
-    const msg = evaluateOutage(settings, device.name, device.last_seen_at, undefined, locale);
-    if (!msg) continue;
-    // Report each outage once; devices already reported stay quiet until they recover.
-    if (isNewOutage(settings, device.last_seen_at)) outageMessages.push(msg);
-    else stillOutCount += 1;
+    const msg = evaluateOutage(settings, device.name, device.last_seen_at, nowMs, locale);
+    if (msg) {
+      // Report each outage once; devices already reported stay quiet until they recover.
+      if (isNewOutage(settings, device.last_seen_at)) outageMessages.push(msg);
+      else stillOutCount += 1;
+      continue;
+    }
+    if (!latestSensors) continue;
+    // The device reports, but one of its probes may have stopped. Same rule:
+    // each silent probe is reported once, from its own last reading.
+    for (const probe of findSilentProbes(settings, device, latestAtBySensor, nowMs, locale)) {
+      if (isNewOutage(settings, probe.lastAt)) outageMessages.push(probe.message);
+      else stillSilentProbes += 1;
+    }
   }
 
-  if (outageMessages.length === 0 && stillOutCount === 0) {
+  if (
+    outageMessages.length === 0 &&
+    stillOutCount === 0 &&
+    stillSilentProbes === 0 &&
+    latestSensors !== null
+  ) {
     await resolveAndAnnounceRecovery(
       userId,
       email,
@@ -1207,10 +1233,13 @@ export async function maybeSendRateAndOutageAlerts(
   }
 
   if (outageMessages.length > 0 && !isAlertCooldownActive(settings.lastOutageAlertAt)) {
-    const body =
-      stillOutCount > 0
-        ? [...outageMessages, plural(t.outage.stillOffline, stillOutCount, locale)]
-        : outageMessages;
+    const body = [
+      ...outageMessages,
+      ...(stillOutCount > 0 ? [plural(t.outage.stillOffline, stillOutCount, locale)] : []),
+      ...(stillSilentProbes > 0
+        ? [plural(t.outage.probesStillSilent, stillSilentProbes, locale)]
+        : []),
+    ];
     await sendThenArmCooldown(
       userId,
       "outage",

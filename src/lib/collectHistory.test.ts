@@ -30,7 +30,9 @@ const mockMaybeSendRateAndOutageAlerts = vi.fn();
 const mockMaybeSendQuietHoursSummary = vi.fn();
 const mockMaybeSendDeviceHealthAlerts = vi.fn();
 const mockMaybeSendThresholdAlerts = vi.fn();
+const mockFetchAlertSensorValues = vi.fn();
 vi.mock("./alertNotifications", () => ({
+  fetchAlertSensorValues: (...a: unknown[]) => mockFetchAlertSensorValues(...a),
   maybeSendRateAndOutageAlerts: (...a: unknown[]) => mockMaybeSendRateAndOutageAlerts(...a),
   maybeSendQuietHoursSummary: (...a: unknown[]) => mockMaybeSendQuietHoursSummary(...a),
   maybeSendDeviceHealthAlerts: (...a: unknown[]) => mockMaybeSendDeviceHealthAlerts(...a),
@@ -56,6 +58,7 @@ vi.mock("./thermostatSnapshots", () => ({
 beforeEach(() => {
   mockGetUserRecord.mockReset().mockResolvedValue({ id: "owner", email: "owner@example.com" });
   mockFetchTemps.mockReset();
+  mockFetchAlertSensorValues.mockReset().mockResolvedValue([]);
   mockGetUserDevicesAsTempConfig.mockReset();
   mockListAllHouseholdOwnerUserIds.mockReset();
   mockListHouseholdIdsForCron.mockReset();
@@ -313,6 +316,52 @@ describe("collectHistoryForAllUsers", () => {
     expect(
       mockMaybeSendQuietHoursSummary.mock.calls.every((call) => call[2].snoozeUntil === null),
     ).toBe(true);
+  });
+
+  it("reads latest sensor values once per household and passes them to each member's outage check", async () => {
+    mockListHouseholdIdsForCron.mockResolvedValue([
+      { householdId: "house-1", ownerUserId: "owner-1" },
+    ]);
+    mockGetUserDevicesAsTempConfig.mockResolvedValue(baseConfig());
+    mockFetchTemps.mockResolvedValue([]);
+    mockListHouseholdMembers.mockResolvedValue({
+      members: [{ user_id: "member-1" }, { user_id: "member-2" }],
+    });
+    mockGetAlertSettingsForUser.mockResolvedValue({ enabled: true, outageHours: 2 });
+    const latest = [{ sensor: { id: "pipe" }, recorded_at: "2026-12-05T09:00:00Z" }];
+    mockFetchAlertSensorValues.mockResolvedValue(latest);
+    const { collectHistoryForAllUsers } = await import("./collectHistory");
+
+    await collectHistoryForAllUsers();
+
+    expect(mockFetchAlertSensorValues).toHaveBeenCalledTimes(1);
+    expect(mockFetchAlertSensorValues).toHaveBeenCalledWith("house-1");
+    expect(mockMaybeSendRateAndOutageAlerts.mock.calls.map((call) => call[8])).toEqual([
+      latest,
+      latest,
+    ]);
+  });
+
+  it("skips the read when outage alerts are off, and passes null when it fails", async () => {
+    mockListHouseholdIdsForCron.mockResolvedValue([
+      { householdId: "house-1", ownerUserId: "owner-1" },
+    ]);
+    mockGetUserDevicesAsTempConfig.mockResolvedValue(baseConfig());
+    mockFetchTemps.mockResolvedValue([]);
+    mockListHouseholdMembers.mockResolvedValue({ members: [{ user_id: "member-1" }] });
+    mockGetAlertSettingsForUser.mockResolvedValue({ enabled: true, outageHours: 0 });
+    const { collectHistoryForAllUsers } = await import("./collectHistory");
+
+    await collectHistoryForAllUsers();
+    expect(mockFetchAlertSensorValues).not.toHaveBeenCalled();
+    expect(mockMaybeSendRateAndOutageAlerts.mock.calls[0]?.[8]).toBeUndefined();
+
+    mockGetAlertSettingsForUser.mockResolvedValue({ enabled: true, outageHours: 2 });
+    mockFetchAlertSensorValues.mockRejectedValue(new Error("db down"));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await collectHistoryForAllUsers();
+    expect(mockMaybeSendRateAndOutageAlerts.mock.calls[1]?.[8]).toBeNull();
+    errorSpy.mockRestore();
   });
 
   it("alerts without the hold when it can't be read", async () => {
