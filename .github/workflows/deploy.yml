@@ -270,3 +270,18 @@ jobs:
         if: env.skip != 'true'
         continue-on-error: true
         run: node scripts/ping-sitemaps.mjs "$SITE_URL"
+
+      # The two Workers deploy separately, so a page can answer 200 with
+      # translations in the wrong slots (issue #15). Read-only GETs of the live
+      # site. Runs last: a failure turns the run red but the deploy stays live.
+      # Retries cover the new versions still reaching every edge location.
+      - name: Check translated pages
+        if: env.skip != 'true' && env.deployed == 'true'
+        timeout-minutes: 10
+        run: |
+          for attempt in 1 2 3; do
+            node scripts/postdeploy-i18n-check.mjs && exit 0
+            [ "$attempt" -lt 3 ] && sleep 30
+          done
+          echo "::error::The new version is live, but translated pages don't match scripts/postdeploy-i18n-check.mjs. Check that both Workers deployed, or update its expected text if the wording changed on purpose."
+          exit 1

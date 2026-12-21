@@ -399,8 +399,10 @@ render without a database; pages that need one fail, which is expected here.
 - [ ] `/system-status` — healthy + recent cron runs
 - [ ] `/pricing` — amounts match Stripe (monthly/annual toggle)
 - [ ] `/compare`, `/docs/api`, case study CTAs → `/pricing`
-- [ ] `pnpm ops:i18n-check`: translated pages show the new translations in the right
-      slots (both Workers live), and that changed wording is live in every locale.
+- [ ] Deploy's last step, **Check translated pages**, passed (`pnpm ops:i18n-check`
+      runs it by hand): translated pages show the new translations in the right
+      slots (both Workers live), and changed wording is live in every locale.
+      If it fails, the new version is already live.
       Update `EXPECT` (positional list content) or `TEXT_EXPECT` (text that must
       appear or be gone) in `scripts/postdeploy-i18n-check.mjs` when a release
       changes translated content.
