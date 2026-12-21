@@ -12,11 +12,13 @@
  *
  * Writes backups/probeharbor-<UTC time>.dump (pg_dump custom format,
  * compressed; restore with pg_restore). The connection string is passed to
- * pg_dump through libpq environment variables and never printed.
+ * pg_dump through libpq environment variables and never printed. The server's
+ * certificate is verified (scripts/lib/pgConnection.mjs).
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
+import { libpqEnv } from "./lib/pgConnection.mjs";
 import { parseEnvFile } from "./parseEnvFile.mjs";
 
 const args = process.argv.slice(2);
@@ -85,15 +87,7 @@ mkdirSync(outDir, { recursive: true, mode: 0o700 });
 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+$/, "Z");
 const file = resolve(outDir, `probeharbor-${stamp}.dump`);
 
-const pgEnv = {
-  ...process.env,
-  PGHOST: url.hostname,
-  PGPORT: url.port || "5432",
-  PGUSER: decodeURIComponent(url.username),
-  PGPASSWORD: decodeURIComponent(url.password),
-  PGDATABASE: decodeURIComponent(url.pathname.replace(/^\//, "")) || "postgres",
-  PGSSLMODE: url.searchParams.get("sslmode") || "require",
-};
+const pgEnv = libpqEnv(url);
 
 console.log(`Backing up ${url.hostname} (${version.stdout.trim()}) → ${file}`);
 const dump = spawnSync(

@@ -183,6 +183,10 @@ pnpm db:backup
 - It writes `backups/probeharbor-<UTC time>.dump` (compressed, custom
   format; `backups/` is gitignored). It only reads from the database.
 - A failed run leaves no file behind.
+- The backup, copy and restore scripts verify the server's certificate on any
+  host but this machine, even with `sslmode=require` in the URL. For a server
+  with its own CA add `sslrootcert=/path/ca.pem`; for a self-signed one,
+  `sslmode=no-verify` skips the check.
 - The dump holds user data and hashed credentials: keep it encrypted, off
   shared drives, and delete old ones you don't need.
 - Check a dump with `pg_restore --list <file> | head`.
