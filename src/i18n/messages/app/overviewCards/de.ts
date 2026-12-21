@@ -196,14 +196,14 @@ const de: OverviewCardsMessages = {
         "Der Fühler liegt bei {threshold} {unit} oder darunter, während das Haus {house} {unit} misst: normal für eine unbeheizte Werkstatt, Garage oder einen Dachboden.",
     },
     hvacHeating: {
-      label: "Heizung läuft",
+      label: "Thermostat im Heizmodus",
       detail:
-        "Die Heizung ist an (Haus {house} {unit}), aber der überwachte Bereich ist unbeheizt: Er bleibt kälter als die Wohnräume.",
+        "Das Hausthermostat ist in einem Heizmodus (Haus {house} {unit}), aber der überwachte Bereich ist unbeheizt: Er bleibt kälter als die Wohnräume.",
     },
     hvacCooling: {
-      label: "Klimaanlage läuft",
+      label: "Thermostat im Kühlmodus",
       detail:
-        "Die Klimaanlage läuft (Haus {house} {unit}). Ein Fühler auf einem heißen Dachboden, in einer Werkstatt oder Garage kann an sonnigen Tagen trotzdem stark ansteigen.",
+        "Das Hausthermostat ist im Kühlmodus (Haus {house} {unit}). Ein Fühler auf einem heißen Dachboden, in einer Werkstatt oder Garage kann an sonnigen Tagen trotzdem stark ansteigen.",
     },
   },
 

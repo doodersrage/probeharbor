@@ -199,14 +199,14 @@ const fr: OverviewCardsMessages = {
         "La sonde est à {threshold} {unit} ou moins alors que la maison indique {house} {unit} : normal pour un atelier, un garage ou des combles non chauffés.",
     },
     hvacHeating: {
-      label: "Chauffage en marche",
+      label: "Thermostat en mode chauffage",
       detail:
-        "La chaudière est en marche (maison à {house} {unit}), mais l’espace surveillé n’est pas chauffé : il restera plus froid que les pièces à vivre.",
+        "Le thermostat de la maison est dans un mode de chauffage (maison à {house} {unit}), mais l’espace surveillé n’est pas chauffé : il restera plus froid que les pièces à vivre.",
     },
     hvacCooling: {
-      label: "Climatisation en marche",
+      label: "Thermostat en mode climatisation",
       detail:
-        "La climatisation fonctionne (maison à {house} {unit}). Une sonde dans des combles, un atelier ou un garage chaud peut encore grimper par temps ensoleillé.",
+        "Le thermostat de la maison est en mode climatisation (maison à {house} {unit}). Une sonde dans des combles, un atelier ou un garage chaud peut encore grimper par temps ensoleillé.",
     },
   },
 

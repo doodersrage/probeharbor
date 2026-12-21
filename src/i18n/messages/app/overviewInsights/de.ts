@@ -221,9 +221,15 @@ const de: OverviewInsightsMessages = {
     annotation: {
       house: "Hausthermostat: {temp}°F",
       setTo: "Soll {temp}°F",
-      heating: "heizt gerade",
-      cooling: "kühlt gerade",
-      notHeating: "heizt nicht",
+      inMode: {
+        heat: "im Heizmodus",
+        cool: "im Kühlmodus",
+        off: "ausgeschaltet",
+        heatcool: "im Heiz-/Kühlmodus",
+        auto: "im Automatikmodus",
+        auxheatonly: "im Zusatzheizungsmodus",
+        eco: "im Eco-Modus",
+      },
       sentence:
         "{parts}. Dieser Alarm stammt aus einem unbeheizten Bereich, der erwartungsgemäß kälter ist.",
       separator: ", ",

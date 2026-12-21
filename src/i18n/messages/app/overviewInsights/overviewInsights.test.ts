@@ -15,14 +15,14 @@ describe("app/overviewInsights", () => {
   it("keeps English output unchanged", () => {
     expect(formatDurationMs(90 * 60_000)).toBe("1h 30m");
     expect(buildThermostatAnnotation(snapshot)).toBe(
-      "House thermostat: 68°F, set to 70°F, actively heating -- this alert is from an unconditioned space and is expected to run colder.",
+      "House thermostat: 68°F, set to 70°F, in heat mode -- this alert is from an unconditioned space and is expected to run colder.",
     );
   });
 
   it("translates the freeze-alert annotation and insight callouts", async () => {
     await ensureLocale("de", ["app"]);
     expect(buildThermostatAnnotation(snapshot, "de")).toBe(
-      "Hausthermostat: 68°F, Soll 70°F, heizt gerade. Dieser Alarm stammt aus einem unbeheizten Bereich, der erwartungsgemäß kälter ist.",
+      "Hausthermostat: 68°F, Soll 70°F, im Heizmodus. Dieser Alarm stammt aus einem unbeheizten Bereich, der erwartungsgemäß kälter ist.",
     );
     expect(formatDurationMs(90 * 60_000, "de")).toBe("1 Std. 30 Min.");
     const now = new Date().toISOString();
