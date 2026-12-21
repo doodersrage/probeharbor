@@ -198,14 +198,14 @@ const es: OverviewCardsMessages = {
         "La sonda está a {threshold} {unit} o menos mientras la casa marca {house} {unit}: es normal en un taller, garaje o ático sin calefacción.",
     },
     hvacHeating: {
-      label: "Calefacción encendida",
+      label: "Termostato en modo calefacción",
       detail:
-        "La caldera está encendida (casa a {house} {unit}), pero el espacio monitorizado no está climatizado: seguirá más frío que las zonas habitadas.",
+        "El termostato de la casa está en un modo de calefacción (casa a {house} {unit}), pero el espacio monitorizado no está climatizado: seguirá más frío que las zonas habitadas.",
     },
     hvacCooling: {
-      label: "Aire acondicionado encendido",
+      label: "Termostato en modo refrigeración",
       detail:
-        "El aire acondicionado está en marcha (casa a {house} {unit}). La sonda de un ático, taller o garaje caluroso puede dispararse en días soleados.",
+        "El termostato de la casa está en modo refrigeración (casa a {house} {unit}). La sonda de un ático, taller o garaje caluroso puede dispararse en días soleados.",
     },
   },
 

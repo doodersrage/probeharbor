@@ -206,14 +206,14 @@ const en = {
         "Probe is at or below {threshold}{unit} while the house reads {house}{unit}: expected for an unheated shop, garage, or attic.",
     },
     hvacHeating: {
-      label: "HVAC heating",
+      label: "Thermostat in heating mode",
       detail:
-        "Furnace is on (house {house}{unit}) but the monitored space is unconditioned: it will stay colder than living areas.",
+        "The house thermostat is in a heating mode (house {house}{unit}), but the monitored space is unconditioned: it will stay colder than living areas.",
     },
     hvacCooling: {
-      label: "HVAC cooling",
+      label: "Thermostat in cooling mode",
       detail:
-        "AC is running (house {house}{unit}). A hot attic, shop, or garage probe can still spike on sunny days.",
+        "The house thermostat is in cooling mode (house {house}{unit}). A hot attic, shop, or garage probe can still spike on sunny days.",
     },
   },
 

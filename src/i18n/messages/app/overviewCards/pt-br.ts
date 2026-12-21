@@ -199,14 +199,14 @@ const ptBr: OverviewCardsMessages = {
         "A sonda está em {threshold} {unit} ou menos enquanto a casa marca {house} {unit}: esperado em uma oficina, garagem ou sótão sem aquecimento.",
     },
     hvacHeating: {
-      label: "Aquecimento ligado",
+      label: "Termostato no modo aquecer",
       detail:
-        "O aquecedor está ligado (casa a {house} {unit}), mas o espaço monitorado não é climatizado: ele vai continuar mais frio que os cômodos.",
+        "O termostato da casa está em um modo de aquecimento (casa a {house} {unit}), mas o espaço monitorado não é climatizado: ele vai continuar mais frio que os cômodos.",
     },
     hvacCooling: {
-      label: "Ar-condicionado ligado",
+      label: "Termostato no modo resfriar",
       detail:
-        "O ar-condicionado está ligado (casa a {house} {unit}). Uma sonda em sótão, oficina ou garagem quente ainda pode disparar em dias de sol.",
+        "O termostato da casa está no modo resfriar (casa a {house} {unit}). Uma sonda em sótão, oficina ou garagem quente ainda pode disparar em dias de sol.",
     },
   },
 

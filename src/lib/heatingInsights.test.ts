@@ -64,7 +64,7 @@ describe("heatingInsights", () => {
     expect(insights.some((i) => i.label === "House–probe gap")).toBe(true);
   });
 
-  it("notes HVAC cooling when the probe runs hotter than the house", () => {
+  it("notes the cooling mode when the probe runs hotter than the house", () => {
     const insights = buildHeatingInsights({
       indoorPoints: [
         { timestamp: "2026-07-01T14:00:00Z", tempf: 95, humidity: 35, probeLabel: "garage" },
@@ -78,7 +78,28 @@ describe("heatingInsights", () => {
         hvacMode: "COOL",
       },
     });
-    expect(insights.some((i) => i.label === "HVAC cooling")).toBe(true);
+    const cooling = insights.find((i) => i.label === "Thermostat in cooling mode");
+    expect(cooling?.detail).toContain("thermostat is in cooling mode (house 79°F)");
+    expect(cooling?.detail).not.toMatch(/running|is on/);
+  });
+
+  it("notes the heating mode without saying the furnace is on (#14)", () => {
+    const insights = buildHeatingInsights({
+      indoorPoints: [
+        { timestamp: "2026-01-01T10:00:00Z", tempf: 30, humidity: 40, probeLabel: "garage" },
+      ],
+      outdoorTempF: 20,
+      freezeThresholdF: 34,
+      thermostatSnapshot: {
+        provider: "nest",
+        ambientTempF: 60,
+        heatSetpointF: 70,
+        hvacMode: "HEAT",
+      },
+    });
+    const heating = insights.find((i) => i.label === "Thermostat in heating mode");
+    expect(heating?.detail).toContain("thermostat is in a heating mode (house 60°F)");
+    expect(heating?.detail).not.toMatch(/furnace|running|is on/i);
   });
 });
 
