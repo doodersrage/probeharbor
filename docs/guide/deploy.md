@@ -175,10 +175,10 @@ before a migration that changes or removes data:
 pnpm db:backup
 ```
 
-- It reads `DATABASE_URL_UNPOOLED` from `.env.production` (Layerbase's **direct**
-  connection string; the pooled one doesn't work with `pg_dump`), or another
-  variable with `--url-env NAME`. It's local only and
-  isn't pushed to the Worker.
+- It reads `PROD_READONLY_DATABASE_URL` from `.env.production` (see
+  [Read-only login](#read-only-login)), or another variable with
+  `--url-env NAME`. It must be a **direct** connection string; a pooled one
+  doesn't work with `pg_dump`.
 - It needs `pg_dump` 18 or newer (the database runs Postgres 18).
 - It writes `backups/probeharbor-<UTC time>.dump` (compressed, custom
   format; `backups/` is gitignored). It only reads from the database.
@@ -226,6 +226,23 @@ select string_agg(format('select %L t, count(*) n from public.%I', table_name, t
 Run it on production inside `begin read only; … rollback;`. Not covered by
 the rehearsal: restoring into a new Layerbase database and pointing the
 Worker at it (the Hyperdrive config's connection string, and `DATABASE_URL`), and signing in against a restored copy.
+
+### Read-only login
+
+`ops:funnel`, `audit:billing`, `db:backup` and `db:pending:prod` only read
+production, so they use a login that can't write. Create it once:
+
+```bash
+pnpm db:readonly:setup
+```
+
+It connects as the owner (`DATABASE_URL_UNPOOLED` in `.env.production`),
+creates the role `prod_readonly` (`SELECT` on every table in `public`, now and
+later; `BYPASSRLS`, because every table has row-level security), checks that a
+write is refused, and saves the URL as `PROD_READONLY_DATABASE_URL` in
+`.env.production`. Run it again to replace the password. Without it those
+commands stop with an error; they never fall back to the owner login. The URL
+still reads all user data: treat it as a secret.
 
 ### Automatic off-site backups
 
@@ -275,7 +292,7 @@ run (including "not configured") emails whoever last changed the schedule.
    ```
 
    If a host refuses `bypassrls`, use the owner's direct connection string
-   instead (what `pnpm db:backup` uses); it works, with more access than a
+   instead; it works, with more access than a
    backup needs. Either way use the **direct** (unpooled) string:
    `gh secret set BACKUP_DATABASE_URL`.
 5. **First run.** `gh workflow run db-backup.yml`, then check the run's

@@ -6,13 +6,14 @@
  * Usage: pnpm ops:funnel [--days 90] [--exclude a@x.com,b@y.com] [--list]
  *   --days     only count accounts created in the last N days (default: all)
  *   --exclude  extra emails to leave out. E2E_TEST_EMAIL and the comma-separated
- *              FUNNEL_EXCLUDE_EMAILS in .env (your own test accounts) always are.
+ *              FUNNEL_EXCLUDE_EMAILS in .env.production (your own test accounts) always are.
  *   --list     print one line per account with the furthest step reached
  */
+import { READONLY_ENV, READONLY_MISSING } from "./lib/readonlyDb.mjs";
 import { openDb } from "./lib/scriptDb.mjs";
 
-if (!process.env.DATABASE_URL) {
-  console.error("Needs DATABASE_URL in .env");
+if (!process.env[READONLY_ENV]) {
+  console.error(READONLY_MISSING);
   process.exit(1);
 }
 
@@ -33,7 +34,7 @@ const excluded = new Set(
     .filter(Boolean),
 );
 
-const db = openDb(process.env.DATABASE_URL);
+const db = openDb(process.env[READONLY_ENV]);
 
 /** Every row of a table (table and column names are fixed in this file, never input). */
 async function all(table, columns, where = "") {

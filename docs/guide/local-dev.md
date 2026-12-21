@@ -127,8 +127,9 @@ Configure in `.env` (local), and in `.env.production` plus Cloudflare Worker sec
 | Variable | Purpose |
 |----------|---------|
 | `DATABASE_DRIVER` | `hyperdrive` = Postgres through the `HYPERDRIVE` binding (production); unset = straight to `DATABASE_URL` |
-| `DATABASE_URL` | Postgres when not using Hyperdrive: your local database in `.env`, Layerbase in `.env.production` (what the `ops:*` / `audit:*` scripts read) — server only |
-| `DATABASE_URL_UNPOOLED` | Direct connection for `db:migrate` / `db-copy` (`.env`) and `db:backup` / `db:*:prod` (`.env.production`); not pushed |
+| `DATABASE_URL` | Postgres when not using Hyperdrive: your local database in `.env`, Layerbase in `.env.production` (what `ops:dogfood` reads) — server only |
+| `DATABASE_URL_UNPOOLED` | Direct connection for `db:migrate` / `db-copy` (`.env`) and `db:migrate:prod` (`.env.production`); not pushed |
+| `PROD_READONLY_DATABASE_URL` | `.env.production` only: read-only login for `ops:funnel`, `audit:billing`, `db:backup` and `db:pending:prod`; created by `pnpm db:readonly:setup`; not pushed |
 | `ALLOW_REMOTE_DEV_DATABASE` | `1` lets `pnpm dev` use a database on another machine (refused otherwise) |
 | `BETTER_AUTH_SECRET` | Signs sessions (Better Auth) |
 | `GOOGLE_*` / `DISCORD_*` / `GITHUB_*` | OAuth sign-in apps |
