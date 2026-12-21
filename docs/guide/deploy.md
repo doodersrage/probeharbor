@@ -355,12 +355,14 @@ endpoint needs no auth, returns no per-user or per-job detail and is not
 cached.
 
 What watches it: **GitHub Actions** (`.github/workflows/heartbeat.yml`),
-from outside Cloudflare at :07, :22, :37 and :52, three tries a minute
-apart. A failed run emails whoever last changed the schedule. GitHub may
-start scheduled runs late and pauses them after 60 days without repo
-activity; re-enable under Actions → Heartbeat if that happens. A second,
-independent monitor (any uptime service outside Cloudflare, every 5
-minutes, alert on non-200) would add a faster check.
+from outside Cloudflare, three tries a minute apart. A failed run emails
+whoever last changed the schedule. **It is best effort.** The schedule asks
+for :07, :22, :37 and :52, but GitHub skips most of those runs: in December
+2026 it started a few a day, often 3 to 10 hours apart, so an outage can go
+unnoticed for hours. GitHub also pauses schedules after 60 days without repo
+activity; re-enable under Actions → Heartbeat if that happens. There is no
+second monitor for now (issue #22); any uptime service outside Cloudflare
+that checks every 5 minutes and alerts on non-200 would close the gap.
 
 ## Check a build locally before merging
 
