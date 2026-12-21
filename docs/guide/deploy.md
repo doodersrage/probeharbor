@@ -118,8 +118,11 @@ isn't applied yet.
   # as the owner, on production; PASSWORD is a long random value
   psql "$DATABASE_URL_UNPOOLED" -c "CREATE ROLE ci_migration_check LOGIN PASSWORD '<PASSWORD>' IN ROLE migration_reader"
   # the same direct (unpooled) URL with that user and password:
-  gh secret set MIGRATION_CHECK_DATABASE_URL   # paste postgresql://ci_migration_check:<PASSWORD>@<host>/<db>?sslmode=require
+  gh secret set MIGRATION_CHECK_DATABASE_URL   # paste postgresql://ci_migration_check:<PASSWORD>@<host>/<db>?sslmode=verify-full
   ```
+
+  Use `verify-full`: `pg` 8 treats `require` the same way but warns, and `pg` 9
+  will stop checking the server's certificate for `require`.
 
   Without the secret both only print a notice (the deploy goes ahead). To revoke: delete the
   secret and `DROP ROLE ci_migration_check`.
