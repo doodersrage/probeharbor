@@ -7,7 +7,7 @@
     "node": ">=24.11.0"
   },
   "scripts": {
-    "deploy": "astro build && pnpm docs:build:site && node scripts/gen-i18n-catalog.mjs && wrangler deploy --config workers/i18n/wrangler.jsonc && wrangler deploy --config dist/server/wrangler.json",
+    "deploy": "node scripts/gen-i18n-catalog.mjs && astro build && pnpm docs:build:site && wrangler deploy --config workers/i18n/wrangler.jsonc && wrangler deploy --config dist/server/wrangler.json",
     "i18n:catalog": "node scripts/gen-i18n-catalog.mjs",
     "db:backup": "node scripts/db-backup.mjs",
     "db:pending": "node scripts/db-migrate.mjs --check",

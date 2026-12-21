@@ -41,9 +41,16 @@ Anything not loaded falls back to English.
   sends a user something outside a cron run (e.g. an alert triggered by an
   ingest request) must `await ensureLocale(userLocale, ["app"])` first.
 - In `astro dev` and vitest the tables are read from source (`devCatalog.ts`).
-- After adding or removing a translation file run
-  `node scripts/gen-i18n-catalog.mjs` (updates `workers/i18n/src/modules.generated.ts`;
-  a unit test fails when it is stale). Deploy runs the i18n Worker first.
+- After **changing**, adding or removing a translation file run
+  `pnpm i18n:catalog` (updates `modules.generated.ts` and `versions.generated.ts`
+  in `workers/i18n/src/`; a unit test fails when they are stale). Deploy runs
+  the i18n Worker first.
+- `versions.generated.ts` holds a fingerprint of each namespace's translations.
+  Both Workers bundle it. When they differ (one Worker deployed or rolled back
+  without the other), that namespace shows English, logs
+  `i18n: … is from another version`, and is asked for again every 30 seconds.
+  It doesn't notice an English list reordered without its translations: keep
+  both in the same order.
 
 ### Rules for translation files (enforced by `src/i18n/catalog.test.ts`)
 
