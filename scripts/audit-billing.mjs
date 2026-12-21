@@ -12,6 +12,7 @@
  * Usage: pnpm audit:billing   (exit 0 = consistent, 2 = mismatches)
  */
 import Stripe from "stripe";
+import { READONLY_ENV, READONLY_MISSING } from "./lib/readonlyDb.mjs";
 import { openDb } from "./lib/scriptDb.mjs";
 
 const CANONICAL_HOST = "probeharbor.dev";
@@ -28,9 +29,13 @@ const GRANTING = new Set(["active", "trialing"]);
 const LIVE = new Set(["active", "trialing", "past_due", "unpaid", "incomplete"]);
 
 const stripeKey = process.env.STRIPE_SECRET_KEY;
-const databaseUrl = process.env.DATABASE_URL;
-if (!stripeKey?.startsWith("sk_") || !databaseUrl) {
-  console.error("Needs STRIPE_SECRET_KEY and DATABASE_URL in .env");
+const databaseUrl = process.env[READONLY_ENV];
+if (!databaseUrl) {
+  console.error(READONLY_MISSING);
+  process.exit(1);
+}
+if (!stripeKey?.startsWith("sk_")) {
+  console.error("Needs STRIPE_SECRET_KEY in .env.production");
   process.exit(1);
 }
 

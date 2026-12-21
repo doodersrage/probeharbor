@@ -7,12 +7,13 @@
     "node": ">=24.11.0"
   },
   "scripts": {
-    "deploy": "astro build && pnpm docs:build:site && node scripts/gen-i18n-catalog.mjs && wrangler deploy --config workers/i18n/wrangler.jsonc && wrangler deploy --config dist/server/wrangler.json",
+    "deploy": "node scripts/gen-i18n-catalog.mjs && astro build && pnpm docs:build:site && wrangler deploy --config workers/i18n/wrangler.jsonc && wrangler deploy --config dist/server/wrangler.json",
     "i18n:catalog": "node scripts/gen-i18n-catalog.mjs",
     "db:backup": "node scripts/db-backup.mjs",
     "db:pending": "node scripts/db-migrate.mjs --check",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "db:pending:prod": "node scripts/db-migrate.mjs --check --env-file .env.production",
+    "db:pending:prod": "node scripts/db-migrate.mjs --check --env-file .env.production --url-env PROD_READONLY_DATABASE_URL",
+    "db:readonly:setup": "node scripts/setup-readonly-login.mjs",
     "db:migrate:prod": "node scripts/db-migrate.mjs --env-file .env.production",
     "db:seed": "node scripts/db-seed-demo.mjs",
     "check:build-dev-guard": "node scripts/check-build-dev-guard.mjs",

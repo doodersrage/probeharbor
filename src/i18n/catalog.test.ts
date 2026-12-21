@@ -1,9 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { listTranslationFiles, renderModules } from "../../scripts/gen-i18n-catalog.mjs";
+import {
+  listTranslationFiles,
+  renderModules,
+  renderVersions,
+} from "../../scripts/gen-i18n-catalog.mjs";
 import { defineMessages, ensureLocale, getCatalogEntry, resetCatalogForTests } from "./catalog";
 import { buildCatalog, catalogEntryForPath } from "./catalogPaths";
+import { CATALOG_VERSIONS } from "../../workers/i18n/src/versions.generated";
 import { loadDevCatalog } from "./devCatalog";
 import { fmt, placeholdersOf, plural } from "./format";
 import { TRANSLATED_LOCALES } from "./locales";
@@ -122,6 +127,25 @@ describe("translation files", () => {
   it("the i18n Worker module list is up to date", () => {
     const current = readFileSync(path.join(root, "workers/i18n/src/modules.generated.ts"), "utf8");
     expect(current, "run: node scripts/gen-i18n-catalog.mjs").toBe(renderModules(files));
+  });
+
+  it("the translation fingerprints are up to date and cover every namespace", async () => {
+    const current = readFileSync(path.join(root, "workers/i18n/src/versions.generated.ts"), "utf8");
+    expect(current, "run: node scripts/gen-i18n-catalog.mjs").toBe(renderVersions(files));
+    const catalog = await loadDevCatalog();
+    const namespaces = TRANSLATED_LOCALES.flatMap((l) =>
+      Object.values(catalog[l] ?? {}).flatMap((tables) => Object.keys(tables ?? {})),
+    );
+    expect([...new Set(namespaces)].sort()).toEqual(Object.keys(CATALOG_VERSIONS).sort());
+  });
+
+  it("a fingerprint changes with its own namespace only", () => {
+    const list = ["src/i18n/messages/a/b/es.ts", "src/i18n/content/x/de/p.ts"];
+    const one = renderVersions(list, () => "text").split("\n");
+    const two = renderVersions(list, (f) => (f.includes("/x/") ? "new" : "text")).split("\n");
+    expect(one.filter((line, i) => line !== two[i])).toEqual([
+      expect.stringContaining('"content/x"'),
+    ]);
   });
 
   it("only import types (they are bundled into the i18n Worker on their own)", () => {

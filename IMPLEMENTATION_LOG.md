@@ -6664,3 +6664,26 @@ cooling mode. All five languages. When alerts and insights appear is
 unchanged. **Not done:** reading the real running state (Nest
 `ThermostatHvac.status`, ecobee `equipmentStatus`), parked in #14. Tests use
 fixed snapshots; not checked against a real Nest or ecobee account.
+
+## Open issues cleared: #15, #20, #21, #23 (2026-12-21)
+
+- **#15, mismatched translations:** both Workers bundle a fingerprint of each
+  namespace's translations (`workers/i18n/src/versions.generated.ts`). When they
+  differ, that namespace shows English, logs an error and is asked for again
+  every 30 seconds. Nothing shows text in the wrong slot after a one-sided
+  deploy or rollback. During a normal deploy, new pages can be partly English
+  for up to about 30 seconds. An English list reordered without its
+  translations is still not detected. Deploy also runs
+  `postdeploy-i18n-check.mjs` on the live site as its last step.
+- **#20, silent probe:** shipped 2026-12-05; added tests that it still alerts
+  during a member's or a household's snooze.
+- **#21, read-only login:** `ops:funnel`, `audit:billing`, `db:backup` and
+  `db:pending:prod` use `PROD_READONLY_DATABASE_URL` and never the owner login.
+  The owner creates it with `pnpm db:readonly:setup`.
+- **#23, certificates:** the backup, copy and restore scripts verify the
+  server's certificate and hostname (`scripts/lib/pgConnection.mjs`).
+
+Evidence for #21 and #23: the real scripts against a throwaway Postgres 18.7
+with TLS and a private CA: setup twice, pending check, backup, funnel, copy and
+restore pass; a wrong hostname and an untrusted CA are refused; the new login
+can't write even with its read-only default turned off.

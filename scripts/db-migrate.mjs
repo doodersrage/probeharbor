@@ -26,6 +26,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { READONLY_ENV, READONLY_MISSING } from "./lib/readonlyDb.mjs";
 import { parseEnvFile } from "./parseEnvFile.mjs";
 
 /** Migration files are `NNNN_name.sql`, applied in name order. */
@@ -166,7 +167,9 @@ async function main() {
   const env = existsSync(envPath) ? parseEnvFile(readFileSync(envPath, "utf8")) : {};
   const raw = (process.env[urlEnv] ?? env[urlEnv] ?? "").trim();
   if (!raw) {
-    console.error(`${urlEnv} is not set in ${envPath}.`);
+    console.error(
+      urlEnv === READONLY_ENV ? READONLY_MISSING : `${urlEnv} is not set in ${envPath}.`,
+    );
     return 1;
   }
   const urlProblem = checkTargetUrl(raw, urlEnv);

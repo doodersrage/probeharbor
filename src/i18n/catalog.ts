@@ -1,4 +1,5 @@
 import { CATALOG_GROUPS, type CatalogGroup } from "./catalogPaths";
+import { matchingTables } from "./catalogVersions";
 import { DEFAULT_LOCALE, type Locale, TRANSLATED_LOCALES, type TranslatedLocale } from "./locales";
 import { mergeTranslation } from "./translate";
 
@@ -21,6 +22,10 @@ import { mergeTranslation } from "./translate";
  * that runs outside a request for a user's language (cron emails, alerts)
  * must `await ensureLocale(locale, ["app"])` before reading messages.
  * Anything not loaded falls back to English, never throws.
+ *
+ * The two Workers deploy separately. A namespace whose translations come from
+ * another version than this build is left in English and asked for again every
+ * 30 seconds, until both Workers match (issue #15).
  */
 
 type Tables = Record<string, unknown>;
@@ -31,18 +36,21 @@ export interface I18nService {
 }
 
 const loaded = new Map<string, Tables>();
+/** Loads to try again after RETRY_AFTER_MS: failed, or partly from another version. */
 const failedAt = new Map<string, number>();
 const RETRY_AFTER_MS = 30_000;
 
 const key = (locale: TranslatedLocale, group: CatalogGroup) => `${locale}:${group}`;
 
-async function fetchTables(locale: TranslatedLocale, group: CatalogGroup): Promise<Tables> {
+type Loaded = { tables: Tables; mismatched: string[] };
+
+async function fetchTables(locale: TranslatedLocale, group: CatalogGroup): Promise<Loaded> {
   if (import.meta.env.DEV) {
     const { loadDevCatalog } = await import("./devCatalog");
-    return (await loadDevCatalog())[locale]?.[group] ?? {};
+    return { tables: (await loadDevCatalog())[locale]?.[group] ?? {}, mismatched: [] };
   }
   // Browser bundles never load tables (getters return English there).
-  if (!import.meta.env.SSR) return {};
+  if (!import.meta.env.SSR) return { tables: {}, mismatched: [] };
   let service: I18nService | undefined;
   try {
     // Imported lazily so this module stays safe to reach from browser code
@@ -53,7 +61,8 @@ async function fetchTables(locale: TranslatedLocale, group: CatalogGroup): Promi
     service = undefined;
   }
   if (!service) throw new Error("I18N service binding is not configured");
-  return await service.load(locale, group);
+  const { CATALOG_VERSIONS } = await import("../../workers/i18n/src/versions.generated");
+  return matchingTables(await service.load(locale, group), CATALOG_VERSIONS);
 }
 
 /** Load translation tables so later lookups for `locale` are translated. */
@@ -67,13 +76,20 @@ export async function ensureLocale(
     groups.map((group) => {
       const k = key(translated, group);
       // Dev re-reads source tables each request so edits show without a restart.
-      if (loaded.has(k) && !import.meta.env.DEV) return undefined;
+      if (loaded.has(k) && !failedAt.has(k) && !import.meta.env.DEV) return undefined;
       const last = failedAt.get(k);
       if (last !== undefined && Date.now() - last < RETRY_AFTER_MS) return undefined;
       return fetchTables(translated, group)
-        .then((tables) => {
+        .then(({ tables, mismatched }) => {
           loaded.set(k, tables);
-          failedAt.delete(k);
+          if (mismatched.length === 0) {
+            failedAt.delete(k);
+            return;
+          }
+          failedAt.set(k, Date.now());
+          console.error(
+            `i18n: ${k} is from another version for ${mismatched.length} namespace(s); serving English for ${mismatched.slice(0, 5).join(", ")}`,
+          );
         })
         .catch((error: unknown) => {
           failedAt.set(k, Date.now());

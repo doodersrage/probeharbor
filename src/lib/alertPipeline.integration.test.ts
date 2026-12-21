@@ -887,65 +887,81 @@ describe("demo (simulated) feed readings", () => {
     expect(JSON.stringify(outages[0])).not.toContain("Example weather feed");
   });
 
-  it("reports a probe that stopped on a device that still reports, once (issue #20)", async () => {
-    seedHousehold();
-    const device = db.table("devices").find((d) => d.id === "dev-1");
-    if (device) device.last_seen_at = minutesAgo(5);
-    db.seed("device_sensors", [
-      {
-        id: "sen-2",
-        device_id: "dev-1",
-        key: "t2",
-        label: "Pipe probe",
-        kind: "temperature",
-        unit: "F",
-        visible: true,
-        offset_num: 0,
-      },
-    ]);
-    seedReadings([[5, 41]]);
-    db.seed("sensor_readings", [
-      {
-        sensor_id: "sen-2",
-        household_id: HOUSE,
-        value_num: 38,
-        value_bool: null,
-        value_text: null,
-        recorded_at: minutesAgo(200),
-      },
-    ]);
-    const { maybeSendRateAndOutageAlerts, fetchAlertSensorValues } = await import(
-      "./alertNotifications"
-    );
-    const { getAlertSettingsForUser } = await import("./notify");
-    const { listHouseholdDevices } = await import("./devices");
-    const run = async () => {
-      const { devices } = await listHouseholdDevices(HOUSE);
-      await maybeSendRateAndOutageAlerts(
-        USER,
-        "owner@example.com",
-        devices,
-        await getAlertSettingsForUser(USER),
-        HOUSE,
-        undefined,
-        "en",
-        undefined,
-        await fetchAlertSensorValues(HOUSE),
+  it.each([
+    ["no snooze", {}, {}],
+    ["the member's snooze", { snooze_until: minutesAgo(-600) }, {}],
+    ["the household's snooze", {}, { alerts_snoozed_until: minutesAgo(-600) }],
+  ])(
+    "reports a probe that stopped on a device that still reports, once, with %s (issue #20)",
+    async (_label, member, household) => {
+      seedHousehold();
+      Object.assign(db.table("alert_settings")[0], member);
+      Object.assign(db.table("households")[0], household);
+      const device = db.table("devices").find((d) => d.id === "dev-1");
+      if (device) device.last_seen_at = minutesAgo(5);
+      db.seed("device_sensors", [
+        {
+          id: "sen-2",
+          device_id: "dev-1",
+          key: "t2",
+          label: "Pipe probe",
+          kind: "temperature",
+          unit: "F",
+          visible: true,
+          offset_num: 0,
+        },
+      ]);
+      seedReadings([[5, 41]]);
+      db.seed("sensor_readings", [
+        {
+          sensor_id: "sen-2",
+          household_id: HOUSE,
+          value_num: 38,
+          value_bool: null,
+          value_text: null,
+          recorded_at: minutesAgo(200),
+        },
+      ]);
+      const { maybeSendRateAndOutageAlerts, fetchAlertSensorValues } = await import(
+        "./alertNotifications"
       );
-    };
+      const { getAlertSettingsForUser } = await import("./notify");
+      const { withHouseholdHold } = await import("./alertSnooze");
+      const { loadHouseholdAlertHold } = await import("./alertSnoozeTokens");
+      const { listHouseholdDevices } = await import("./devices");
+      const run = async () => {
+        const { devices } = await listHouseholdDevices(HOUSE);
+        await maybeSendRateAndOutageAlerts(
+          USER,
+          "owner@example.com",
+          devices,
+          // As collect-history does: the household's own snooze on top of the member's.
+          withHouseholdHold(
+            await getAlertSettingsForUser(USER),
+            await loadHouseholdAlertHold(HOUSE),
+          ),
+          HOUSE,
+          undefined,
+          "en",
+          undefined,
+          await fetchAlertSensorValues(HOUSE),
+        );
+      };
 
-    await run();
-    const outages = () => db.table("alert_events").filter((e) => e.kind === "outage");
-    expect(outages()).toHaveLength(1);
-    expect(JSON.stringify(outages()[0])).toContain(
-      "Garage probe is still reporting, but its Pipe probe reading has stopped",
-    );
-    expect(JSON.stringify(outages()[0])).not.toContain("its Garage reading");
+      await run();
+      const outages = () => db.table("alert_events").filter((e) => e.kind === "outage");
+      expect(outages()).toHaveLength(1);
+      expect(outages()[0].channels_sent).toEqual(["discord"]);
+      expect(JSON.stringify(outages()[0])).toContain(
+        "Garage probe is still reporting, but its Pipe probe reading has stopped",
+      );
+      expect(JSON.stringify(outages()[0])).not.toContain("its Garage reading");
 
-    // The next scheduled run (or a duplicate one) says nothing new.
-    await run();
-    expect(outages()).toHaveLength(1);
-  });
+      // The next scheduled run (or a duplicate one) says nothing new.
+      await run();
+      expect(outages()).toHaveLength(1);
+    },
+  );
 
   it("the watchdog does not expect alerts for demo readings", async () => {
     seedHousehold();

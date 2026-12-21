@@ -26,6 +26,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseEnvFile } from "./parseEnvFile.mjs";
+import { libpqEnv, nodePgConfig } from "./lib/pgConnection.mjs";
 import { restoreDumpPortably } from "./lib/restoreDump.mjs";
 
 const args = process.argv.slice(2);
@@ -62,35 +63,19 @@ if (from.hostname === to.hostname && from.pathname === to.pathname && from.port 
   process.exit(2);
 }
 
-/** libpq settings for pg_dump / pg_restore, so no URL appears in a process list. */
-const pgEnv = (url) => ({
-  ...process.env,
-  PGHOST: url.hostname,
-  PGPORT: url.port || "5432",
-  PGUSER: decodeURIComponent(url.username),
-  PGPASSWORD: decodeURIComponent(url.password),
-  PGDATABASE: decodeURIComponent(url.pathname.replace(/^\//, "")) || "postgres",
-  PGSSLMODE:
-    url.searchParams.get("sslmode") ||
-    (["localhost", "127.0.0.1"].includes(url.hostname) ? "disable" : "require"),
-});
-
 const { default: pg } = await import("pg");
-const connect = async (url) => {
-  const c = new pg.Client({
-    ...Object.fromEntries(Object.entries(pgEnv(url)).filter(([k]) => k.startsWith("PG"))),
-    host: url.hostname,
-    port: Number(url.port || 5432),
-    user: decodeURIComponent(url.username),
-    password: decodeURIComponent(url.password),
-    database: decodeURIComponent(url.pathname.replace(/^\//, "")) || "postgres",
-    ssl: pgEnv(url).PGSSLMODE === "disable" ? false : { rejectUnauthorized: false },
+const connect = async (url, name) => {
+  const c = new pg.Client(nodePgConfig(url));
+  await c.connect().catch((error) => {
+    throw new Error(`Could not connect to ${name}: ${error.message}`);
   });
-  await c.connect();
   return c;
 };
 
-const target = await connect(to);
+const target = await connect(to, toEnv).catch((error) => {
+  console.error(error.message);
+  process.exit(1);
+});
 const existing = (
   await target.query(
     "select count(*)::int n from information_schema.tables where table_schema = 'public'",
@@ -118,12 +103,12 @@ try {
       "--file",
       file,
     ],
-    { env: pgEnv(from), stdio: ["ignore", "inherit", "inherit"] },
+    { env: libpqEnv(from), stdio: ["ignore", "inherit", "inherit"] },
   );
   if (r.status !== 0) throw new Error(`pg_dump failed (exit ${r.status})`);
 
   console.log(`Restoring into ${toEnv}…`);
-  const restored = restoreDumpPortably(file, pgEnv(to), join(work, "copy.sql"));
+  const restored = restoreDumpPortably(file, libpqEnv(to), join(work, "copy.sql"));
   if (restored.removedVendorOptions) {
     console.log(
       `  (left out ${restored.removedVendorOptions} Layerbase-only column options, pg_attver)`,
@@ -143,7 +128,7 @@ try {
     end $$`);
 
   console.log("Comparing row counts…");
-  const source = await connect(from);
+  const source = await connect(from, fromEnv);
   const tables = (
     await source.query(
       "select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by 1",

@@ -6,17 +6,21 @@
  * scheduled off-site backup is .github/workflows/db-backup.yml.)
  *
  * Usage: pnpm db:backup [--env-file .env.production] [--out-dir backups] [--url-env NAME]
- * Reads DATABASE_URL_UNPOOLED from .env.production by default (the database's direct
- * connection string: pg_dump needs a direct session, not a pooler) and needs
+ * Reads PROD_READONLY_DATABASE_URL from .env.production by default (the read-only
+ * login's direct connection string: pg_dump needs a direct session, not a pooler;
+ * create it with pnpm db:readonly:setup) and needs
  * pg_dump 18+ on PATH (the database runs Postgres 18).
  *
  * Writes backups/probeharbor-<UTC time>.dump (pg_dump custom format,
  * compressed; restore with pg_restore). The connection string is passed to
- * pg_dump through libpq environment variables and never printed.
+ * pg_dump through libpq environment variables and never printed. The server's
+ * certificate is verified (scripts/lib/pgConnection.mjs).
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
+import { libpqEnv } from "./lib/pgConnection.mjs";
+import { READONLY_ENV, READONLY_MISSING } from "./lib/readonlyDb.mjs";
 import { parseEnvFile } from "./parseEnvFile.mjs";
 
 const args = process.argv.slice(2);
@@ -27,13 +31,15 @@ const argValue = (name, fallback) => {
 
 const envPath = resolve(argValue("--env-file", ".env.production"));
 const outDir = resolve(argValue("--out-dir", "backups"));
-const urlEnv = argValue("--url-env", "DATABASE_URL_UNPOOLED");
+const urlEnv = argValue("--url-env", READONLY_ENV);
 
 const env = existsSync(envPath) ? parseEnvFile(readFileSync(envPath, "utf8")) : {};
 const raw = (process.env[urlEnv] ?? env[urlEnv] ?? "").trim();
 if (!raw) {
   console.error(
-    `${urlEnv} is not set in ${envPath}. Copy the database's direct (unpooled) connection string into .env.production (docs/guide/deploy.md, Backups).`,
+    urlEnv === READONLY_ENV
+      ? READONLY_MISSING
+      : `${urlEnv} is not set in ${envPath}. Copy the database's direct (unpooled) connection string into .env.production (docs/guide/deploy.md, Backups).`,
   );
   process.exit(1);
 }
@@ -85,15 +91,7 @@ mkdirSync(outDir, { recursive: true, mode: 0o700 });
 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+$/, "Z");
 const file = resolve(outDir, `probeharbor-${stamp}.dump`);
 
-const pgEnv = {
-  ...process.env,
-  PGHOST: url.hostname,
-  PGPORT: url.port || "5432",
-  PGUSER: decodeURIComponent(url.username),
-  PGPASSWORD: decodeURIComponent(url.password),
-  PGDATABASE: decodeURIComponent(url.pathname.replace(/^\//, "")) || "postgres",
-  PGSSLMODE: url.searchParams.get("sslmode") || "require",
-};
+const pgEnv = libpqEnv(url);
 
 console.log(`Backing up ${url.hostname} (${version.stdout.trim()}) → ${file}`);
 const dump = spawnSync(

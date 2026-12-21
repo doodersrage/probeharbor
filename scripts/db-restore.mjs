@@ -13,6 +13,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseEnvFile } from "./parseEnvFile.mjs";
+import { libpqEnv, nodePgConfig } from "./lib/pgConnection.mjs";
 import { restoreDumpPortably } from "./lib/restoreDump.mjs";
 
 const args = process.argv.slice(2);
@@ -35,27 +36,16 @@ try {
   console.error(`${toEnv} is not set to a postgres:// URL.`);
   process.exit(2);
 }
-const local = ["localhost", "127.0.0.1"].includes(url.hostname);
-const pgEnv = {
-  ...process.env,
-  PGHOST: url.hostname,
-  PGPORT: url.port || "5432",
-  PGUSER: decodeURIComponent(url.username),
-  PGPASSWORD: decodeURIComponent(url.password),
-  PGDATABASE: decodeURIComponent(url.pathname.replace(/^\//, "")) || "postgres",
-  PGSSLMODE: url.searchParams.get("sslmode") || (local ? "disable" : "require"),
-};
+const pgEnv = libpqEnv(url);
 
 const { default: pg } = await import("pg");
-const client = new pg.Client({
-  host: pgEnv.PGHOST,
-  port: Number(pgEnv.PGPORT),
-  user: pgEnv.PGUSER,
-  password: pgEnv.PGPASSWORD,
-  database: pgEnv.PGDATABASE,
-  ssl: pgEnv.PGSSLMODE === "disable" ? false : { rejectUnauthorized: false },
-});
-await client.connect();
+const client = new pg.Client(nodePgConfig(url));
+try {
+  await client.connect();
+} catch (error) {
+  console.error(`Could not connect to ${toEnv}: ${error.message}`);
+  process.exit(1);
+}
 const existing = (
   await client.query(
     "select count(*)::int n from information_schema.tables where table_schema = 'public'",
