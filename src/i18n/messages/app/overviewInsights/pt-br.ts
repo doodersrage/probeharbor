@@ -218,9 +218,15 @@ const ptBr: OverviewInsightsMessages = {
     annotation: {
       house: "Termostato da casa: {temp}°F",
       setTo: "ajustado para {temp}°F",
-      heating: "aquecendo",
-      cooling: "resfriando",
-      notHeating: "sem aquecer",
+      inMode: {
+        heat: "no modo aquecer",
+        cool: "no modo resfriar",
+        off: "desligado",
+        heatcool: "no modo aquecer/resfriar",
+        auto: "no modo automático",
+        auxheatonly: "no modo aquecimento auxiliar",
+        eco: "no modo eco",
+      },
       sentence:
         "{parts}. Este alerta vem de um espaço sem climatização, que normalmente fica mais frio.",
       separator: ", ",

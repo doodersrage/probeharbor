@@ -224,9 +224,16 @@ const en = {
     annotation: {
       house: "House thermostat: {temp}°F",
       setTo: "set to {temp}°F",
-      heating: "actively heating",
-      cooling: "actively cooling",
-      notHeating: "not actively heating",
+      /** By lowercase provider mode. Mode only: never say the furnace or AC is running. */
+      inMode: {
+        heat: "in heat mode",
+        cool: "in cool mode",
+        off: "turned off",
+        heatcool: "in heat/cool mode",
+        auto: "in auto mode",
+        auxheatonly: "in auxiliary heat mode",
+        eco: "in eco mode",
+      },
       sentence:
         "{parts} -- this alert is from an unconditioned space and is expected to run colder.",
       separator: ", ",

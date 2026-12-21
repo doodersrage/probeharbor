@@ -363,10 +363,12 @@ export function formatThermostatMetricDetail(
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
+/** Set to a heating mode. Says nothing about whether the furnace is running. */
 export function isThermostatHeating(mode: string | null): boolean {
   return mode ? HEATING_MODES.has(mode) : false;
 }
 
+/** Set to a cooling mode. Says nothing about whether the AC is running. */
 export function isThermostatCooling(mode: string | null): boolean {
   return mode ? COOLING_MODES.has(mode) : false;
 }
@@ -383,19 +385,15 @@ export function buildThermostatAnnotation(
 ): string | null {
   if (!snapshot || snapshot.ambientTempF == null) return null;
   const t = thermostatText(locale).annotation;
-  const isHeating = snapshot.hvacMode ? HEATING_MODES.has(snapshot.hvacMode) : false;
-  const isCooling = snapshot.hvacMode ? COOLING_MODES.has(snapshot.hvacMode) : false;
   const parts = [fmt(t.house, { temp: wholeDegrees(snapshot.ambientTempF, locale) })];
   if (snapshot.heatSetpointF != null) {
     parts.push(fmt(t.setTo, { temp: wholeDegrees(snapshot.heatSetpointF, locale) }));
   }
-  if (isHeating) {
-    parts.push(t.heating);
-  } else if (isCooling) {
-    parts.push(t.cooling);
-  } else {
-    parts.push(t.notHeating);
-  }
+  // The mode is a setting, not proof the furnace or AC is running (issue #14).
+  // An unknown or missing mode is left out.
+  const inMode: Record<string, string> = t.inMode;
+  const mode = snapshot.hvacMode ? inMode[snapshot.hvacMode.toLowerCase()] : undefined;
+  if (mode) parts.push(mode);
   return fmt(t.sentence, { parts: parts.join(t.separator) });
 }
 

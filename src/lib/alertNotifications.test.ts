@@ -144,7 +144,7 @@ describe("sendThresholdAlertsIfNeeded context block", () => {
 
   it("appends context to the alert body when provided", async () => {
     mockBuildFreezeAlertContext.mockResolvedValue(
-      "House thermostat: 68°F, set to 70°F, actively heating -- this alert is from an unconditioned space and is expected to run colder.",
+      "House thermostat: 68°F, set to 70°F, in heat mode -- this alert is from an unconditioned space and is expected to run colder.",
     );
     const { sendThresholdAlertsIfNeeded } = await import("./alertNotifications");
     await sendThresholdAlertsIfNeeded(

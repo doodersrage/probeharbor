@@ -220,9 +220,15 @@ const fr: OverviewInsightsMessages = {
     annotation: {
       house: "Thermostat de la maison : {temp}°F",
       setTo: "consigne {temp}°F",
-      heating: "chauffe en ce moment",
-      cooling: "refroidit en ce moment",
-      notHeating: "ne chauffe pas",
+      inMode: {
+        heat: "en mode chauffage",
+        cool: "en mode climatisation",
+        off: "éteint",
+        heatcool: "en mode chauffage/climatisation",
+        auto: "en mode auto",
+        auxheatonly: "en mode chauffage d’appoint",
+        eco: "en mode éco",
+      },
       sentence:
         "{parts}. Cette alerte provient d’un espace non chauffé, qui est normalement plus froid.",
       separator: ", ",

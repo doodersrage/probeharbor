@@ -219,9 +219,15 @@ const es: OverviewInsightsMessages = {
     annotation: {
       house: "Termostato de la casa: {temp}°F",
       setTo: "consigna {temp}°F",
-      heating: "calentando",
-      cooling: "enfriando",
-      notHeating: "sin calentar",
+      inMode: {
+        heat: "en modo calefacción",
+        cool: "en modo refrigeración",
+        off: "apagado",
+        heatcool: "en modo calefacción/refrigeración",
+        auto: "en modo automático",
+        auxheatonly: "en modo calefacción auxiliar",
+        eco: "en modo eco",
+      },
       sentence:
         "{parts}. Esta alerta viene de un espacio sin climatizar, donde es normal que haga más frío.",
       separator: ", ",

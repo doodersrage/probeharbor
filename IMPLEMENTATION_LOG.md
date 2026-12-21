@@ -6652,3 +6652,15 @@ section of any other public page now open at the top. The notice still
 accepts the query flag (browsers cache 301s). Checks: `pnpm test` (3831
 passed), typecheck, lint, build; `e2e/rename-notice.spec.ts` (5, two through
 a real 301) and the 5 demo widget tests in system Chromium.
+
+## Thermostat text states the mode, not running equipment (2026-12-21, issue #14)
+
+Only the thermostat's **mode** is read, but freeze alerts said "actively
+heating" / "not actively heating", and two dashboard insights said "Furnace
+is on" and "AC is running". A house with a failed furnace got the same text.
+Freeze alerts now say "in heat mode", "turned off" and so on; a missing or
+unknown mode is left out. The insights say the thermostat is in a heating or
+cooling mode. All five languages. When alerts and insights appear is
+unchanged. **Not done:** reading the real running state (Nest
+`ThermostatHvac.status`, ecobee `equipmentStatus`), parked in #14. Tests use
+fixed snapshots; not checked against a real Nest or ecobee account.

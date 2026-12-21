@@ -248,39 +248,38 @@ describe("buildThermostatAnnotation", () => {
     expect(buildThermostatAnnotation(null)).toBeNull();
   });
 
-  it("describes an actively-heating thermostat", async () => {
+  it.each([
+    ["HEAT", "in heat mode"],
+    ["heat", "in heat mode"],
+    ["HEATCOOL", "in heat/cool mode"],
+    ["COOL", "in cool mode"],
+    ["cool", "in cool mode"],
+    ["OFF", "turned off"],
+    ["auto", "in auto mode"],
+    ["auxHeatOnly", "in auxiliary heat mode"],
+  ])("states mode %s as a setting, not as running equipment (#14)", async (hvacMode, phrase) => {
     const { buildThermostatAnnotation } = await import("./thermostatCorrelation");
     const text = buildThermostatAnnotation({
-      provider: "ecobee",
-      ambientTempF: 68,
+      provider: "nest",
+      ambientTempF: 48,
       heatSetpointF: 70,
-      hvacMode: "heat",
+      hvacMode,
     });
-    expect(text).toContain("68°F");
-    expect(text).toContain("set to 70°F");
-    expect(text).toContain("actively heating");
-    expect(text).not.toContain("not actively heating");
+    expect(text).toContain(`House thermostat: 48°F, set to 70°F, ${phrase} --`);
+    expect(text).not.toMatch(/actively|heating|cooling|running/);
   });
 
-  it("describes a thermostat that isn't heating", async () => {
-    const { buildThermostatAnnotation } = await import("./thermostatCorrelation");
-    const text = buildThermostatAnnotation({
-      provider: "nest",
-      ambientTempF: 65,
-      heatSetpointF: null,
-      hvacMode: "OFF",
-    });
-    expect(text).toContain("not actively heating");
-  });
-
-  it("describes a thermostat that is cooling", async () => {
-    const { buildThermostatAnnotation } = await import("./thermostatCorrelation");
-    const text = buildThermostatAnnotation({
-      provider: "nest",
-      ambientTempF: 79,
-      heatSetpointF: 80,
-      hvacMode: "COOL",
-    });
-    expect(text).toContain("actively cooling");
-  });
+  it.each([null, "SOMETHING_NEW"])(
+    "leaves out a missing or unknown mode (%s)",
+    async (hvacMode) => {
+      const { buildThermostatAnnotation } = await import("./thermostatCorrelation");
+      const text = buildThermostatAnnotation({
+        provider: "nest",
+        ambientTempF: 65,
+        heatSetpointF: null,
+        hvacMode,
+      });
+      expect(text).toMatch(/^House thermostat: 65°F -- /);
+    },
+  );
 });
