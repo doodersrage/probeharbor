@@ -89,7 +89,7 @@ export default {
     hardware: "ESP32-S3-CAM avec 16 Mo de flash, 8 Mo de PSRAM et une caméra OV3660",
     path: "Compiler le firmware avec PlatformIO",
     notes:
-      "Nécessite l’offre Pro. Affiche la vidéo en direct sur votre réseau domestique, protégée par un mot de passe que vous choisissez. Pas d’enregistrement, de détection de mouvement ni d’accès hors de chez vous. La vue en direct a été testée sur une carte FORIOT ; les capteurs sur cette carte ne sont pas encore testés sur du matériel. Les étapes sont dans firmware/README.md, dans notre dépôt GitHub.",
+      "Nécessite l’offre Pro. Affiche la vidéo en direct sur votre réseau domestique, protégée par un mot de passe que vous choisissez. Vous pouvez aussi prendre une photo depuis votre tableau de bord, jusqu’à 50 par jour, conservées 30 jours. Pas d’enregistrement vidéo ni de détection de mouvement, et la vue en direct ne fonctionne pas hors de chez vous. La vue en direct a été testée sur une carte FORIOT ; les capteurs sur cette carte ne sont pas encore testés sur du matériel. Les étapes sont dans firmware/README.md, dans notre dépôt GitHub.",
     links: [{ label: "Offres" }],
   },
   "home-assistant": {

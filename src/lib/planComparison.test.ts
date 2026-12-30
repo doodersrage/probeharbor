@@ -81,7 +81,7 @@ describe("planComparison", () => {
   it("lists the camera as Pro-and-above and experimental", () => {
     const camera = PLAN_FEATURE_ROWS.find((row) => row.id === "camera");
     expect(camera).toMatchObject({ free: "—", member: "—", pro: "Yes", portfolio: "Yes" });
-    expect(camera?.label).toMatch(/home network.*experimental/);
+    expect(camera?.label).toMatch(/home network.*pictures on request.*experimental/);
   });
 
   it("lists claims pack as Pro-and-above", () => {
