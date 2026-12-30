@@ -196,6 +196,34 @@ const fr: DeviceDetailMessages = {
     rejected: ", {count} refusés",
     end: ".",
   },
+  camera: {
+    title: "Caméra",
+    take: "Prendre une photo",
+    waiting: "En attente de la caméra…",
+    waitingHint:
+      "La caméra se connecte environ une fois par minute : cela peut prendre une minute environ.",
+    arrived: "Nouvelle photo reçue.",
+    noAnswer:
+      "La caméra n’a pas envoyé de photo. Vérifiez qu’elle est alimentée et connectée au Wi-Fi, puis réessayez.",
+    limit:
+      "Cette caméra a atteint la limite du jour de {count} photos. Elle est remise à zéro à minuit UTC.",
+    failed: "Impossible de demander une photo. Réessayez.",
+    none: "Aucune photo pour l’instant.",
+    latest: "Dernière photo, prise le {time}. Pas en direct.",
+    older: "Photo précédente, prise le {time}.",
+    alt: "Photo de cette caméra, prise le {time}",
+    loadError: "Impossible de charger cette photo.",
+    earlier: "Photos précédentes",
+    delete: "Supprimer la photo",
+    deleteConfirm: "Supprimer cette photo ? Cette action est irréversible.",
+    deleted: "Photo supprimée.",
+    deleteFailed: "Impossible de supprimer la photo. Réessayez.",
+    late: "La caméra s’est connectée pour la dernière fois le {time}. Elle est peut-être éteinte ou hors ligne.",
+    needsPro: "Prendre des photos nécessite l’offre Pro.",
+    plans: "Voir les offres",
+    privacy:
+      "Seuls les propriétaires, membres et observateurs de ce foyer peuvent voir ces photos. Elles sont supprimées après 30 jours.",
+  },
   maintenance: {
     title: "Maintenance",
     downloadDiagnostics: "Télécharger le diagnostic",

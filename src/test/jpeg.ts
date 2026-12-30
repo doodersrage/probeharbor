@@ -1,0 +1,12 @@
+/** The smallest thing with a JPEG's structure: start, header, size, data, end. */
+export function testJpeg(width: number, height: number, dataBytes = 100): Uint8Array {
+  const u16 = (n: number) => [n >> 8, n & 0xff];
+  return new Uint8Array([
+    ...[0xff, 0xd8],
+    ...[0xff, 0xe0, 0x00, 0x11, ...new Array(15).fill(0)],
+    ...[0xff, 0xc0, 0x00, 0x0b, 0x08, ...u16(height), ...u16(width), 0x01, 0x01, 0x11, 0x00],
+    ...[0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00],
+    ...new Array(dataBytes).fill(0x55),
+    ...[0xff, 0xd9],
+  ]);
+}

@@ -18,8 +18,8 @@ are set after flashing.
 
 `esp32s3cam` is a separate image for ESP32-S3-CAM boards with 16 MB flash,
 8 MB PSRAM and an OV3660 or OV2640 (sold by FORIOT and others). **Live
-page tested on one FORIOT board (2026-12-30); sensors, the plan check and
-updates not yet (HARDWARE-TESTS.md test 18). Not on `/flash`.** Don't
+page, plan check and taking a still tested on one FORIOT board (2026-12-30);
+sending a still, sensors and updates not yet (HARDWARE-TESTS.md test 18). Not on `/flash`.** Don't
 use the plain ESP32-S3 image for the camera: it has no camera support and its
 sensor pins are the camera's.
 
@@ -28,8 +28,9 @@ sensor pins are the camera's.
 | Sensor pins | DS18B20 / DHT 21 · I²C 41/42 · leak 14 · door 47 · battery 1. Check them against the labels on the board |
 | Live page | `http://<address>:8080/`, user name `camera`, on the local network only. The probe prints the address (`TT camera: http://…`) |
 | Password | 8 to 63 characters, on the setup page or as `TTCAM<TAB>password` over USB; `TTCAM<TAB>off` removes it. No password, no page. Holding BOOT erases it |
-| Plan | Pro and above. The probe asks `GET /api/camera/access` after boot and every 10 minutes; offline, the last answer holds for 24 hours |
-| Limits | 640×480, up to 10 frames a second, one viewer, 10 minutes at a time. Nothing is recorded or uploaded |
+| Plan | Pro and above. The probe asks `GET /api/camera/access` after boot and every minute; offline, the last answer holds for 24 hours |
+| Limits | 640×480, up to 10 frames a second, one viewer, 10 minutes at a time. The video is never recorded or uploaded |
+| Stills | Only when someone presses "Take a picture" on the device's page: the check above then returns `capture`, a one-time request id, and the probe sends one 1024×768 JPEG (640×480 while someone is watching) to `POST /api/camera/still`, always over a verified connection. Works without a camera password |
 
 The password itself isn't sent (HTTP Digest), but the video isn't encrypted:
 people on the same network could read it. Don't forward the port to the

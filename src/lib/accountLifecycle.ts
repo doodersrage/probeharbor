@@ -3,6 +3,7 @@ import { createStripeClient, isActiveSubscriptionStatus } from "./stripe";
 import { getUserSubscription } from "./stripeSubscriptions";
 import { notifyOps } from "./opsNotify";
 import { isChartShareKey } from "./chartShareKeys";
+import { householdStillPrefix } from "./cameraStills";
 
 // Deleting the account must not leave a live subscription billing someone who
 // can no longer sign in to cancel it themselves. Cancel first; if Stripe is
@@ -57,7 +58,7 @@ export async function deleteR2Prefix(bucket: R2Bucket, prefix: string): Promise<
 
 /**
  * Files outside the database: cold-storage history archives of households
- * being deleted, and the user's shared chart images. Best-effort, so a storage
+ * being deleted, their camera pictures, and the user's shared chart images. Best-effort, so a storage
  * hiccup never blocks deleting the account.
  */
 async function deleteStoredFilesForAccount(
@@ -67,6 +68,15 @@ async function deleteStoredFilesForAccount(
 ): Promise<void> {
   const bucket = await historyArchiveBucket();
   if (!bucket) return;
+  // On its own and first: pictures of someone's home must not be left behind
+  // because an archive couldn't be deleted.
+  for (const householdId of deletedHouseholdIds) {
+    try {
+      await deleteR2Prefix(bucket, householdStillPrefix(householdId));
+    } catch (error) {
+      console.error(`Account deletion: camera pictures of ${householdId} not deleted:`, error);
+    }
+  }
   try {
     for (const householdId of deletedHouseholdIds) {
       await deleteR2Prefix(bucket, `archives/${householdId}/`);

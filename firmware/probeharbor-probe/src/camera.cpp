@@ -5,10 +5,12 @@
  * sent). The page is off until there is a password AND the server has said
  * the plan includes the camera (main.cpp, cameraAccessTick).
  *
- * The sensor only runs while someone is watching. One viewer at a time, and a
- * stream ends after STREAM_MAX_MS so a forgotten tab doesn't run it all day.
- * Nothing is recorded or uploaded. Traffic is plain HTTP: the video can be
- * read by others on the same network, so don't forward the port.
+ * The sensor only runs while someone is watching, or for a moment to take a
+ * still that was asked for from the dashboard (cameraTakeStill). One viewer
+ * at a time, and a stream ends after STREAM_MAX_MS so a forgotten tab doesn't
+ * run it all day. The live video is never recorded or uploaded. The page is
+ * plain HTTP: the video can be read by others on the same network, so don't
+ * forward the port.
  */
 #include "camera.h"
 
@@ -39,6 +41,15 @@ static volatile bool havePassword = false;
 static volatile bool enabled = false;
 static volatile uint32_t passwordChanges = 0;
 
+// One still at a time, handed from the camera task to cameraTakeStill().
+static SemaphoreHandle_t stillLock = nullptr;
+static SemaphoreHandle_t stillDone = nullptr;
+static bool stillWanted = false;
+static uint8_t* stillData = nullptr;
+static size_t stillLength = 0;
+// Pictures thrown away first, while the sensor finds its brightness.
+static const uint8_t STILL_WARMUP_FRAMES = 15;
+
 static const char PAGE[] PROGMEM =
     "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">"
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
@@ -48,12 +59,12 @@ static const char PAGE[] PROGMEM =
     "<h1>ProbeHarbor camera</h1>"
     "<img src=\"/stream\" alt=\"Live view from this camera\" "
     "onerror=\"document.getElementById('s').textContent='No video. The camera may be starting or not responding.'\">"
-    "<p id=\"s\" role=\"status\">Live. Nothing is recorded.</p>"
+    "<p id=\"s\" role=\"status\">Live. This video isn't recorded.</p>"
     "<p>One viewer at a time. Video stops after 10 minutes.</p>"
     "<button onclick=\"location.reload()\">Restart video</button></html>";
 
 /** Pin map: Espressif's CAMERA_MODEL_ESP32S3_EYE (see platformio.ini). */
-static bool sensorStart() {
+static bool sensorStart(framesize_t size) {
   if (!psramFound()) {
     logTo->println("TT camera problem: no PSRAM found, so there's no room for pictures");
     return false;
@@ -79,7 +90,7 @@ static bool sensorStart() {
   c.ledc_timer = LEDC_TIMER_0;
   c.ledc_channel = LEDC_CHANNEL_0;
   c.pixel_format = PIXFORMAT_JPEG;
-  c.frame_size = FRAMESIZE_VGA;
+  c.frame_size = size;
   c.jpeg_quality = 12;
   c.fb_count = 2;
   c.fb_location = CAMERA_FB_IN_PSRAM;
@@ -106,6 +117,45 @@ static bool signedIn() {
   return false;
 }
 
+static bool stillPending() {
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  const bool wanted = stillWanted;
+  xSemaphoreGive(stillLock);
+  return wanted;
+}
+
+/** Answer the waiting request: a copy of `fb`, or nothing (the camera failed). */
+static void answerStill(const camera_fb_t* fb) {
+  uint8_t* copy = fb != nullptr ? (uint8_t*)ps_malloc(fb->len) : nullptr;
+  if (copy != nullptr) memcpy(copy, fb->buf, fb->len);
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  if (stillWanted) {
+    stillWanted = false;
+    stillData = copy;
+    stillLength = copy != nullptr ? fb->len : 0;
+    copy = nullptr;
+    xSemaphoreGive(stillDone);
+  }
+  xSemaphoreGive(stillLock);
+  free(copy);  // given up waiting in the meantime
+}
+
+/** Nobody is watching: start the camera just for this. */
+static void takeStill() {
+  camera_fb_t* fb = nullptr;
+  const bool started = sensorStart(FRAMESIZE_XGA);
+  if (started) {
+    for (uint8_t i = 0; i <= STILL_WARMUP_FRAMES; i++) {
+      if (fb != nullptr) esp_camera_fb_return(fb);
+      fb = esp_camera_fb_get();
+      if (fb == nullptr) break;
+    }
+  }
+  answerStill(fb);
+  if (fb != nullptr) esp_camera_fb_return(fb);
+  if (started) esp_camera_deinit();
+}
+
 static void handlePage() {
   if (!signedIn()) return;
   server.sendHeader("Cache-Control", "no-store");
@@ -115,7 +165,7 @@ static void handlePage() {
 
 static void handleStream() {
   if (!signedIn()) return;
-  if (!sensorStart()) {
+  if (!sensorStart(FRAMESIZE_VGA)) {
     server.send(503, "text/plain", "The camera didn't start.");
     return;
   }
@@ -138,6 +188,7 @@ static void handleStream() {
       logTo->println("TT camera problem: no picture from the camera");
       break;
     }
+    if (stillPending()) answerStill(fb);
     char head[80];
     int n = snprintf(head, sizeof(head), "--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n",
                      (unsigned)fb->len);
@@ -168,6 +219,7 @@ static void cameraTask(void*) {
       up = false;
       logTo->println("TT camera: page off");
     }
+    if (stillPending()) takeStill();
     if (up) {
       // WiFiClient::connected() (core 2.0.17) trusts errno even when nothing
       // set it. Left at ECONNRESET by a viewer who closed the page, it dropped
@@ -182,6 +234,8 @@ static void cameraTask(void*) {
 void cameraBegin(Print& log) {
   logTo = &log;
   passwordLock = xSemaphoreCreateMutex();
+  stillLock = xSemaphoreCreateMutex();
+  stillDone = xSemaphoreCreateBinary();
   server.on("/", HTTP_GET, handlePage);
   server.on("/stream", HTTP_GET, handleStream);
   // Core 0: loop() (readings, uploads, updates) runs on core 1.
@@ -202,12 +256,55 @@ bool cameraSetPassword(const String& next) {
 
 void cameraSetEnabled(bool next) { enabled = next; }
 
+bool cameraHasPassword() { return havePassword; }
+
+bool cameraTakeStill(uint8_t** data, size_t* length, unsigned long timeoutMs) {
+  xSemaphoreTake(stillDone, 0);
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  stillWanted = true;
+  xSemaphoreGive(stillLock);
+  xSemaphoreTake(stillDone, pdMS_TO_TICKS(timeoutMs));
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  stillWanted = false;  // timed out: a late answer is thrown away
+  *data = stillData;
+  *length = stillLength;
+  stillData = nullptr;
+  stillLength = 0;
+  xSemaphoreGive(stillLock);
+  return *data != nullptr;
+}
+
 #ifdef PROBE_TEST_HOOKS
 #include <mbedtls/base64.h>
 
+static void printPicture(const uint8_t* data, size_t length) {
+  for (size_t at = 0; at < length; at += 57) {
+    unsigned char line[80];
+    size_t n = 0;
+    mbedtls_base64_encode(line, sizeof(line), &n, data + at, length - at < 57 ? length - at : 57);
+    logTo->printf("TJ %s\n", (const char*)line);
+    delay(2);
+  }
+  logTo->println("TT test: picture end");
+}
+
+void cameraStillTest() {
+  for (int i = 1; i <= 5; i++) {
+    uint8_t* data = nullptr;
+    size_t length = 0;
+    const unsigned long started = millis();
+    const bool ok = cameraTakeStill(&data, &length, 15000);
+    logTo->printf("TT test: still %d %s, %u bytes, %lu ms, free heap %u, free PSRAM %u\n", i, ok ? "taken" : "FAILED",
+                  (unsigned)length, millis() - started, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
+    if (ok && i == 5) printPicture(data, length);
+    free(data);
+    delay(500);
+  }
+}
+
 void cameraSelfTest() {
   logTo->printf("TT test: PSRAM %u bytes, free heap %u\n", (unsigned)ESP.getPsramSize(), (unsigned)ESP.getFreeHeap());
-  if (!sensorStart()) return;
+  if (!sensorStart(FRAMESIZE_VGA)) return;
   sensor_t* s = esp_camera_sensor_get();
   logTo->printf("TT test: sensor id 0x%x, free heap %u\n", (unsigned)s->id.PID, (unsigned)ESP.getFreeHeap());
   // Do the sync lines move? Counts level changes over half a second.
@@ -247,14 +344,7 @@ void cameraSelfTest() {
                 (unsigned)(got ? bytes / got : 0));
   if (fb != nullptr) {
     logTo->printf("TT test: picture %ux%u %u bytes\n", (unsigned)fb->width, (unsigned)fb->height, (unsigned)fb->len);
-    for (size_t at = 0; at < fb->len; at += 57) {
-      unsigned char line[80];
-      size_t n = 0;
-      mbedtls_base64_encode(line, sizeof(line), &n, fb->buf + at, fb->len - at < 57 ? fb->len - at : 57);
-      logTo->printf("TJ %s\n", (const char*)line);
-      delay(2);
-    }
-    logTo->println("TT test: picture end");
+    printPicture(fb->buf, fb->len);
     esp_camera_fb_return(fb);
   }
   esp_camera_deinit();

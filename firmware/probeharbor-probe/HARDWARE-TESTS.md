@@ -619,8 +619,13 @@ code the server rejected looked like success to the owner). Not yet fixed.
   second quick reload was dropped (stale `errno` in the core's
   `WiFiClient::connected()`).
 
-Not run: 2 (setup page; Wi-Fi was already saved on the board), 3 and 9 (plan
-check, needs the server side deployed and a device key), 5 with readings
+- Step 3, later that day with the owner's key and the normal build: `included
+  in this plan`, `server certificate verified`, `post 200 probes=1`. The owner
+  signed in with their own password and saw video.
+- Taking a still (`TTTEST<TAB>still`, step 2 firmware): 5 of 5, 1024x768,
+  about 25 KB and 1.2 s each, no heap or PSRAM lost; the last checked by eye.
+
+Not run: 2 (setup page; not known whether the owner used it), 9, 5 with readings
 posting and the full 10 minutes, 7, 10, 11, and the board's other USB port.
 
 Use a test build, which can open the page before the server side is deployed.
@@ -652,6 +657,19 @@ pio device monitor
 10. Each sensor on its new pin: data 21, I2C 41/42, leak 14, door 47, battery 1.
 11. Before the first release: an over-the-air update on a board with no
     sensors must be confirmed (`TT ota: … confirmed`), not rolled back.
+
+### Stills (needs migration 0009 and the server side deployed)
+
+**Not run yet.** Normal build, Pro account, the device's page open.
+
+1. Press **Take a picture**. Within about a minute: `TT camera: picture sent
+   (… bytes)`, and the page shows it with the right time.
+2. Press it again while someone watches the live page: a 640x480 picture
+   arrives and the video carries on.
+3. Unplug the board and press it: after 10 minutes the page says the camera
+   didn't send one. Plug it in again: no late picture.
+4. Leave it posting for an hour with a few pictures taken: no `TT boot` or
+   crash lines, readings on time.
 
 ## ESP32-C3 SuperMini (Teyleten Robot, native USB only): 2026-11-14
 
@@ -734,4 +752,3 @@ few seconds, normal). Flashed the released 1.5.0 with esptool.
 - A mistyped key in the portal: `post 401`, `TT key rejected…`, readings
   kept (`buffered=4`); after setting it again they went with the next post
   (`"readings":12`).
-

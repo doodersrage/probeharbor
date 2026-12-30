@@ -167,13 +167,15 @@ decision with its test and hardware evidence) is
    invocation too slow.
 5. **Battery sleep mode** in the firmware (1.5).
 
-6. **Camera board** (log: "Camera board, step 1"). Each step is its own
+6. **Camera board** (log: "Camera board, step 1" and "step 2"). Each step is its own
    change, and starts after the one before works on hardware:
    1. Board image, own update channel, live page on the local network, Pro
-      check. Built 2026-12-30; live page works on a FORIOT board, **sensors,
-      plan check and updates not tested on it** (`HARDWARE-TESTS.md` test
+      check. Built 2026-12-30; live page and plan check work on a FORIOT board, **sensors
+      and updates not tested on it** (`HARDWARE-TESTS.md` test
       18). Not published.
-   2. Stills: upload endpoint with size and daily caps, private R2 storage
+   2. **Built 2026-12-30 on `feat/camera-stills`, not deployed:** needs
+      migration `0009` applied first, then a button-to-page test on the board.
+      Stills: upload endpoint with size and daily caps, private R2 storage
       per household, viewing only when signed in to that household, 30-day
       expiry, deleted with the account, never in share links. Needs a
       migration, five languages, a privacy note, and the plan comparison.

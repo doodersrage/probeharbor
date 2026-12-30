@@ -1,0 +1,220 @@
+import { useEffect, useState } from "preact/hooks";
+import { fmt } from "../i18n/format";
+import type { DeviceDetailMessages } from "../i18n/messages/app/deviceDetail";
+import type { CameraStatus } from "../lib/db/camera";
+
+const POLL_MS = 5_000;
+/** The camera checks in once a minute; after three missed checks, say so. */
+const LATE_MS = 3.5 * 60_000;
+
+interface Props {
+  deviceId: string;
+  initial: CameraStatus;
+  /** Owners and members. Taking pictures also needs the plan; deleting doesn't. */
+  canControl: boolean;
+  hasPlan: boolean;
+  dailyLimit: number;
+  text: DeviceDetailMessages["camera"];
+  locale?: string;
+}
+
+/** The latest pictures from a camera board, and a button to ask for one. */
+export default function CameraCard(props: Props) {
+  const { deviceId, canControl, hasPlan, dailyLimit, text, locale } = props;
+  const [status, setStatus] = useState(props.initial);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  /** Newest picture when one was asked for: a different newest one is the answer. */
+  const [before, setBefore] = useState<string | null | undefined>(
+    props.initial.waiting ? (props.initial.stills[0]?.id ?? null) : undefined,
+  );
+  const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null);
+  const [broken, setBroken] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  const when = (iso: string) =>
+    new Date(iso).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
+  const latest = status.stills[0] ?? null;
+  const shown = status.stills.find((s) => s.id === selected) ?? latest;
+  const late = now - Date.parse(status.lastCheckAt) > LATE_MS;
+
+  async function refresh(): Promise<CameraStatus | null> {
+    try {
+      const response = await fetch(
+        `/api/camera/capture?device_id=${encodeURIComponent(deviceId)}`,
+        { credentials: "same-origin" },
+      );
+      if (!response.ok) return null;
+      const next = (await response.json()) as CameraStatus;
+      setStatus(next);
+      setNow(Date.now());
+      return next;
+    } catch {
+      return null; // offline for a moment: the next tick tries again
+    }
+  }
+
+  // While a picture is on its way, look for it every 5 s.
+  useEffect(() => {
+    if (before === undefined) return;
+    let stopped = false;
+    // The request is used up a moment before its picture is saved, so one
+    // look without either proves nothing.
+    let misses = 0;
+    const timer = setInterval(async () => {
+      if (document.visibilityState !== "visible") return;
+      const next = await refresh();
+      if (stopped || !next) return;
+      const newest = next.stills[0]?.id ?? null;
+      if (newest && newest !== before) {
+        setSelected(null);
+        setBefore(undefined);
+        setMessage({ text: text.arrived, bad: false });
+      } else if (next.waiting) {
+        misses = 0;
+      } else if (++misses >= 3) {
+        setBefore(undefined);
+        setMessage({ text: text.noAnswer, bad: true });
+      }
+    }, POLL_MS);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [before]);
+
+  async function take() {
+    setAsking(true);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/camera/capture", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ device_id: deviceId }),
+      });
+      if (response.ok) setBefore(latest?.id ?? null);
+      else {
+        const limited =
+          response.status === 429 &&
+          ((await response.json().catch(() => ({}))) as { error?: string }).error === "limit";
+        setMessage({
+          text: limited ? fmt(text.limit, { count: String(dailyLimit) }) : text.failed,
+          bad: true,
+        });
+      }
+    } catch {
+      setMessage({ text: text.failed, bad: true });
+    } finally {
+      setAsking(false);
+    }
+  }
+
+  async function remove(id: string) {
+    if (!window.confirm(text.deleteConfirm)) return;
+    try {
+      const response = await fetch(`/api/camera/stills/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      // 404: someone else deleted it already.
+      if (!response.ok && response.status !== 404) throw new Error("not deleted");
+      setStatus((s) => ({ ...s, stills: s.stills.filter((still) => still.id !== id) }));
+      setSelected(null);
+      setMessage({ text: text.deleted, bad: false });
+      void refresh();
+    } catch {
+      setMessage({ text: text.deleteFailed, bad: true });
+    }
+  }
+
+  const waiting = before !== undefined;
+  return (
+    <div data-testid="camera-card">
+      {shown ? (
+        <figure class="m-0 mb-3">
+          {broken === shown.id ? (
+            <p class="alert-warning m-0" role="alert">
+              {text.loadError}
+            </p>
+          ) : (
+            <a href={`/api/camera/stills/${shown.id}`} target="_blank" rel="noopener">
+              <img
+                key={shown.id}
+                src={`/api/camera/stills/${shown.id}`}
+                width={shown.width}
+                height={shown.height}
+                alt={fmt(text.alt, { time: when(shown.takenAt) })}
+                class="block h-auto w-full max-w-2xl rounded"
+                onError={() => setBroken(shown.id)}
+              />
+            </a>
+          )}
+          <figcaption class="mt-2 text-sm">
+            {fmt(shown.id === latest?.id ? text.latest : text.older, { time: when(shown.takenAt) })}
+          </figcaption>
+        </figure>
+      ) : (
+        <p class="card-subtitle mb-3">{text.none}</p>
+      )}
+
+      <div class="flex flex-wrap gap-2">
+        {canControl && hasPlan && (
+          <button
+            type="button"
+            class="btn-secondary"
+            onClick={() => void take()}
+            disabled={asking || waiting}
+          >
+            {waiting ? text.waiting : text.take}
+          </button>
+        )}
+        {canControl && shown && (
+          <button type="button" class="btn-ghost" onClick={() => void remove(shown.id)}>
+            {text.delete}
+          </button>
+        )}
+      </div>
+      <p
+        class={`mt-2 mb-0 text-sm ${message?.bad ? "text-[var(--color-warning)]" : ""}`}
+        role="status"
+      >
+        {waiting ? text.waitingHint : (message?.text ?? "")}
+      </p>
+      {!hasPlan && (
+        <p class="mt-2 mb-0 text-sm">
+          {text.needsPro}{" "}
+          <a class="text-link" href="/dashboard/plans">
+            {text.plans}
+          </a>
+        </p>
+      )}
+      {late && (
+        <p class="mt-2 mb-0 text-sm text-[var(--color-warning)]" data-testid="camera-late">
+          {fmt(text.late, { time: when(status.lastCheckAt) })}
+        </p>
+      )}
+
+      {status.stills.length > 1 && (
+        <details class="mt-3 text-sm">
+          <summary class="cursor-pointer">{text.earlier}</summary>
+          <ul class="m-0 mt-2 list-none space-y-1 p-0">
+            {status.stills.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  class="text-link"
+                  aria-pressed={s.id === shown?.id}
+                  onClick={() => setSelected(s.id)}
+                >
+                  {when(s.takenAt)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <p class="mt-3 mb-0 text-xs text-[var(--color-text-muted)]">{text.privacy}</p>
+    </div>
+  );
+}

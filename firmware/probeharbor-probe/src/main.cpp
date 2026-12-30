@@ -753,6 +753,7 @@ String otaManifestPath = OTA_MANIFEST_PATH;  // test builds can change it (TTTES
  *   TTTEST<TAB>tlsgood               trust the real roots and retry verification now
  *   TTTEST<TAB>camera                camera builds: allow the page without asking the server
  *   TTTEST<TAB>shot                  camera builds: take pictures without Wi-Fi, print one as base64
+ *   TTTEST<TAB>still                 camera builds: take five stills as a request would, print the last
  *   TTTEST<TAB>crash                 write through a null pointer (a real panic and core dump)
  *   TTTEST<TAB>stopportal            the guarded portal stop a settings line does (1.5.1)
  *   TTTEST<TAB>stopportal-old        the unguarded stop 1.5.0 did (crashes with no portal running)
@@ -799,6 +800,8 @@ static void handleTestLine(const String& line) {
     Console.println("TT test: camera page allowed until restart");
   } else if (line == "TTTEST\tshot") {
     cameraSelfTest();
+  } else if (line == "TTTEST\tstill") {
+    cameraStillTest();
 #endif
   } else if (line == "TTTEST\tcrash") {
     Console.println("TT test: crashing on purpose");
@@ -1178,14 +1181,14 @@ static void claimPairingCode(unsigned long now) {
 #ifdef PROBE_CAMERA
 /**
  * The camera is a paid feature, decided by the server: GET
- * /api/camera/access (X-Ingest-Key) -> {"allowed": true|false}. Asked after
- * boot and every CAMERA_CHECK_MS. Off until the first yes. If the server
- * can't be reached the last answer stands for CAMERA_ANSWER_MAX_MS, so an
+ * /api/camera/access (X-Ingest-Key) -> {"allowed": true|false} plus, when
+ * someone pressed "Take a picture", "capture": its request id
+ * (sendStill). Asked after boot and every CAMERA_CHECK_MS. Off until the
+ * first yes. If the server can't be reached the last answer stands for CAMERA_ANSWER_MAX_MS, so an
  * internet outage doesn't close a page that only needs the local network.
  * Always a verified connection: an unverified "yes" would mean nothing.
  */
-static const unsigned long CAMERA_CHECK_MS = 10UL * 60UL * 1000UL;
-static const unsigned long CAMERA_RETRY_MS = 60UL * 1000UL;
+static const unsigned long CAMERA_CHECK_MS = 60UL * 1000UL;
 static const unsigned long CAMERA_ANSWER_MAX_MS = 24UL * 60UL * 60UL * 1000UL;
 unsigned long cameraLastTry = 0;
 unsigned long cameraAnsweredAt = 0;
@@ -1200,6 +1203,49 @@ static void setCameraAllowed(bool allowed, const char* why) {
   cameraSetEnabled(allowed);
 }
 
+/**
+ * Take the picture that was asked for and POST it to /api/camera/still. The
+ * request works once. If it fails the server still has the request, so the
+ * next check brings it again; after 10 minutes it lapses.
+ */
+static void sendStill(const String& requestId) {
+  esp_task_wdt_reset();  // the check before this may have been slow
+  uint8_t* picture = nullptr;
+  size_t length = 0;
+  if (!cameraTakeStill(&picture, &length, 15000)) {
+    Console.println("TT camera problem: a picture was asked for, but the camera didn't take one");
+    return;
+  }
+  const time_t takenAt = time(nullptr);
+  esp_task_wdt_reset();
+  // Always verified, unlike readings: this is a picture of someone's home.
+  WiFiClientSecure client;
+  client.setCACert(CA_ROOTS_PEM);
+  client.setHandshakeTimeout(20);
+  HTTPClient http;
+  http.setConnectTimeout(10000);
+  http.setTimeout(15000);
+  int code = -1;
+  // Connect first, so a slow connection and a slow upload each get the whole
+  // watchdog time. HTTPClient then uses the open connection.
+  const bool connected = client.connect(INGEST_HOST, 443, 10000);
+  esp_task_wdt_reset();
+  if (connected && http.begin(client, String("https://") + INGEST_HOST + "/api/camera/still")) {
+    http.addHeader("Content-Type", "image/jpeg");
+    http.addHeader("X-Ingest-Key", deviceKey);
+    http.addHeader("X-Capture-Id", requestId);
+    if (clockValid()) http.addHeader("X-Taken-At", String((unsigned long)takenAt));
+    code = http.POST(picture, length);
+    http.end();
+  }
+  free(picture);
+  esp_task_wdt_reset();
+  if (code == 201) Console.printf("TT camera: picture sent (%u bytes)\n", (unsigned)length);
+  else Console.printf("TT camera problem: picture not accepted (%d)\n", code);
+}
+
+static String jsonField(const String& json, const char* key);  // defined with the OTA code below
+
 static void cameraAccessTick(unsigned long now) {
 #ifdef PROBE_TEST_HOOKS
   if (testCameraAllowed) return;
@@ -1209,7 +1255,7 @@ static void cameraAccessTick(unsigned long now) {
     cameraAnswered = false;
   }
   if (WiFi.status() != WL_CONNECTED || deviceKey.isEmpty()) return;
-  if (cameraLastTry != 0 && now - cameraLastTry < (cameraAnswered ? CAMERA_CHECK_MS : CAMERA_RETRY_MS)) return;
+  if (cameraLastTry != 0 && now - cameraLastTry < CAMERA_CHECK_MS) return;
   cameraLastTry = now == 0 ? 1 : now;
   esp_task_wdt_reset();
 
@@ -1225,7 +1271,12 @@ static void cameraAccessTick(unsigned long now) {
   String response = code == 200 ? http.getString() : String();
   http.end();
   if (code == 200 && response.indexOf("\"allowed\":true") >= 0) {
+    if (!cameraAnswered && !cameraHasPassword()) {
+      Console.println("TT camera: live page off until you set a camera password");
+    }
     setCameraAllowed(true, "included in this plan");
+    String requestId = jsonField(response, "capture");
+    if (requestId.length() == 36) sendStill(requestId);
   } else if (code == 200 && response.indexOf("\"allowed\":false") >= 0) {
     setCameraAllowed(false, "off, it needs a Pro plan");
   } else if (code == 401) {

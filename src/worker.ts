@@ -22,6 +22,7 @@ import { isMaintenanceMode } from "./lib/maintenanceMode";
 import { collectFreezeMapSnapshots } from "./lib/freezeMap";
 import { runFeedUptimeForAllUsers } from "./lib/feedUptimeMonitor";
 import { archiveOldReadings } from "./lib/archiveHistory";
+import { cleanUpStills } from "./lib/cameraStills";
 import { runPlaybooksForAllUsers } from "./lib/alertPlaybookRunner";
 import { sendPortfolioAlertsForAllUsers } from "./lib/portfolioAlerts";
 import { sendFreezeDrillsForAllUsers } from "./lib/freezeDrillEmails";
@@ -436,6 +437,15 @@ async function runHourlyMaintenanceJobs(env: WorkerEnv): Promise<void> {
         message: error instanceof Error ? error.message : "Unknown error",
       });
     }
+  }
+
+  const cameraJobId = await startJobRun("camera-stills-cleanup");
+  try {
+    await finishJobRun(cameraJobId, "success", await cleanUpStills());
+  } catch (error) {
+    await finishJobRun(cameraJobId, "error", {
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
   }
 
   const playbookJobId = await startJobRun("alert-playbooks");

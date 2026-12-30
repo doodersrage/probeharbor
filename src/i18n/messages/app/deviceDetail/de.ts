@@ -196,6 +196,34 @@ const de: DeviceDetailMessages = {
     rejected: ", {count} abgelehnt",
     end: ".",
   },
+  camera: {
+    title: "Kamera",
+    take: "Bild aufnehmen",
+    waiting: "Warten auf die Kamera …",
+    waitingHint:
+      "Die Kamera meldet sich etwa einmal pro Minute, es kann also rund eine Minute dauern.",
+    arrived: "Neues Bild empfangen.",
+    noAnswer:
+      "Die Kamera hat kein Bild geschickt. Prüfe, ob sie Strom und WLAN hat, und versuche es erneut.",
+    limit:
+      "Diese Kamera hat das Tageslimit von {count} Bildern erreicht. Es wird um Mitternacht UTC zurückgesetzt.",
+    failed: "Das Bild konnte nicht angefordert werden. Versuche es erneut.",
+    none: "Noch keine Bilder.",
+    latest: "Neuestes Bild, aufgenommen {time}. Nicht live.",
+    older: "Früheres Bild, aufgenommen {time}.",
+    alt: "Bild dieser Kamera, aufgenommen {time}",
+    loadError: "Dieses Bild konnte nicht geladen werden.",
+    earlier: "Frühere Bilder",
+    delete: "Bild löschen",
+    deleteConfirm: "Dieses Bild löschen? Das kann nicht rückgängig gemacht werden.",
+    deleted: "Bild gelöscht.",
+    deleteFailed: "Das Bild konnte nicht gelöscht werden. Versuche es erneut.",
+    late: "Die Kamera hat sich zuletzt {time} gemeldet. Vielleicht ist sie aus oder offline.",
+    needsPro: "Für Bilder brauchst du den Pro-Tarif.",
+    plans: "Tarife ansehen",
+    privacy:
+      "Nur Eigentümer, Mitglieder und Betrachter dieses Haushalts sehen diese Bilder. Sie werden nach 30 Tagen gelöscht.",
+  },
   maintenance: {
     title: "Wartung",
     downloadDiagnostics: "Diagnose herunterladen",
