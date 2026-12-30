@@ -173,8 +173,8 @@ decision with its test and hardware evidence) is
       check. Built 2026-12-30; live page and plan check work on a FORIOT board, **sensors
       and updates not tested on it** (`HARDWARE-TESTS.md` test
       18). Not published.
-   2. **Built 2026-12-30 on `feat/camera-stills`, not deployed:** needs
-      migration `0009` applied first, then a button-to-page test on the board.
+   2. **Live 2026-12-30** (migration `0009` applied); button to page works
+      on the owner's board. A still while someone watches is untested.
       Stills: upload endpoint with size and daily caps, private R2 storage
       per household, viewing only when signed in to that household, 30-day
       expiry, deleted with the account, never in share links. Needs a

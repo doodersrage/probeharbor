@@ -93,7 +93,7 @@ export default {
   },
   camera: {
     category: "Integrationen",
-    label: "Live-Kamerabild im Heimnetz (ESP32-S3-CAM, experimentell)",
+    label: "Kamera: Live-Bild im Heimnetz, Bilder auf Abruf (ESP32-S3-CAM, experimentell)",
     ...paid,
   },
   multi_property: {

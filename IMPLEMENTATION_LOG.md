@@ -6754,5 +6754,7 @@ Evidence: routes tested on Postgres with a stand-in for storage (roles, other
 households, one use, limits, expiry, failed storage). Button to picture to
 delete run in a browser against a local database, with a script as the camera.
 On the owner's board, five of five stills taken, 1024x768, about 1.2 s each,
-no memory lost. **Not tested:** a still sent by the board to the live server,
-a still while someone watches, real R2.
+no memory lost. Deployed the same day after applying `0009`: the owner pressed
+the button, the board sent 25,871 bytes, and the picture showed on the live
+page with the right time. **Not tested:** a still while someone watches,
+expiry and deletion against real R2.

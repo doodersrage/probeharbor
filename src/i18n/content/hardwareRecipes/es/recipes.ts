@@ -90,7 +90,7 @@ export default {
     hardware: "ESP32-S3-CAM con 16 MB de flash, 8 MB de PSRAM y cámara OV3660",
     path: "Compilar el firmware con PlatformIO",
     notes:
-      "Requiere el plan Pro. Muestra vídeo en directo en tu red doméstica, protegido con una contraseña que tú eliges. No graba, no detecta movimiento y no funciona fuera de casa. La vista en directo se probó en una placa FORIOT; los sensores en esta placa aún no se han probado en hardware. Los pasos están en firmware/README.md, en nuestro repositorio de GitHub.",
+      "Requiere el plan Pro. Muestra vídeo en directo en tu red doméstica, protegido con una contraseña que tú eliges. También puedes tomar una foto desde tu panel, hasta 50 al día, guardadas 30 días. No graba vídeo ni detecta movimiento, y la vista en directo no funciona fuera de casa. La vista en directo se probó en una placa FORIOT; los sensores en esta placa aún no se han probado en hardware. Los pasos están en firmware/README.md, en nuestro repositorio de GitHub.",
     links: [{ label: "Planes" }],
   },
   "home-assistant": {

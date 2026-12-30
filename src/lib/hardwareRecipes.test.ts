@@ -31,7 +31,9 @@ describe("hardware recipes", () => {
   it("keep the camera board experimental, Pro-only and clear about what it can't do", () => {
     const camera = HARDWARE_RECIPES.find((r) => r.id === "esp32-s3-cam");
     expect(camera).toMatchObject({ status: "experimental", noCode: false });
-    expect(camera?.notes).toMatch(/Pro plan.*doesn't record.*not yet hardware-tested/);
+    expect(camera?.notes).toMatch(
+      /Pro plan.*doesn't record video or detect motion.*not yet hardware-tested/,
+    );
   });
 
   it("keep the leak and battery inputs unverified until they run on hardware (HARDWARE-TESTS.md)", () => {

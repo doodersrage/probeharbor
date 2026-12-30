@@ -658,9 +658,12 @@ pio device monitor
 11. Before the first release: an over-the-air update on a board with no
     sensors must be confirmed (`TT ota: … confirmed`), not rolled back.
 
-### Stills (needs migration 0009 and the server side deployed)
+### Stills
 
-**Not run yet.** Normal build, Pro account, the device's page open.
+**Step 1 passed 2026-12-30** on the FORIOT board, normal build, live server:
+`TT camera: picture sent (25871 bytes)`, `post 200` 4 s later, no restart; the
+owner saw it on the device's page, right time, right way up. Steps 2 to 4 not
+run. Normal build, Pro account, the device's page open.
 
 1. Press **Take a picture**. Within about a minute: `TT camera: picture sent
    (… bytes)`, and the page shows it with the right time.
