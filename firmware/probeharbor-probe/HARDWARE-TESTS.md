@@ -602,6 +602,39 @@ watch for it.
 Also seen: the phone setup page doesn't show whether pairing worked (a
 code the server rejected looked like success to the owner). Not yet fixed.
 
+## 18. ESP32-S3-CAM live page (env `esp32s3cam`, source only)
+
+**Not run yet.** The pin map and PSRAM mode come from another project's tests
+of one FORIOT board (ChickenCam), not ours.
+
+Use a test build, which can open the page before the server side is deployed.
+Connect one USB-C port only, the one marked TTL/UART/COM if labelled:
+
+```bash
+cd firmware/probeharbor-probe
+PLATFORMIO_BUILD_FLAGS=-DPROBE_TEST_HOOKS pio run -e esp32s3cam -t upload
+pio device monitor
+```
+
+1. Boot: `TT firmware …`, no crash or restart loop.
+2. Join `ProbeHarbor-Setup` from a phone; enter Wi-Fi, the device key and a
+   camera page password. Expect `TT camera password saved` and `TT wifi ok`.
+   The password must not appear in the log.
+3. With a Pro account's key and the server side deployed: `TT camera:
+   included in this plan`, then `TT camera: http://…:8080/`. Before that, a
+   404 (`couldn't check the plan`); send `TTTEST<TAB>camera` instead.
+4. Open the address. A wrong password is refused; the right one (user name
+   `camera`) shows video. Note whether the picture is upside down.
+5. Watch for 10 minutes: it stops by itself, and `TT post 200` keeps coming
+   once a minute meanwhile (wire a sensor, or enable the leak input).
+6. Open and close the page 20 times: video starts every time.
+7. Turn the router off and on: the page comes back without a restart.
+8. `TTCAM<TAB>off` while watching: video stops and the page is gone.
+9. With a free account's key: `TT camera: off, it needs a Pro plan`, no page.
+10. Each sensor on its new pin: data 21, I2C 41/42, leak 14, door 47, battery 1.
+11. Before the first release: an over-the-air update on a board with no
+    sensors must be confirmed (`TT ota: … confirmed`), not rolled back.
+
 ## ESP32-C3 SuperMini (Teyleten Robot, native USB only): 2026-11-14
 
 A new board, blank flash (ROM: `invalid header: 0xffffffff`, reset every

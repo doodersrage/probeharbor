@@ -14,6 +14,34 @@ are set after flashing.
 | Pins | ESP32: I²C 21/22, leak 27, door 26, battery 35 · S3: I²C 8/9, leak 5, door 6, battery 7 · C3: I²C 6/7, leak 5, door 10, battery 3 |
 | Interval | One POST a minute to `/api/ingest/<device key>`; from 1.2.3 also right away when the door changes (held 200 ms, at most one extra POST per 5 s). Verified on a plain ESP32 (see HARDWARE-TESTS.md) |
 
+## Camera board (experimental)
+
+`esp32s3cam` is a separate image for ESP32-S3-CAM boards with 16 MB flash,
+8 MB PSRAM and an OV3660 or OV2640 (sold by FORIOT and others). **Compiled
+and booted in QEMU only; not yet run on our hardware, not on `/flash`.** Don't
+use the plain ESP32-S3 image for the camera: it has no camera support and its
+sensor pins are the camera's.
+
+| | |
+|---|---|
+| Sensor pins | DS18B20 / DHT 21 · I²C 41/42 · leak 14 · door 47 · battery 1. Check them against the labels on the board |
+| Live page | `http://<address>:8080/`, user name `camera`, on the local network only. The probe prints the address (`TT camera: http://…`) |
+| Password | 8 to 63 characters, on the setup page or as `TTCAM<TAB>password` over USB; `TTCAM<TAB>off` removes it. No password, no page. Holding BOOT erases it |
+| Plan | Pro and above. The probe asks `GET /api/camera/access` after boot and every 10 minutes; offline, the last answer holds for 24 hours |
+| Limits | 640×480, up to 10 frames a second, one viewer, 10 minutes at a time. Nothing is recorded or uploaded |
+
+The password itself isn't sent (HTTP Digest), but the video isn't encrypted:
+people on the same network could read it. Don't forward the port to the
+internet.
+
+```bash
+cd firmware/probeharbor-probe && pio run -e esp32s3cam -t upload
+pnpm firmware:build --camera   # also writes the image and manifest-esp32s3cam.json
+```
+
+Updates: `firmware:sign` signs this image as `esp32s3cam` once it's in
+`public/firmware/`. A camera board only takes that entry, never `esp32s3`.
+
 ## Setup after flashing
 
 - **USB:** the flasher page sends `TTCFG<TAB>ssid<TAB>password<TAB>key` at 115200 baud.

@@ -35,10 +35,25 @@ export const MACHINES = {
   esp32: { bin: "qemu-system-xtensa", args: ["-machine", "esp32"] },
   esp32s3: { bin: "qemu-system-xtensa", args: ["-machine", "esp32s3"] },
   esp32c3: { bin: "qemu-system-riscv32", args: ["-machine", "esp32c3", "-icount", "3"] },
+  // Only checked when its image was built (build-firmware.mjs --camera).
+  // Boots without a camera attached: this doesn't test the camera.
+  esp32s3cam: {
+    bin: "qemu-system-xtensa",
+    args: [
+      "-machine",
+      "esp32s3",
+      "-m",
+      "8M",
+      "-global",
+      "driver=ssi_psram,property=is_octal,value=true",
+    ],
+    flashMB: 16,
+    optional: true,
+  },
 };
 
-/** All three builds are for 4 MB flash; QEMU wants the whole chip. */
-const FLASH_BYTES = 4 * 1024 * 1024;
+/** The chip-family builds are for 4 MB flash; QEMU wants the whole chip. */
+const DEFAULT_FLASH_MB = 4;
 
 const BOOTED = /entry 0x[0-9a-f]+/i;
 const RESET = /rst:0x[0-9a-f]+ \(/gi;
@@ -91,17 +106,18 @@ export function judgeBoot(out, version) {
 /** Boot one image; stop a few seconds after the version line, or at the time limit. */
 function boot(qemuDir, chip, imagePath, version, seconds) {
   return new Promise((done) => {
+    const m = MACHINES[chip];
+    const flashMB = m.flashMB ?? DEFAULT_FLASH_MB;
     const image = readFileSync(imagePath);
-    if (image.length > FLASH_BYTES) {
-      done({ out: "", error: `${imagePath} is larger than 4 MB` });
+    if (image.length > flashMB * 1024 * 1024) {
+      done({ out: "", error: `${imagePath} is larger than ${flashMB} MB` });
       return;
     }
-    const flash = Buffer.alloc(FLASH_BYTES, 0xff);
+    const flash = Buffer.alloc(flashMB * 1024 * 1024, 0xff);
     image.copy(flash);
     const work = mkdtempSync(join(tmpdir(), "ph-qemu-"));
     const file = join(work, `${chip}.bin`);
     writeFileSync(file, flash);
-    const m = MACHINES[chip];
     const child = spawn(
       join(qemuDir, "bin", m.bin),
       ["-nographic", ...m.args, "-drive", `file=${file},if=mtd,format=raw`],
@@ -155,6 +171,10 @@ async function main() {
   for (const chip of Object.keys(MACHINES)) {
     const image = join(dir, `probeharbor-probe-${chip}.bin`);
     if (!existsSync(image)) {
+      if (MACHINES[chip].optional) {
+        console.log(`skip ${chip}: not built`);
+        continue;
+      }
       console.error(`Missing ${image}`);
       return 2;
     }
