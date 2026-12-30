@@ -33,6 +33,20 @@ beforeEach(() => {
   mockIsUserInGroup.mockReset();
 });
 
+describe("camera boards are a Pro feature", () => {
+  it.each([
+    ["free", {}, false],
+    ["member", { member: true }, false],
+    ["pro", { pro: true }, true],
+    ["portfolio", { portfolio: true }, true],
+    ["admin", { admin: true }, true],
+  ])("%s", async (_tier, groups, allowed) => {
+    mockGroups(groups);
+    const { getUserEntitlements } = await import("./entitlements");
+    expect((await getUserEntitlements("user-cam")).canUseCamera).toBe(allowed);
+  });
+});
+
 describe("getUserEntitlements tier resolution", () => {
   it("falls back to free when the user has no group memberships", async () => {
     mockGroups({});
