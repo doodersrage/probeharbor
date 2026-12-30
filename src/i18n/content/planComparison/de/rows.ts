@@ -91,6 +91,11 @@ export default {
     label: "Hauskontext von einem Thermostat (Innenreferenz über Home Assistant)",
     ...all,
   },
+  camera: {
+    category: "Integrationen",
+    label: "Live-Kamerabild im Heimnetz (ESP32-S3-CAM, experimentell)",
+    ...paid,
+  },
   multi_property: {
     category: "Haushalte",
     label: "Eigene Objekte",

@@ -6711,7 +6711,8 @@ for this board only. Step 1 of 4 (plan, "Next engineering" 6).
   build it without the check and view their own camera locally. Stored
   pictures (step 2) are enforced on the server and don't have that gap.
 
-No migration, no ingest or public API change. Not on pricing or `/flash`.
+No migration, no ingest or public API change. Shown the same day on pricing
+and `/hardware` (five languages) as experimental, Pro, live view only; not on `/flash`.
 Evidence: all four images compile and reach their version line in QEMU (no camera or Wi-Fi there); `/api/camera/access` tested on
 Postgres. On the owner's FORIOT board the same day: 10 frames a second over Wi-Fi,
 sign-in, time limit, 20 of 20 reopens. That run found and fixed two bugs the

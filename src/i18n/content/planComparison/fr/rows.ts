@@ -91,6 +91,11 @@ export default {
     label: "Contexte maison depuis un thermostat (référence intérieure via Home Assistant)",
     ...all,
   },
+  camera: {
+    category: "Intégrations",
+    label: "Vue caméra en direct sur votre réseau domestique (ESP32-S3-CAM, expérimental)",
+    ...paid,
+  },
   multi_property: {
     category: "Foyers",
     label: "Propriétés détenues",

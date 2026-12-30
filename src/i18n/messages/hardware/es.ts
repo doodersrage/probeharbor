@@ -23,6 +23,8 @@ const es: HardwareMessages = {
     "hemos probado esta combinación en una placa real y hemos visto llegar las lecturas.",
   builtInExplain:
     "el firmware del instalador lo admite, pero todavía no lo hemos cableado nosotros. Cuéntanos si te funciona.",
+  experimentalExplain:
+    "funciona en una placa real, pero hay partes sin probar y puede cambiar. La ficha indica cuáles.",
   guideExplain:
     "un método documentado en el que adaptas código o configuración de ejemplo. Cualquier cosa que pueda enviar JSON por HTTPS puede reportar.",
   countNone: "No hay coincidencias; prueba con otro filtro.",
@@ -31,6 +33,7 @@ const es: HardwareMessages = {
   statusLabels: {
     verified: "Verificado en hardware",
     "built-in": "Integrado, aún sin probar en hardware",
+    experimental: "Experimental, probado en parte",
     guide: "Guía: tú escribes el código",
   },
   goalLabels: {
@@ -40,6 +43,7 @@ const es: HardwareMessages = {
     door: "Puertas",
     air: "Calidad del aire / presión",
     battery: "Batería",
+    camera: "Cámara en directo",
   },
 };
 

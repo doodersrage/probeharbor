@@ -22,6 +22,8 @@ const ptBr: HardwareMessages = {
   verifiedExplain: "rodamos essa combinação em uma placa de verdade e vimos as leituras chegarem.",
   builtInExplain:
     "o firmware do gravador tem suporte, mas ainda não montamos um nós mesmos. Conte para a gente se funcionar com você.",
+  experimentalExplain:
+    "funciona em uma placa real, mas há partes não testadas e pode mudar. O cartão diz quais.",
   guideExplain:
     "um caminho documentado em que você adapta código ou configuração de exemplo. Qualquer coisa que envie JSON via HTTPS pode reportar.",
   countNone: "Nada corresponde; tente outro filtro.",
@@ -30,6 +32,7 @@ const ptBr: HardwareMessages = {
   statusLabels: {
     verified: "Verificado em hardware",
     "built-in": "Integrado, ainda não testado em hardware",
+    experimental: "Experimental, testado em parte",
     guide: "Guia: você escreve o código",
   },
   goalLabels: {
@@ -39,6 +42,7 @@ const ptBr: HardwareMessages = {
     door: "Porta",
     air: "Qualidade do ar / pressão",
     battery: "Bateria",
+    camera: "Câmera ao vivo",
   },
 };
 

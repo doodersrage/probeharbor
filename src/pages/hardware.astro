@@ -25,6 +25,7 @@ const goals = Object.entries(t.goalLabels) as Array<[RecipeGoal, string]>;
 const statusTone: Record<string, string> = {
   verified: "text-[var(--color-success)]",
   "built-in": "text-[var(--color-warning)]",
+  experimental: "text-[var(--color-warning)]",
   guide: "text-[var(--color-text-muted)]",
 };
 const countText = { none: t.countNone, one: t.countOne, many: t.countMany };
@@ -86,6 +87,7 @@ const countText = { none: t.countNone, one: t.countOne, many: t.countMany };
       <ul class="mb-0 space-y-2 text-sm">
         <li><strong>{t.statusLabels.verified}:</strong> {t.verifiedExplain}</li>
         <li><strong>{t.statusLabels["built-in"]}:</strong> {t.builtInExplain}</li>
+        <li><strong>{t.statusLabels.experimental}:</strong> {t.experimentalExplain}</li>
         <li><strong>{t.statusLabels.guide}:</strong> {t.guideExplain}</li>
       </ul>
     </section>

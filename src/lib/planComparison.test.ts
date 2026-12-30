@@ -78,6 +78,12 @@ describe("planComparison", () => {
     expect(getNudgeContent("member", "data_retention")).toBeNull();
   });
 
+  it("lists the camera as Pro-and-above and experimental", () => {
+    const camera = PLAN_FEATURE_ROWS.find((row) => row.id === "camera");
+    expect(camera).toMatchObject({ free: "—", member: "—", pro: "Yes", portfolio: "Yes" });
+    expect(camera?.label).toMatch(/home network.*experimental/);
+  });
+
   it("lists claims pack as Pro-and-above", () => {
     const claims = PLAN_FEATURE_ROWS.find((row) => row.id === "claims_pack");
     expect(claims).toMatchObject({

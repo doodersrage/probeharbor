@@ -85,6 +85,14 @@ export default {
       "Probado en hardware con un DHT22 en GPIO 4. Los ajustes se envían por cualquiera de los dos puertos USB (firmware 1.2.5 o posterior).",
     links: [flash],
   },
+  "esp32-s3-cam": {
+    title: "Placa con cámara ESP32-S3-CAM",
+    hardware: "ESP32-S3-CAM con 16 MB de flash, 8 MB de PSRAM y cámara OV3660",
+    path: "Compilar el firmware con PlatformIO",
+    notes:
+      "Requiere el plan Pro. Muestra vídeo en directo en tu red doméstica, protegido con una contraseña que tú eliges. No graba, no detecta movimiento y no funciona fuera de casa. La vista en directo se probó en una placa FORIOT; los sensores en esta placa aún no se han probado en hardware. Los pasos están en firmware/README.md, en nuestro repositorio de GitHub.",
+    links: [{ label: "Planes" }],
+  },
   "home-assistant": {
     title: "Sensores que ya están en Home Assistant",
     hardware: "Cualquier sensor Zigbee, Z-Wave o Wi-Fi que vea Home Assistant",
