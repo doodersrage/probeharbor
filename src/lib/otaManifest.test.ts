@@ -66,6 +66,18 @@ describe("OTA manifest", () => {
     ).toBeNull();
   });
 
+  it("keeps the ESP32-S3-CAM image apart from the plain ESP32-S3 one", () => {
+    const camera = { manifest, chip: "esp32s3cam", publicKeyPem: keys.publicKeyPem };
+    // Not published for the camera board: it must find nothing, not the S3 image.
+    expect(checkOtaEntry(camera)).toBe("no build for this chip");
+    // Even the genuine, signed S3 entry is refused under the camera board's name.
+    const relabelled = {
+      ...manifest,
+      builds: { ...manifest.builds, esp32s3cam: manifest.builds.esp32s3 },
+    };
+    expect(checkOtaEntry({ ...camera, manifest: relabelled })).toBe("bad signature");
+  });
+
   it("refuses another key's signature", () => {
     expect(checkOtaEntry({ manifest, chip: "esp32", publicKeyPem: keyPair().publicKeyPem })).toBe(
       "bad signature",

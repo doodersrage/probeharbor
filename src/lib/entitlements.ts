@@ -36,6 +36,8 @@ export type Entitlements = {
   canUseForecastAlerts: boolean;
   canUseNwsAlerts: boolean;
   canUseThermostatIntegration: boolean;
+  /** Pro+: camera boards (live page now; stored pictures later). No free or Member access. */
+  canUseCamera: boolean;
   maxDevices: number;
   maxOwnedHouseholds: number;
   historyDays: number;
@@ -64,6 +66,7 @@ function entitlementsFor(tier: PlanTier): Entitlements {
     canUseForecastAlerts: memberOrAbove,
     canUseNwsAlerts: proOrAbove,
     canUseThermostatIntegration: proOrAbove,
+    canUseCamera: proOrAbove,
     maxDevices: proOrAbove
       ? PRO_MAX_DEVICES
       : memberOrAbove

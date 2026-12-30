@@ -45,8 +45,8 @@ jobs:
           # Node 24 LTS; check-latest so a runner cache never serves an old 24.x.
           check-latest: true
 
-      - name: Compile for ESP32, ESP32-S3, ESP32-C3
-        run: node scripts/build-firmware.mjs --out .firmware-ci
+      - name: Compile for ESP32, ESP32-S3, ESP32-C3 and the ESP32-S3-CAM board
+        run: node scripts/build-firmware.mjs --out .firmware-ci --camera
 
       # Espressif's QEMU fork (the only one with ESP32-S3 and C3 machines),
       # pinned to a release; the same one esp32-bench uses.

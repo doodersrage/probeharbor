@@ -6687,3 +6687,34 @@ Evidence for #21 and #23: the real scripts against a throwaway Postgres 18.7
 with TLS and a private CA: setup twice, pending check, backup, funnel, copy and
 restore pass; a wrong hostname and an untrusted CA are refused; the new login
 can't write even with its read-only default turned off.
+
+## Camera board, step 1: ESP32-S3-CAM image and live page (2026-12-30)
+
+The owner asked for a camera board (FORIOT ESP32-S3-CAM, N16R8, OV3660) with a
+live feed, then stills on motion and short clips, as a paid feature with no
+free access. This overrides the 2026-11-13 "no new features or boards" rule
+for this board only. Step 1 of 4 (plan, "Next engineering" 6).
+
+- **Own image, `esp32s3cam`:** the plain S3 image reads sensors on GPIO 4-9,
+  which are camera lines here. Sensors move to 21, 41/42, 14, 47 and 1.
+- **Own update entry:** probes looked up `ota.json` by chip, so an S3 release
+  would have replaced the camera image. The entry name is now a build setting
+  (`OTA_BUILD`), covered by the signature; other images keep their names.
+- **Live page:** local network only, password required, off by default, in
+  its own task. The camera runs only while someone watches.
+- **Pro and above:** `canUseCamera`, checked against the household owner's
+  current plan by `GET /api/camera/access`. A separate request, because a
+  camera without sensors never posts readings. A 200 also confirms an
+  over-the-air update for the same reason. It doesn't update "last seen", so
+  a camera with no sensors shows no activity on the device page yet.
+- **Limit of the gate:** the firmware is source-available, so someone can
+  build it without the check and view their own camera locally. Stored
+  pictures (step 2) are enforced on the server and don't have that gap.
+
+No migration, no ingest or public API change. Not on pricing or `/flash`.
+Evidence: all four images compile and reach their version line in QEMU (no camera or Wi-Fi there); `/api/camera/access` tested on
+Postgres. On the owner's FORIOT board the same day: 10 frames a second over Wi-Fi,
+sign-in, time limit, 20 of 20 reopens. That run found and fixed two bugs the
+emulator couldn't show (camera clock, dropped reloads). **Still untested on
+hardware:** sensors on the new pins, readings while someone watches, the plan
+check against the live server, updates (`HARDWARE-TESTS.md` 18).

@@ -7,10 +7,13 @@
  * the ESP32 toolchain.
  *
  * Needs PlatformIO (`pip install platformio`). Set PIO to a non-default binary.
- * Usage: node scripts/build-firmware.mjs [--check] [--out <dir>]
+ * Usage: node scripts/build-firmware.mjs [--check] [--out <dir>] [--camera]
  *   --check  compile only
  *   --out    write the images and manifest somewhere other than public/firmware/
  *            (CI's QEMU boot check uses this, leaving the committed images alone)
+ *   --camera also write the ESP32-S3-CAM image and its own flasher manifest,
+ *            manifest-esp32s3cam.json. Always compiled, but not published
+ *            until it has passed on hardware (HARDWARE-TESTS.md test 18).
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,11 +34,22 @@ const coreDir = process.env.PLATFORMIO_CORE_DIR ?? join(homedir(), ".platformio"
 const checkOnly = process.argv.includes("--check");
 
 /** PlatformIO env → ESP Web Tools chip family and second-stage bootloader offset. */
-const TARGETS = [
+const CHIP_TARGETS = [
   { env: "esp32", chipFamily: "ESP32", chip: "esp32", bootloaderOffset: "0x1000" },
   { env: "esp32s3", chipFamily: "ESP32-S3", chip: "esp32s3", bootloaderOffset: "0x0" },
   { env: "esp32c3", chipFamily: "ESP32-C3", chip: "esp32c3", bootloaderOffset: "0x0" },
 ];
+/**
+ * The flasher picks an image by chip family, so a second ESP32-S3 image can't
+ * be in the same manifest: the camera board gets its own.
+ */
+const CAMERA_TARGET = {
+  env: "esp32s3cam",
+  chipFamily: "ESP32-S3",
+  chip: "esp32s3",
+  bootloaderOffset: "0x0",
+};
+const TARGETS = process.argv.includes("--camera") ? [...CHIP_TARGETS, CAMERA_TARGET] : CHIP_TARGETS;
 
 const source = readFileSync(join(projectDir, "src", "main.cpp"), "utf8");
 const version = source.match(/#define FIRMWARE_VERSION "([^"]+)"/)?.[1];
@@ -91,18 +105,26 @@ for (const target of TARGETS) {
   );
 }
 
-const manifest = {
-  name: "ProbeHarbor probe",
+const flasherManifest = (name, targets) => ({
+  name,
   version,
   new_install_prompt_erase: true,
   // The firmware has no Improv Serial; skip the dialog's 10 s Improv wait after install.
   new_install_improv_wait_time: 0,
-  builds: TARGETS.map((target) => ({
+  builds: targets.map((target) => ({
     chipFamily: target.chipFamily,
     parts: [{ path: `probeharbor-probe-${target.env}.bin`, offset: 0 }],
   })),
-};
-writeFileSync(join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+});
+const writeManifest = (file, manifest) =>
+  writeFileSync(join(outDir, file), `${JSON.stringify(manifest, null, 2)}\n`);
+writeManifest("manifest.json", flasherManifest("ProbeHarbor probe", CHIP_TARGETS));
+if (TARGETS.includes(CAMERA_TARGET)) {
+  writeManifest(
+    "manifest-esp32s3cam.json",
+    flasherManifest("ProbeHarbor camera probe", [CAMERA_TARGET]),
+  );
+}
 
 // Function tables for decoding crash reports, named by each build's ELF hash
 // (scripts/firmware-symbols.mjs). Commit them with the images.

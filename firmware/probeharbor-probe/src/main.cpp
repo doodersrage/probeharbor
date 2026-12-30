@@ -54,6 +54,13 @@
  * not verified", sends "tls":"unverified" so the server can warn, and tries
  * verified again a day later. OTA downloads don't need this: they're signed.
  *
+ * Camera builds (PROBE_CAMERA, env esp32s3cam): a password-protected live
+ * page on the local network (camera.cpp). It stays off until a password is
+ * set (TTCAM<TAB>password over USB, "TTCAM<TAB>off" to remove it, or the
+ * setup page) and the server says the household's plan includes the camera
+ * (cameraAccessTick). They read their own OTA entry, never the plain S3 one:
+ * that image uses the camera's pins for sensors.
+ *
  * Watchdog (1.3.1+): if loop() stops coming round for WATCHDOG_S seconds
  * (anything stuck: a sensor library, the network stack), the chip restarts.
  * Buffered readings survive that restart; the next boot prints
@@ -85,6 +92,7 @@
 #include <Update.h>
 
 #include "ca_roots.h"
+#include "camera.h"
 #include "ota_pubkey.h"
 
 #ifndef FIRMWARE_VERSION
@@ -174,6 +182,10 @@ static const uint8_t BATCHES_PER_SEND = 4;
 // it as they go.
 static const uint32_t WATCHDOG_S = 60;
 
+// This image's name in ota.json. Boards that share a chip but not an image need their own.
+#ifndef OTA_BUILD
+#define OTA_BUILD CONFIG_IDF_TARGET
+#endif
 #ifndef OTA_MANIFEST_PATH
 #define OTA_MANIFEST_PATH "/firmware/ota.json"
 #endif
@@ -430,6 +442,12 @@ static void setupNoteFailed(const String& ssid) {
 }
 WiFiManagerParameter extrasParam("extras", "Also wired (any of: leak, door, battery)", "", MAX_EXTRAS_LEN);
 
+#ifdef PROBE_CAMERA
+// Never filled in with the saved password: the setup page is open to anyone nearby.
+WiFiManagerParameter cameraParam("campass", "Camera page password (8 or more characters; blank keeps the current one)", "",
+                                 CAMERA_PASSWORD_MAX, "type=\"password\" autocomplete=\"new-password\"");
+#endif
+
 String deviceKey;
 // A pairing code typed where the key goes (1.6.0), traded for the key once
 // Wi-Fi is up (claimPairingCode). Kept in NVS ("pair") across restarts.
@@ -556,6 +574,21 @@ void saveExtras(const String& raw) {
   Console.println("TT extras: " + (extras.isEmpty() ? String("none") : extras));
 }
 
+#ifdef PROBE_CAMERA
+/** Save the camera page's password ("off" removes it). The password is never printed. */
+static void saveCameraPassword(const String& raw) {
+  const bool off = raw == "off";
+  if (raw.isEmpty() || !cameraSetPassword(off ? String() : raw)) {
+    Console.printf("TT camera password not changed: use %u to %u characters\n", (unsigned)CAMERA_PASSWORD_MIN,
+                   (unsigned)CAMERA_PASSWORD_MAX);
+    return;
+  }
+  if (off) prefs.remove("campass");
+  else prefs.putString("campass", raw);
+  Console.println(off ? "TT camera password removed: camera page off" : "TT camera password saved");
+}
+#endif
+
 #if CONFIG_IDF_TARGET_ESP32C3
 extern bool lowTxPower;  // defined with applyTxPower() below
 #endif
@@ -574,6 +607,12 @@ void onPortalParamsSaved() {
 #endif
   saveKey(keyParam.getValue());
   saveExtras(extrasParam.getValue());
+#ifdef PROBE_CAMERA
+  if (cameraParam.getValue()[0] != '\0') {
+    saveCameraPassword(cameraParam.getValue());
+    cameraParam.setValue("", CAMERA_PASSWORD_MAX);
+  }
+#endif
 }
 
 /** Wait for the station to connect; false after WIFI_JOIN_TIMEOUT_MS. */
@@ -712,12 +751,15 @@ String otaManifestPath = OTA_MANIFEST_PATH;  // test builds can change it (TTTES
  *   TTTEST<TAB>ota<TAB><path>        read the OTA manifest at <path> now
  *   TTTEST<TAB>tlsbad                trust only a root that doesn't sign the site
  *   TTTEST<TAB>tlsgood               trust the real roots and retry verification now
+ *   TTTEST<TAB>camera                camera builds: allow the page without asking the server
+ *   TTTEST<TAB>shot                  camera builds: take pictures without Wi-Fi, print one as base64
  *   TTTEST<TAB>crash                 write through a null pointer (a real panic and core dump)
  *   TTTEST<TAB>stopportal            the guarded portal stop a settings line does (1.5.1)
  *   TTTEST<TAB>stopportal-old        the unguarded stop 1.5.0 did (crashes with no portal running)
  */
 unsigned long testFailUntil = 0;
 bool testDropReply = false;
+bool testCameraAllowed = false;
 
 static void handleTestLine(const String& line) {
   if (line.startsWith("TTTEST\tfail\t")) {
@@ -750,6 +792,14 @@ static void handleTestLine(const String& line) {
     Console.printf("TT test: portal active %d; unguarded stop (1.5.0)\n", (int)wifiManager.getConfigPortalActive());
     wifiManager.stopConfigPortal();
     Console.println("TT test: still running");
+#ifdef PROBE_CAMERA
+  } else if (line == "TTTEST\tcamera") {
+    testCameraAllowed = true;
+    cameraSetEnabled(true);
+    Console.println("TT test: camera page allowed until restart");
+  } else if (line == "TTTEST\tshot") {
+    cameraSelfTest();
+#endif
   } else if (line == "TTTEST\tcrash") {
     Console.println("TT test: crashing on purpose");
     delay(100);
@@ -770,6 +820,9 @@ void readSerial() {
       if (serialLine.startsWith("TTEXTRAS\t")) saveExtras(serialLine.substring(9));
       else if (serialLine.startsWith("TTCFG\t")) handleConfigLine(serialLine);
       else if (serialLine == "TTSTATUS") postNow = true;
+#ifdef PROBE_CAMERA
+      else if (serialLine.startsWith("TTCAM\t")) saveCameraPassword(serialLine.substring(6));
+#endif
 #ifdef PROBE_TEST_HOOKS
       else if (serialLine.startsWith("TTTEST\t")) handleTestLine(serialLine);
 #endif
@@ -1122,6 +1175,71 @@ static void claimPairingCode(unsigned long now) {
   }
 }
 
+#ifdef PROBE_CAMERA
+/**
+ * The camera is a paid feature, decided by the server: GET
+ * /api/camera/access (X-Ingest-Key) -> {"allowed": true|false}. Asked after
+ * boot and every CAMERA_CHECK_MS. Off until the first yes. If the server
+ * can't be reached the last answer stands for CAMERA_ANSWER_MAX_MS, so an
+ * internet outage doesn't close a page that only needs the local network.
+ * Always a verified connection: an unverified "yes" would mean nothing.
+ */
+static const unsigned long CAMERA_CHECK_MS = 10UL * 60UL * 1000UL;
+static const unsigned long CAMERA_RETRY_MS = 60UL * 1000UL;
+static const unsigned long CAMERA_ANSWER_MAX_MS = 24UL * 60UL * 60UL * 1000UL;
+unsigned long cameraLastTry = 0;
+unsigned long cameraAnsweredAt = 0;
+bool cameraAnswered = false;
+bool cameraAllowed = false;
+
+static void setCameraAllowed(bool allowed, const char* why) {
+  if (!cameraAnswered || allowed != cameraAllowed) Console.printf("TT camera: %s\n", why);
+  cameraAnswered = true;
+  cameraAllowed = allowed;
+  cameraAnsweredAt = millis();
+  cameraSetEnabled(allowed);
+}
+
+static void cameraAccessTick(unsigned long now) {
+#ifdef PROBE_TEST_HOOKS
+  if (testCameraAllowed) return;
+#endif
+  if (cameraAllowed && now - cameraAnsweredAt >= CAMERA_ANSWER_MAX_MS) {
+    setCameraAllowed(false, "off, the server hasn't confirmed the plan for a day");
+    cameraAnswered = false;
+  }
+  if (WiFi.status() != WL_CONNECTED || deviceKey.isEmpty()) return;
+  if (cameraLastTry != 0 && now - cameraLastTry < (cameraAnswered ? CAMERA_CHECK_MS : CAMERA_RETRY_MS)) return;
+  cameraLastTry = now == 0 ? 1 : now;
+  esp_task_wdt_reset();
+
+  WiFiClientSecure client;
+  client.setCACert(CA_ROOTS_PEM);
+  client.setHandshakeTimeout(20);
+  HTTPClient http;
+  http.setConnectTimeout(10000);
+  http.setTimeout(15000);
+  if (!http.begin(client, String("https://") + INGEST_HOST + "/api/camera/access")) return;
+  http.addHeader("X-Ingest-Key", deviceKey);
+  int code = http.GET();
+  String response = code == 200 ? http.getString() : String();
+  http.end();
+  if (code == 200 && response.indexOf("\"allowed\":true") >= 0) {
+    setCameraAllowed(true, "included in this plan");
+  } else if (code == 200 && response.indexOf("\"allowed\":false") >= 0) {
+    setCameraAllowed(false, "off, it needs a Pro plan");
+  } else if (code == 401) {
+    setCameraAllowed(false, "off, the device key was rejected");
+  } else {
+    if (!cameraAnswered) Console.printf("TT camera: couldn't check the plan (%d), retrying\n", code);
+    return;
+  }
+  // A camera with no sensors never posts readings, so this is its proof that
+  // a new image works; without it every update would be rolled back.
+  if (code == 200) otaConfirm();
+}
+#endif
+
 static void reportKeyProblem(int code) {
   if (code == 401 || code == 403 || code == 404) {
     Console.println("TT key rejected: copy the device key again from Dashboard → Devices");
@@ -1372,17 +1490,17 @@ static void otaCheck() {
     Console.printf("TT ota: %s available, not yet for this probe (rollout %ld%%)\n", version.c_str(), rollout);
     return;
   }
-  String build = jsonObject(manifest, CONFIG_IDF_TARGET);
+  String build = jsonObject(manifest, OTA_BUILD);
   String url = jsonField(build, "url");
   size_t offset = jsonField(build, "offset").toInt();
   size_t size = jsonField(build, "size").toInt();
   String sha256 = jsonField(build, "sha256");
   String sig = jsonField(build, "sig");
   if (url.isEmpty() || !url.startsWith("/") || size == 0 || sha256.length() != 64) {
-    Console.printf("TT ota: %s has no build for " CONFIG_IDF_TARGET "\n", version.c_str());
+    Console.printf("TT ota: %s has no build for " OTA_BUILD "\n", version.c_str());
     return;
   }
-  String message = "probeharbor-ota-v1\n" CONFIG_IDF_TARGET "\n" + version + "\n" + String((unsigned long)size) + "\n" + sha256 + "\n";
+  String message = "probeharbor-ota-v1\n" OTA_BUILD "\n" + version + "\n" + String((unsigned long)size) + "\n" + sha256 + "\n";
   if (!otaSignatureOk(message, sig)) {
     Console.printf("TT ota: %s is not signed by the ProbeHarbor key, ignored\n", version.c_str());
     return;
@@ -1556,6 +1674,10 @@ void setup() {
   pairCode = prefs.getString("pair", "");
   applyExtras(prefs.getString("extras", ""));
   extrasParam.setValue(extras.c_str(), MAX_EXTRAS_LEN);
+#ifdef PROBE_CAMERA
+  cameraBegin(Console);
+  cameraSetPassword(prefs.getString("campass", ""));
+#endif
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
   detectAirAtBoot();
   bufferCheckAtBoot();
@@ -1579,6 +1701,9 @@ void setup() {
   wifiManager.addParameter(&setupHelp);
   wifiManager.addParameter(&keyParam);
   wifiManager.addParameter(&extrasParam);
+#ifdef PROBE_CAMERA
+  wifiManager.addParameter(&cameraParam);
+#endif
   wifiManager.setSaveParamsCallback(onPortalParamsSaved);
   setupNoteHelp();
   wifiManager.setAPCallback([](WiFiManager* wm) {
@@ -1710,6 +1835,9 @@ void loop() {
   }
   otaTick(now);
   claimPairingCode(now);
+#ifdef PROBE_CAMERA
+  cameraAccessTick(now);
+#endif
 
   // A router that boots slower than this board (after a power cut) must not
   // leave the probe parked in the setup portal: once the portal has timed out

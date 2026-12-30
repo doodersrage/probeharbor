@@ -602,6 +602,57 @@ watch for it.
 Also seen: the phone setup page doesn't show whether pairing worked (a
 code the server rejected looked like success to the owner). Not yet fixed.
 
+## 18. ESP32-S3-CAM live page (env `esp32s3cam`, source only)
+
+**Partly passed on one FORIOT board (D8:85:AC:D3:FA:64, native USB port),
+2026-12-30, test build.** ESP32-S3 v0.2, 16 MB flash, 8 MB PSRAM, OV3660
+(id 0x3660), one 640x480 picture checked by eye. Over Wi-Fi from a PC:
+
+- Steps 1 and 4: boots; no or wrong password gets 401; the right one shows
+  video, 10.0 frames a second, about 1 Mbit/s, no damaged frames.
+- Step 5, the time limit only, shortened to 20 s: the stream ended by itself.
+- Step 6: 20 of 20 reopens. Step 8: video and page stopped at once.
+- With a password but no permission, the page stays closed.
+- Found and fixed: at a 16 MHz camera clock no picture ever arrived (the
+  driver switches to direct PSRAM writes at exactly 16 MHz); 10 and 20 MHz
+  managed 0.4 to 2.8 frames a second over Wi-Fi; 15 MHz is steady. And every
+  second quick reload was dropped (stale `errno` in the core's
+  `WiFiClient::connected()`).
+
+Not run: 2 (setup page; Wi-Fi was already saved on the board), 3 and 9 (plan
+check, needs the server side deployed and a device key), 5 with readings
+posting and the full 10 minutes, 7, 10, 11, and the board's other USB port.
+
+Use a test build, which can open the page before the server side is deployed.
+Connect one USB-C port only, the one marked TTL/UART/COM if labelled:
+
+```bash
+cd firmware/probeharbor-probe
+PLATFORMIO_BUILD_FLAGS=-DPROBE_TEST_HOOKS pio run -e esp32s3cam -t upload
+pio device monitor
+```
+
+1. Boot: `TT firmware …`, no crash or restart loop.
+2. Join `ProbeHarbor-Setup` from a phone; enter Wi-Fi, the device key and a
+   camera page password. Expect `TT camera password saved` and `TT wifi ok`.
+   The password must not appear in the log.
+3. With a Pro account's key and the server side deployed: `TT camera:
+   included in this plan`, then `TT camera: http://…:8080/`. Before that, a
+   404 (`couldn't check the plan`); send `TTTEST<TAB>camera` instead.
+   Opening the serial port can restart the board, which clears `TTTEST camera`:
+   keep one session open. `TTTEST<TAB>shot` tests the camera without Wi-Fi.
+4. Open the address. A wrong password is refused; the right one (user name
+   `camera`) shows video. Note whether the picture is upside down.
+5. Watch for 10 minutes: it stops by itself, and `TT post 200` keeps coming
+   once a minute meanwhile (wire a sensor, or enable the leak input).
+6. Open and close the page 20 times: video starts every time.
+7. Turn the router off and on: the page comes back without a restart.
+8. `TTCAM<TAB>off` while watching: video stops and the page is gone.
+9. With a free account's key: `TT camera: off, it needs a Pro plan`, no page.
+10. Each sensor on its new pin: data 21, I2C 41/42, leak 14, door 47, battery 1.
+11. Before the first release: an over-the-air update on a board with no
+    sensors must be confirmed (`TT ota: … confirmed`), not rolled back.
+
 ## ESP32-C3 SuperMini (Teyleten Robot, native USB only): 2026-11-14
 
 A new board, blank flash (ROM: `invalid header: 0xffffffff`, reset every

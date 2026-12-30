@@ -1,6 +1,6 @@
 # ProbeHarbor implementation plan
 
-**Updated:** 2026-11-13. **Companion instructions:** `CLAUDE.md`.
+**Updated:** 2026-12-30. **Companion instructions:** `CLAUDE.md`.
 
 This is the short, current plan: where each area stands, the decisions still
 in force, and what is open. The full history (every audit, increment and
@@ -78,7 +78,8 @@ decision with its test and hardware evidence) is
 | `past_due` keeps paid access while Stripe retries | 2026-11-11 | "past_due keeps access" |
 | Device times up to 72 h; duplicates skipped in the app, no unique index | 2026-11-13 | "Ingest keeps the device's reading time" |
 | OTA on by default (opt-out `noupdate`); signing key offline with the owner; TLS failure falls back with a warning | 2026-11-13 | "Design: signed OTA updates" |
-| Product focus: no new features until more sign-ups reach a first reading; work goes to reliability, setup and the funnel. No new flasher boards (ESP8266, ESP32-C6) until users ask. GitHub Discussions only if the owner will check it weekly | 2026-11-13 | `IMPROVEMENT_PLAN.md` §4 |
+| Product focus: no new features until more sign-ups reach a first reading; work goes to reliability, setup and the funnel. No new flasher boards (ESP8266, ESP32-C6) until users ask (exception: the ESP32-S3-CAM, next row). GitHub Discussions only if the owner will check it weekly | 2026-11-13 | `IMPROVEMENT_PLAN.md` §4 |
+| Camera boards (ESP32-S3-CAM) are an owner-approved exception to the focus rule. Paid only: Pro and above, no free or Member access, enforced by the server. Not shown on pricing or `/flash` until it works on hardware | 2026-12-30 | "Camera board, step 1" |
 | Production database on Layerbase (Solo, pinned) through Hyperdrive since 2026-11-15 14:08 UTC; Neon kept untouched as the fallback until ~2026-11-22, then deleted. Backups every 6 h | 2026-11-15 | "Cutover to Layerbase" |
 | Worker `garage-temp` and bucket `thermaltrace-history` keep their names until a planned migration (a rename deploys a second Worker with its own crons) | 2026-11-13 | `IMPROVEMENT_PLAN.md` 3.2 |
 
@@ -165,6 +166,20 @@ decision with its test and hardware evidence) is
 4. **Cron fan-out with Queues** (2.4) before the household count makes one
    invocation too slow.
 5. **Battery sleep mode** in the firmware (1.5).
+
+6. **Camera board** (log: "Camera board, step 1"). Each step is its own
+   change, and starts after the one before works on hardware:
+   1. Board image, own update channel, live page on the local network, Pro
+      check. Built 2026-12-30; live page works on a FORIOT board, **sensors,
+      plan check and updates not tested on it** (`HARDWARE-TESTS.md` test
+      18). Not published.
+   2. Stills: upload endpoint with size and daily caps, private R2 storage
+      per household, viewing only when signed in to that household, 30-day
+      expiry, deleted with the account, never in share links. Needs a
+      migration, five languages, a privacy note, and the plan comparison.
+   3. Motion: a still when the picture changes, reported as the existing
+      `motion` sensor kind so alert rules work.
+   4. Clips: about 5 s as a run of JPEGs, only once stills are reliable.
 
 ### Known untested paths
 

@@ -37,6 +37,8 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const headerPath = join(repoRoot, "firmware", "probeharbor-probe", "src", "ota_pubkey.h");
 const publicDir = join(repoRoot, "public");
 const CHIPS = ["esp32", "esp32s3", "esp32c3"];
+/** Images for one board, not a whole chip family: signed once they've been published. */
+const BOARDS = ["esp32s3cam"];
 const defaultKey = join(homedir(), ".config", "probeharbor", "ota-signing-key.pem");
 
 const [command, ...args] = process.argv.slice(2);
@@ -73,9 +75,12 @@ if (command === "keygen") {
   const firmwareDir = resolve(repoRoot, arg("--dir", "public/firmware"));
   if (!firmwareDir.startsWith(`${publicDir}/`)) fail("--dir must be inside public/.");
   const urlBase = firmwareDir.slice(publicDir.length);
-  const chips = arg("--chips", CHIPS.join(",")).split(",");
-  if (chips.some((chip) => !CHIPS.includes(chip)))
-    fail(`--chips must be from ${CHIPS.join(", ")}.`);
+  const published = BOARDS.filter((board) =>
+    existsSync(join(firmwareDir, `probeharbor-probe-${board}.bin`)),
+  );
+  const chips = arg("--chips", [...CHIPS, ...published].join(",")).split(",");
+  if (chips.some((chip) => ![...CHIPS, ...BOARDS].includes(chip)))
+    fail(`--chips must be from ${[...CHIPS, ...BOARDS].join(", ")}.`);
   const version =
     arg("--version", "") ||
     JSON.parse(readFileSync(join(firmwareDir, "manifest.json"), "utf8")).version;
