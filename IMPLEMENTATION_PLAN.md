@@ -170,8 +170,9 @@ decision with its test and hardware evidence) is
 6. **Camera board** (log: "Camera board, step 1"). Each step is its own
    change, and starts after the one before works on hardware:
    1. Board image, own update channel, live page on the local network, Pro
-      check. Built 2026-12-30, **not run on hardware** (`HARDWARE-TESTS.md`
-      test 18), not published.
+      check. Built 2026-12-30; live page works on a FORIOT board, **sensors,
+      plan check and updates not tested on it** (`HARDWARE-TESTS.md` test
+      18). Not published.
    2. Stills: upload endpoint with size and daily caps, private R2 storage
       per household, viewing only when signed in to that household, 30-day
       expiry, deleted with the account, never in share links. Needs a

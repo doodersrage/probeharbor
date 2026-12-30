@@ -604,8 +604,24 @@ code the server rejected looked like success to the owner). Not yet fixed.
 
 ## 18. ESP32-S3-CAM live page (env `esp32s3cam`, source only)
 
-**Not run yet.** The pin map and PSRAM mode come from another project's tests
-of one FORIOT board (ChickenCam), not ours.
+**Partly passed on one FORIOT board (D8:85:AC:D3:FA:64, native USB port),
+2026-12-30, test build.** ESP32-S3 v0.2, 16 MB flash, 8 MB PSRAM, OV3660
+(id 0x3660), one 640x480 picture checked by eye. Over Wi-Fi from a PC:
+
+- Steps 1 and 4: boots; no or wrong password gets 401; the right one shows
+  video, 10.0 frames a second, about 1 Mbit/s, no damaged frames.
+- Step 5, the time limit only, shortened to 20 s: the stream ended by itself.
+- Step 6: 20 of 20 reopens. Step 8: video and page stopped at once.
+- With a password but no permission, the page stays closed.
+- Found and fixed: at a 16 MHz camera clock no picture ever arrived (the
+  driver switches to direct PSRAM writes at exactly 16 MHz); 10 and 20 MHz
+  managed 0.4 to 2.8 frames a second over Wi-Fi; 15 MHz is steady. And every
+  second quick reload was dropped (stale `errno` in the core's
+  `WiFiClient::connected()`).
+
+Not run: 2 (setup page; Wi-Fi was already saved on the board), 3 and 9 (plan
+check, needs the server side deployed and a device key), 5 with readings
+posting and the full 10 minutes, 7, 10, 11, and the board's other USB port.
 
 Use a test build, which can open the page before the server side is deployed.
 Connect one USB-C port only, the one marked TTL/UART/COM if labelled:
@@ -623,6 +639,8 @@ pio device monitor
 3. With a Pro account's key and the server side deployed: `TT camera:
    included in this plan`, then `TT camera: http://…:8080/`. Before that, a
    404 (`couldn't check the plan`); send `TTTEST<TAB>camera` instead.
+   Opening the serial port can restart the board, which clears `TTTEST camera`:
+   keep one session open. `TTTEST<TAB>shot` tests the camera without Wi-Fi.
 4. Open the address. A wrong password is refused; the right one (user name
    `camera`) shows video. Note whether the picture is upside down.
 5. Watch for 10 minutes: it stops by itself, and `TT post 200` keeps coming

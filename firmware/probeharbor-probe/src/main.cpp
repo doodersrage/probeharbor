@@ -752,6 +752,7 @@ String otaManifestPath = OTA_MANIFEST_PATH;  // test builds can change it (TTTES
  *   TTTEST<TAB>tlsbad                trust only a root that doesn't sign the site
  *   TTTEST<TAB>tlsgood               trust the real roots and retry verification now
  *   TTTEST<TAB>camera                camera builds: allow the page without asking the server
+ *   TTTEST<TAB>shot                  camera builds: take pictures without Wi-Fi, print one as base64
  *   TTTEST<TAB>crash                 write through a null pointer (a real panic and core dump)
  *   TTTEST<TAB>stopportal            the guarded portal stop a settings line does (1.5.1)
  *   TTTEST<TAB>stopportal-old        the unguarded stop 1.5.0 did (crashes with no portal running)
@@ -796,6 +797,8 @@ static void handleTestLine(const String& line) {
     testCameraAllowed = true;
     cameraSetEnabled(true);
     Console.println("TT test: camera page allowed until restart");
+  } else if (line == "TTTEST\tshot") {
+    cameraSelfTest();
 #endif
   } else if (line == "TTTEST\tcrash") {
     Console.println("TT test: crashing on purpose");

@@ -14,11 +14,21 @@
 
 #include <WebServer.h>
 #include <WiFi.h>
+#include <errno.h>
 #include <esp_camera.h>
 
-static const unsigned long STREAM_MAX_MS = 10UL * 60UL * 1000UL;
+#ifndef STREAM_MAX_MS
+#define STREAM_MAX_MS (10UL * 60UL * 1000UL)
+#endif
 // At most ~10 frames a second, to leave Wi-Fi time for readings.
 static const unsigned long FRAME_GAP_MS = 100UL;
+// Camera clock. Measured on a FORIOT board, 640x480 over Wi-Fi (2026-12-30):
+// 15 MHz gave a steady 10 frames a second; 10 and 20 MHz gave 0.4 to 2.8.
+// Never exactly 16 MHz: the driver then writes straight to PSRAM, and no
+// picture ever arrives with this core.
+#ifndef CAMERA_XCLK_HZ
+#define CAMERA_XCLK_HZ 15000000
+#endif
 static const char CAMERA_USER[] = "camera";
 
 static WebServer server(CAMERA_PORT);
@@ -65,8 +75,7 @@ static bool sensorStart() {
   c.pin_vsync = 6;
   c.pin_href = 7;
   c.pin_pclk = 13;
-  // 16 MHz: ChickenCam measured a 20 MHz camera clock disturbing Wi-Fi on this board.
-  c.xclk_freq_hz = 16000000;
+  c.xclk_freq_hz = CAMERA_XCLK_HZ;
   c.ledc_timer = LEDC_TIMER_0;
   c.ledc_channel = LEDC_CHANNEL_0;
   c.pixel_format = PIXFORMAT_JPEG;
@@ -159,7 +168,13 @@ static void cameraTask(void*) {
       up = false;
       logTo->println("TT camera: page off");
     }
-    if (up) server.handleClient();
+    if (up) {
+      // WiFiClient::connected() (core 2.0.17) trusts errno even when nothing
+      // set it. Left at ECONNRESET by a viewer who closed the page, it dropped
+      // the next visitor: every second quick reload failed (2026-12-30).
+      errno = 0;
+      server.handleClient();
+    }
     delay(up ? 5 : 250);
   }
 }
@@ -186,4 +201,64 @@ bool cameraSetPassword(const String& next) {
 }
 
 void cameraSetEnabled(bool next) { enabled = next; }
+
+#ifdef PROBE_TEST_HOOKS
+#include <mbedtls/base64.h>
+
+void cameraSelfTest() {
+  logTo->printf("TT test: PSRAM %u bytes, free heap %u\n", (unsigned)ESP.getPsramSize(), (unsigned)ESP.getFreeHeap());
+  if (!sensorStart()) return;
+  sensor_t* s = esp_camera_sensor_get();
+  logTo->printf("TT test: sensor id 0x%x, free heap %u\n", (unsigned)s->id.PID, (unsigned)ESP.getFreeHeap());
+  // Do the sync lines move? Counts level changes over half a second.
+  const int lines[] = {6, 7, 13};
+  const char* names[] = {"VSYNC", "HREF", "PCLK"};
+  for (int i = 0; i < 3; i++) {
+    unsigned changes = 0;
+    int last = digitalRead(lines[i]);
+    const unsigned long from = millis();
+    while (millis() - from < 500) {
+      const int level = digitalRead(lines[i]);
+      if (level != last) changes++;
+      last = level;
+    }
+    logTo->printf("TT test: %s (GPIO %d) changed %u times in 0.5 s\n", names[i], lines[i], changes);
+  }
+  const unsigned FRAMES = 60;
+  unsigned got = 0, bad = 0;
+  uint32_t bytes = 0;
+  camera_fb_t* fb = nullptr;
+  const unsigned long started = millis();
+  for (unsigned i = 0; i < FRAMES; i++) {
+    if (fb != nullptr) esp_camera_fb_return(fb);
+    fb = esp_camera_fb_get();
+    if (fb == nullptr) {
+      bad++;
+      logTo->printf("TT test: picture %u didn't arrive (%lu ms)\n", i + 1, millis() - started);
+      if (bad >= 3) break;
+      continue;
+    }
+    got++;
+    bytes += fb->len;
+    if (fb->len < 4 || fb->buf[0] != 0xff || fb->buf[1] != 0xd8) bad++;
+  }
+  const unsigned long took = millis() - started;
+  logTo->printf("TT test: %u of %u pictures, %u bad, %lu ms, average %u bytes\n", got, FRAMES, bad, took,
+                (unsigned)(got ? bytes / got : 0));
+  if (fb != nullptr) {
+    logTo->printf("TT test: picture %ux%u %u bytes\n", (unsigned)fb->width, (unsigned)fb->height, (unsigned)fb->len);
+    for (size_t at = 0; at < fb->len; at += 57) {
+      unsigned char line[80];
+      size_t n = 0;
+      mbedtls_base64_encode(line, sizeof(line), &n, fb->buf + at, fb->len - at < 57 ? fb->len - at : 57);
+      logTo->printf("TJ %s\n", (const char*)line);
+      delay(2);
+    }
+    logTo->println("TT test: picture end");
+    esp_camera_fb_return(fb);
+  }
+  esp_camera_deinit();
+  logTo->printf("TT test: camera stopped, free heap %u\n", (unsigned)ESP.getFreeHeap());
+}
+#endif
 #endif

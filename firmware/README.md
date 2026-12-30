@@ -17,8 +17,9 @@ are set after flashing.
 ## Camera board (experimental)
 
 `esp32s3cam` is a separate image for ESP32-S3-CAM boards with 16 MB flash,
-8 MB PSRAM and an OV3660 or OV2640 (sold by FORIOT and others). **Compiled
-and booted in QEMU only; not yet run on our hardware, not on `/flash`.** Don't
+8 MB PSRAM and an OV3660 or OV2640 (sold by FORIOT and others). **Live
+page tested on one FORIOT board (2026-12-30); sensors, the plan check and
+updates not yet (HARDWARE-TESTS.md test 18). Not on `/flash`.** Don't
 use the plain ESP32-S3 image for the camera: it has no camera support and its
 sensor pins are the camera's.
 

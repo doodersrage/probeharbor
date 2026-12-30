@@ -16,4 +16,8 @@ void cameraBegin(Print& log);
 bool cameraSetPassword(const String& password);
 /** Whether the server says this device's plan includes the camera. */
 void cameraSetEnabled(bool enabled);
+#ifdef PROBE_TEST_HOOKS
+/** Take pictures without Wi-Fi, print sizes and speed, and send the last one as base64. */
+void cameraSelfTest();
+#endif
 #endif

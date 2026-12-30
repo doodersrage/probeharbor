@@ -6713,4 +6713,8 @@ for this board only. Step 1 of 4 (plan, "Next engineering" 6).
 
 No migration, no ingest or public API change. Not on pricing or `/flash`.
 Evidence: all four images compile and reach their version line in QEMU (no camera or Wi-Fi there); `/api/camera/access` tested on
-Postgres. **Nothing has run on a real camera board** (`HARDWARE-TESTS.md` 18).
+Postgres. On the owner's FORIOT board the same day: 10 frames a second over Wi-Fi,
+sign-in, time limit, 20 of 20 reopens. That run found and fixed two bugs the
+emulator couldn't show (camera clock, dropped reloads). **Still untested on
+hardware:** sensors on the new pins, readings while someone watches, the plan
+check against the live server, updates (`HARDWARE-TESTS.md` 18).
