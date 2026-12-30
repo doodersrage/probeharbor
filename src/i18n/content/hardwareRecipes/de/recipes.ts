@@ -85,6 +85,14 @@ export default {
       "Auf Hardware getestet mit einem DHT22 an GPIO 4. Die Einstellungen gehen über beide USB-Ports (ab Firmware 1.2.5).",
     links: [flash],
   },
+  "esp32-s3-cam": {
+    title: "ESP32-S3-CAM-Kameraboard",
+    hardware: "ESP32-S3-CAM mit 16 MB Flash, 8 MB PSRAM und OV3660-Kamera",
+    path: "Firmware mit PlatformIO bauen",
+    notes:
+      "Erfordert den Pro-Tarif. Zeigt Live-Video in deinem Heimnetz, geschützt durch ein Passwort, das du festlegst. Es zeichnet nicht auf, erkennt keine Bewegung und funktioniert nicht von unterwegs. Das Live-Bild wurde auf einem FORIOT-Board getestet; Sensoren an diesem Board sind noch nicht auf Hardware getestet. Die Einrichtung steht in firmware/README.md in unserem GitHub-Repository.",
+    links: [{ label: "Tarife" }],
+  },
   "home-assistant": {
     title: "Sensoren, die schon in Home Assistant sind",
     hardware: "Jeder Zigbee-, Z-Wave- oder WLAN-Sensor, den Home Assistant sieht",

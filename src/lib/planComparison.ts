@@ -250,6 +250,17 @@ export const PLAN_FEATURE_ROWS: PlanFeatureRow[] = [
     anchor: "thermostat-integration",
   },
   {
+    // Only what works today: no recording, no viewing away from home.
+    id: "camera",
+    category: "Integrations",
+    label: "Live camera view on your home network (ESP32-S3-CAM, experimental)",
+    free: "—",
+    member: "—",
+    pro: PRO_LIKE,
+    portfolio: PRO_LIKE,
+    anchor: "camera",
+  },
+  {
     id: "multi_property",
     category: "Households",
     label: "Owned properties",

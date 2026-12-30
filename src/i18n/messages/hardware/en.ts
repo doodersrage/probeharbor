@@ -29,6 +29,8 @@ const en = {
   verifiedExplain: "we've run this combination on a real board and seen readings arrive.",
   builtInExplain:
     "the flasher firmware supports it, but we haven't wired one up ourselves yet. Tell us if it works for you.",
+  experimentalExplain:
+    "it runs on a real board, but parts are untested and it may change. The card says which parts.",
   guideExplain:
     "a documented path where you adapt example code or configuration. Anything that can send JSON over HTTPS can report.",
   /** Client-side filter count. */

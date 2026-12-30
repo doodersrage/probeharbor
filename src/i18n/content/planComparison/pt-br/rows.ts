@@ -96,6 +96,11 @@ export default {
     label: "Contexto da casa a partir de um termostato (referência interna via Home Assistant)",
     ...all,
   },
+  camera: {
+    category: "Integrações",
+    label: "Câmera ao vivo na sua rede doméstica (ESP32-S3-CAM, experimental)",
+    ...paid,
+  },
   multi_property: {
     category: "Residências",
     label: "Imóveis próprios",

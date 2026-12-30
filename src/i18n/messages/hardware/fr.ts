@@ -23,6 +23,8 @@ const fr: HardwareMessages = {
     "nous avons fait tourner cette combinaison sur une vraie carte et vu les relevés arriver.",
   builtInExplain:
     "le firmware de l’outil de flashage le prend en charge, mais nous ne l’avons pas encore câblé nous-mêmes. Dites-nous si ça marche chez vous.",
+  experimentalExplain:
+    "fonctionne sur une vraie carte, mais certaines parties ne sont pas testées et cela peut changer. La fiche précise lesquelles.",
   guideExplain:
     "une méthode documentée où vous adaptez un exemple de code ou de configuration. Tout ce qui peut envoyer du JSON en HTTPS peut remonter des données.",
   countNone: "Aucun résultat ; essayez un autre filtre.",
@@ -31,6 +33,7 @@ const fr: HardwareMessages = {
   statusLabels: {
     verified: "Vérifié sur matériel",
     "built-in": "Intégré, pas encore testé sur matériel",
+    experimental: "Expérimental, testé en partie",
     guide: "Guide : vous écrivez le code",
   },
   goalLabels: {
@@ -40,6 +43,7 @@ const fr: HardwareMessages = {
     door: "Porte",
     air: "Qualité de l’air / pression",
     battery: "Batterie",
+    camera: "Vue caméra en direct",
   },
 };
 

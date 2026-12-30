@@ -2,11 +2,12 @@
  * Hardware explorer data (/hardware). Keep `status` honest:
  * - "verified": we ran this exact combination on real hardware into production.
  * - "built-in": the web-flasher firmware supports it, but we haven't run it on hardware yet.
+ * - "experimental": works in part on real hardware; the notes say what is untested. Not in the web flasher.
  * - "guide": documented path; you write or adapt the code (check it with /payload-checker).
  * Update a recipe to "verified" only after a real board has posted readings.
  */
-export type RecipeStatus = "verified" | "built-in" | "guide";
-export type RecipeGoal = "freeze" | "humidity" | "leak" | "door" | "air" | "battery";
+export type RecipeStatus = "verified" | "built-in" | "experimental" | "guide";
+export type RecipeGoal = "freeze" | "humidity" | "leak" | "door" | "air" | "battery" | "camera";
 
 export type HardwareRecipe = {
   id: string;
@@ -24,6 +25,7 @@ export type HardwareRecipe = {
 export const RECIPE_STATUS_LABELS: Record<RecipeStatus, string> = {
   verified: "Verified on hardware",
   "built-in": "Built in, not yet hardware-tested",
+  experimental: "Experimental, partly tested",
   guide: "Guide: you write the code",
 };
 
@@ -34,6 +36,7 @@ export const RECIPE_GOAL_LABELS: Record<RecipeGoal, string> = {
   door: "Door",
   air: "Air quality / pressure",
   battery: "Battery",
+  camera: "Live camera view",
 };
 
 const flash = { label: "Web flasher", href: "/flash" };
@@ -159,6 +162,18 @@ export const HARDWARE_RECIPES: HardwareRecipe[] = [
     notes:
       "Run on hardware with a DHT22 on GPIO 4. Settings go over either USB port (firmware 1.2.5 or later).",
     links: [flash],
+  },
+  {
+    id: "esp32-s3-cam",
+    title: "ESP32-S3-CAM camera board",
+    hardware: "ESP32-S3-CAM with 16 MB flash, 8 MB PSRAM and an OV3660 camera",
+    path: "Build the firmware with PlatformIO",
+    goals: ["camera"],
+    status: "experimental",
+    noCode: false,
+    notes:
+      "Needs a Pro plan. Shows live video on your home network, behind a password you set. It doesn't record, detect motion, or work away from home. The live view was tested on one FORIOT board; sensors on this board are not yet hardware-tested. Setup steps are in firmware/README.md in our GitHub repository.",
+    links: [{ label: "Plans", href: "/pricing" }],
   },
   {
     id: "home-assistant",
