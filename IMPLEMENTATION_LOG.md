@@ -6716,6 +6716,43 @@ and `/hardware` (five languages) as experimental, Pro, live view only; not on `/
 Evidence: all four images compile and reach their version line in QEMU (no camera or Wi-Fi there); `/api/camera/access` tested on
 Postgres. On the owner's FORIOT board the same day: 10 frames a second over Wi-Fi,
 sign-in, time limit, 20 of 20 reopens. That run found and fixed two bugs the
-emulator couldn't show (camera clock, dropped reloads). **Still untested on
-hardware:** sensors on the new pins, readings while someone watches, the plan
-check against the live server, updates (`HARDWARE-TESTS.md` 18).
+emulator couldn't show (camera clock, dropped reloads). Later that day, with the
+owner's key: plan check and `post 200` against the live server, and the owner
+signed in and watched. **Still untested on hardware:** sensors on the new
+pins, readings while someone watches, updates (`HARDWARE-TESTS.md` 18).
+
+## Camera board, step 2: pictures on request (2026-12-30)
+
+A "Take a picture" button on the camera's device page. The board asks
+`GET /api/camera/access` every minute (was 10); the answer now carries a
+one-time request id when someone pressed the button. The board sends one JPEG
+to `POST /api/camera/still`, and the page shows it with the time it was taken.
+
+- **Who:** owners, members and viewers of the household see pictures; owners
+  and members take and delete them. Alert-only contacts and property managers
+  get nothing. No share link or API key reaches them.
+- **Upload only on request:** a request works once and lapses after 10
+  minutes, so a leaked device key can't fill the storage. A failed save puts
+  it back with its original time.
+- **Limits:** 50 a day per camera (UTC), 400 KB, complete JPEGs up to 2048 px,
+  Pro checked at the request and at the upload. After a downgrade, pictures
+  already taken stay visible until they expire.
+- **Storage:** `camera-stills/<household>/<id>.jpg` in the private
+  `HISTORY_ARCHIVE` bucket. Deleted after 30 days, or within about an hour of
+  deleting the device (hidden at once); deleted with the household.
+- **Known gap:** if storage fails while an account is being deleted, its
+  picture files stay behind with no row to find them by (logged as an error).
+  An R2 lifecycle rule deleting `camera-stills/` after 31 days would cover it;
+  not set up.
+- **Not covered:** the JSON data export has no pictures (privacy page says so).
+- **Older camera firmware** ignores `capture` and keeps working.
+
+**Migration `0009_camera_stills.sql`: apply before deploying** (two new tables,
+nothing existing changes). No new binding, secret or cron.
+
+Evidence: routes tested on Postgres with a stand-in for storage (roles, other
+households, one use, limits, expiry, failed storage). Button to picture to
+delete run in a browser against a local database, with a script as the camera.
+On the owner's board, five of five stills taken, 1024x768, about 1.2 s each,
+no memory lost. **Not tested:** a still sent by the board to the live server,
+a still while someone watches, real R2.

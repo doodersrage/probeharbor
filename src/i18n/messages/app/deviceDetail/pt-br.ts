@@ -193,6 +193,33 @@ const ptBr: DeviceDetailMessages = {
     rejected: ", {count} rejeitados",
     end: ".",
   },
+  camera: {
+    title: "Câmera",
+    take: "Tirar uma foto",
+    waiting: "Aguardando a câmera…",
+    waitingHint:
+      "A câmera se conecta cerca de uma vez por minuto, então isso pode levar mais ou menos um minuto.",
+    arrived: "Nova foto recebida.",
+    noAnswer:
+      "A câmera não enviou uma foto. Verifique se ela está ligada e no Wi-Fi e tente de novo.",
+    limit: "Esta câmera atingiu o limite de hoje de {count} fotos. Ele é zerado à meia-noite UTC.",
+    failed: "Não foi possível pedir a foto. Tente de novo.",
+    none: "Ainda não há fotos.",
+    latest: "Última foto, tirada em {time}. Não é ao vivo.",
+    older: "Foto anterior, tirada em {time}.",
+    alt: "Foto desta câmera, tirada em {time}",
+    loadError: "Não foi possível carregar esta foto.",
+    earlier: "Fotos anteriores",
+    delete: "Excluir foto",
+    deleteConfirm: "Excluir esta foto? Isso não pode ser desfeito.",
+    deleted: "Foto excluída.",
+    deleteFailed: "Não foi possível excluir a foto. Tente de novo.",
+    late: "A câmera se conectou pela última vez em {time}. Ela pode estar desligada ou offline.",
+    needsPro: "Para tirar fotos é preciso o plano Pro.",
+    plans: "Ver planos",
+    privacy:
+      "Só proprietários, membros e visualizadores desta residência podem ver estas fotos. Elas são excluídas após 30 dias.",
+  },
   maintenance: {
     title: "Manutenção",
     downloadDiagnostics: "Baixar diagnóstico",

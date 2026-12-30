@@ -194,6 +194,33 @@ const es: DeviceDetailMessages = {
     rejected: ", {count} rechazadas",
     end: ".",
   },
+  camera: {
+    title: "Cámara",
+    take: "Tomar una foto",
+    waiting: "Esperando a la cámara…",
+    waitingHint:
+      "La cámara se conecta aproximadamente una vez por minuto, así que puede tardar alrededor de un minuto.",
+    arrived: "Foto nueva recibida.",
+    noAnswer:
+      "La cámara no envió ninguna foto. Comprueba que tenga corriente y Wi-Fi, e inténtalo de nuevo.",
+    limit: "Esta cámara alcanzó el límite de hoy de {count} fotos. Se restablece a medianoche UTC.",
+    failed: "No se pudo pedir la foto. Inténtalo de nuevo.",
+    none: "Aún no hay fotos.",
+    latest: "Última foto, tomada el {time}. No es en directo.",
+    older: "Foto anterior, tomada el {time}.",
+    alt: "Foto de esta cámara, tomada el {time}",
+    loadError: "No se pudo cargar esta foto.",
+    earlier: "Fotos anteriores",
+    delete: "Eliminar foto",
+    deleteConfirm: "¿Eliminar esta foto? No se puede deshacer.",
+    deleted: "Foto eliminada.",
+    deleteFailed: "No se pudo eliminar la foto. Inténtalo de nuevo.",
+    late: "La cámara se conectó por última vez el {time}. Puede estar apagada o sin conexión.",
+    needsPro: "Para tomar fotos necesitas el plan Pro.",
+    plans: "Ver planes",
+    privacy:
+      "Solo los propietarios, miembros y observadores de este hogar pueden ver estas fotos. Se eliminan a los 30 días.",
+  },
   maintenance: {
     title: "Mantenimiento",
     downloadDiagnostics: "Descargar diagnóstico",

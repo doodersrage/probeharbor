@@ -49,6 +49,8 @@ describe("deleteUserAccount stored files", () => {
       "archives/h1/2026-09-01.json",
       "archives/h1/2026-10-01.json",
       "archives/h2/2026-10-01.json",
+      "camera-stills/h1/a.jpg",
+      "camera-stills/h2/b.jpg",
       "chart-shares/tok1.png",
       "chart-shares/other.png",
     ])
@@ -58,7 +60,11 @@ describe("deleteUserAccount stored files", () => {
     const result = await deleteUserAccount("user-1");
 
     expect(result.error).toBeNull();
-    expect([...objects].sort()).toEqual(["archives/h2/2026-10-01.json", "chart-shares/other.png"]);
+    expect([...objects].sort()).toEqual([
+      "archives/h2/2026-10-01.json",
+      "camera-stills/h2/b.jpg",
+      "chart-shares/other.png",
+    ]);
     expect(mockDeleteUserRow).toHaveBeenCalledWith("user-1");
   });
 

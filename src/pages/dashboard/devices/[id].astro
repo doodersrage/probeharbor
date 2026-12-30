@@ -20,6 +20,11 @@ import { getDisplayPreferencesFromMetadata } from "../../../lib/userPreferences"
 import { calibrationOffsetUnit } from "../../../lib/sensorCalibration";
 import { firmwareUpdateAvailable, LATEST_FIRMWARE_VERSION, pairingAvailable } from "../../../lib/firmwareVersion";
 import PairProbeButton from "../../../components/PairProbeButton";
+import CameraCard from "../../../components/CameraCard";
+import { householdCanUseCamera } from "../../../lib/cameraAccess";
+import { CAMERA_DAILY_STILLS } from "../../../lib/cameraLimits";
+import { canUseCameraControls, canViewCamera } from "../../../lib/cameraRequest";
+import { getCameraStatus } from "../../../lib/db/camera";
 import { isUserAdmin } from "../../../lib/adminAccess";
 import { getRuntimeEnv } from "../../../lib/runtimeEnv";
 import { listIngestStatsForHousehold } from "../../../lib/ingestStats";
@@ -80,6 +85,15 @@ const [latestAll, stuck, ingestStats, dayChart, alertSettings] = await Promise.a
     : Promise.resolve(null),
   hasChartSensors ? getAlertSettingsForUser(user.id).catch(() => null) : Promise.resolve(null),
 ]);
+// Only for camera boards (they've checked in at least once), and only for people who may see inside.
+const camera =
+  isPush && canViewCamera(role)
+    ? await getCameraStatus(householdId, device.id).catch((error) => {
+        console.error("Camera status not loaded:", error instanceof Error ? error.message : error);
+        return null;
+      })
+    : null;
+const cameraPlan = camera ? await householdCanUseCamera(householdId).catch(() => false) : false;
 const dayChartHasData = Boolean(
   dayChart && !dayChart.error && (dayChart.points.length > 0 || (dayChart.humidityOnly?.length ?? 0) > 0),
 );
@@ -304,6 +318,22 @@ function offsetWithUnit(sensor: { offset_num?: number | null; kind?: string | nu
         ) : (
           <p class="card-subtitle mb-0" data-testid="device-chart-empty">{dayChart?.error ? t.chart.error : t.chart.empty}</p>
         )}
+      </section>
+    )}
+
+    {camera && (
+      <section class="card" aria-labelledby="device-camera-title" id="camera">
+        <h2 class="card-title" id="device-camera-title">{t.camera.title}</h2>
+        <CameraCard
+          client:only="preact"
+          deviceId={device.id}
+          initial={camera}
+          canControl={canUseCameraControls(role)}
+          hasPlan={cameraPlan}
+          dailyLimit={CAMERA_DAILY_STILLS}
+          text={t.camera}
+          locale={locale === "en" ? undefined : LOCALE_META[locale].intl}
+        />
       </section>
     )}
 
