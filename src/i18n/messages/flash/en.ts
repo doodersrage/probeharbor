@@ -71,7 +71,7 @@ const en = {
   partsAndWiring: "Parts list and wiring",
   beforeTitle: "Before you start",
   wireHtml:
-    'Wire the sensor: power to 3.3V, ground to GND, data to GPIO 4, with a 4.7kΩ resistor between data and 3.3V (<a class="text-link" href="/about/esp32-freeze-kit">diagram</a>). That\'s the same for a DS18B20 probe (red, black, yellow wires) and a DHT22; the firmware detects which one is connected.',
+    'Wire the sensor: power to 3.3V, ground to GND, data to GPIO 4, with a 4.7kΩ resistor between data and 3.3V (<a class="text-link" href="/wiring?board=esp32&amp;part=ds18b20#diagram">diagram</a>). That\'s the same for a DS18B20 probe (red, black, yellow wires) and a DHT22; the firmware detects which one is connected.',
   extrasIntro:
     "Optional extras, on these pins (each switch or contact goes between the pin and GND):",
   pinTable: {

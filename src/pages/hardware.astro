@@ -5,11 +5,14 @@ import { getBreadcrumbSchema, resolveSiteUrl } from "../lib/schemaMarkup";
 import type { RecipeGoal } from "../lib/hardwareRecipes";
 import { getLocale, localizePath } from "../i18n";
 import { hardwareMessages } from "../i18n/messages/hardware";
+import { wiringMessages } from "../i18n/messages/wiring";
+import { RECIPE_WIRING, wiringHref } from "../lib/wiring";
 import { getLocalizedHardwareRecipes } from "../i18n/content/hardwareRecipes";
 
 const locale = getLocale(Astro);
 const t = hardwareMessages(locale);
 const recipes = getLocalizedHardwareRecipes(locale);
+const wiringLabel = wiringMessages(locale).diagramLink;
 const title = t.title;
 const description = t.description;
 
@@ -74,6 +77,9 @@ const countText = { none: t.countNone, one: t.countOne, many: t.countMany };
           </dl>
           <p class="text-sm mb-3">{recipe.notes}</p>
           <p class="mb-0 flex flex-wrap gap-3 text-sm">
+            {RECIPE_WIRING[recipe.id] && (
+              <a class="text-link" href={wiringHref(RECIPE_WIRING[recipe.id]!.board, RECIPE_WIRING[recipe.id]!.part)}>{wiringLabel}</a>
+            )}
             {recipe.links.map((link) => (
               <a class="text-link" href={link.href}>{link.label}</a>
             ))}

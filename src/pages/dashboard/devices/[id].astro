@@ -1,4 +1,5 @@
 ---
+import { wiringMessages } from "../../../i18n/messages/wiring";
 import DashboardLayout from "../../../layouts/DashboardLayout.astro";
 import ReadingAgeBadge from "../../../components/dashboard/ReadingAgeBadge.astro";
 import SensorReplaceCard from "../../../components/dashboard/SensorReplaceCard.astro";
@@ -554,6 +555,7 @@ function offsetWithUnit(sensor: { offset_num?: number | null; kind?: string | nu
           )}
           <a class="btn-ghost" href="/payload-checker">{t.connection.checkPayload}</a>
           <a class="btn-ghost" href="/flash">{t.connection.browserFlasher}</a>
+          <a class="btn-ghost" href="/wiring">{wiringMessages(locale).breadcrumb}</a>
           <a class="btn-ghost" href="/about/ingest-and-webhooks">{t.connection.ingestDocs}</a>
         </div>
         {phoneSetup && (

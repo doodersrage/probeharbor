@@ -72,7 +72,7 @@ const ptBr: FlashMessages = {
   partsAndWiring: "Lista de peças e ligação",
   beforeTitle: "Antes de começar",
   wireHtml:
-    'Ligue o sensor: alimentação em 3,3 V, terra em GND e dados no GPIO 4, com um resistor de 4,7 kΩ entre dados e 3,3 V (<a class="text-link" href="/about/esp32-freeze-kit">diagrama</a>). É igual para uma sonda DS18B20 (fios vermelho, preto e amarelo) e para um DHT22; o firmware detecta qual está conectado.',
+    'Ligue o sensor: alimentação em 3,3 V, terra em GND e dados no GPIO 4, com um resistor de 4,7 kΩ entre dados e 3,3 V (<a class="text-link" href="/wiring?board=esp32&amp;part=ds18b20#diagram">diagrama</a>). É igual para uma sonda DS18B20 (fios vermelho, preto e amarelo) e para um DHT22; o firmware detecta qual está conectado.',
   extrasIntro:
     "Extras opcionais, nestes pinos (cada interruptor ou contato fica entre o pino e o GND):",
   pinTable: {

@@ -1,0 +1,177 @@
+---
+// Draws one diagram from src/lib/wiring.ts. The table next to it on the page
+// says the same in words.
+import type { Diagram } from "../lib/wiring";
+
+interface Props {
+  diagram: Diagram;
+  boardName: string;
+  partName?: string;
+  title: string;
+  /** Translated names for the marked pins (board view) and the part's wires. */
+  roleText: Record<string, string>;
+  pinText: (pin: string) => string;
+  usb: string;
+  describedBy: string;
+}
+const { diagram: d, boardName, partName, title, roleText, pinText, usb, describedBy } = Astro.props;
+// Wired diagrams have nothing in the outer margins (the board view has labels
+// there): crop them, so the text stays readable on a phone.
+const margin = d.part ? d.part.x - 6 : 0;
+const usbX = d.board.x + d.board.w / 2;
+const bottom = d.board.y + d.board.h;
+const zigzag = "l3 -5l6 10l6 -10l6 10l6 -10l6 10l3 -5";
+---
+<svg
+  class="wiring-svg"
+  viewBox={`${margin} 0 ${d.width - 2 * margin} ${d.height}`}
+  style={`max-width:${(d.width - 2 * margin) * 1.15}px`}
+  role="img"
+  aria-labelledby="wiring-svg-title"
+  aria-describedby={describedBy}
+  data-testid="wiring-diagram"
+>
+  <title id="wiring-svg-title">{title}</title>
+  <rect class:list={["board", { loose: !d.positionsKnown }]} x={d.board.x} y={d.board.y} width={d.board.w} height={d.board.h} rx="8" />
+  <text class="name" x={usbX} y={d.board.y + 21}>{boardName}</text>
+  {d.positionsKnown && (
+    <>
+      <rect class="usb" x={usbX - 22} y={bottom - 16} width="44" height="22" rx="3" />
+      <text class="usbtext" x={usbX} y={bottom - 1}>{usb}</text>
+    </>
+  )}
+
+  {d.wires.map((w) => <path class:list={["wire", w.color]} d={w.path} />)}
+
+  {d.across && (
+    <g class="resistor">
+      <path d={`M${d.across.x1} ${d.across.y}H${(d.across.x1 + d.across.x2) / 2 - 18}${zigzag}H${d.across.x2}`} />
+      <circle cx={d.across.x1} cy={d.across.y} r="3.5" />
+      <circle cx={d.across.x2} cy={d.across.y} r="3.5" />
+      <text x={(d.across.x1 + d.across.x2) / 2} y={d.across.y - 9}>{d.across.ohms}</text>
+    </g>
+  )}
+  {d.series && (
+    <g class="resistor">
+      <rect x={d.series.x - 8} y={d.series.y - 18} width="16" height="36" />
+      <path d={`M${d.series.x} ${d.series.y - 18}${"l-5 3l10 6l-10 6l10 6l-10 6l10 6l-5 3"}`} />
+      <text class="start" x={d.series.x - 12} y={d.series.y + 4}>{d.series.ohms}</text>
+    </g>
+  )}
+
+  {d.pads.map((p) => {
+    const left = p.side === "left";
+    return (
+      <g class:list={["pad", p.color]}>
+        <circle cx={p.x} cy={p.y} r={p.color ? 5.5 : 3.5} />
+        <text x={p.x + (left ? 11 : -11)} y={p.y + 4.5} text-anchor={left ? "start" : "end"}>
+          {p.printed ?? p.label}
+        </text>
+        {d.wires.length === 0 && p.role && (
+          <text class="role" x={p.x + (left ? -11 : 11)} y={p.y + 4.5} text-anchor={left ? "end" : "start"}>
+            {roleText[p.role]}
+          </text>
+        )}
+      </g>
+    );
+  })}
+
+  {d.part && (
+    <>
+      <rect class="part" x={d.part.x} y={d.part.y} width={d.part.w} height={d.part.h} rx="8" />
+      {d.wires.map((w) => (
+        <g class:list={["pad", w.color]}>
+          <circle cx={w.x} cy={d.part!.y} r="5.5" />
+          <text x={w.x} y={d.part!.y + 22} text-anchor="middle">{pinText(w.pin)}</text>
+        </g>
+      ))}
+      <text class="partname" x={d.width / 2} y={d.part.y + d.part.h - 12}>{partName}</text>
+    </>
+  )}
+</svg>
+
+<style>
+  .wiring-svg {
+    --w-power: #ff7b66;
+    --w-ground: #a9b8c3;
+    --w-signal: #6ab4ff;
+    --w-signal2: #7ddc9f;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    font-size: 13px;
+  }
+  :global(html[data-theme="light"]) .wiring-svg {
+    --w-power: #c0341a;
+    --w-ground: #3d4a56;
+    --w-signal: #1f63a8;
+    --w-signal2: #1d7a4c;
+  }
+  .power { --c: var(--w-power); }
+  .ground { --c: var(--w-ground); }
+  .signal { --c: var(--w-signal); }
+  .signal2 { --c: var(--w-signal2); }
+  .board,
+  .part {
+    fill: var(--color-surface-raised);
+    stroke: var(--color-text-muted);
+  }
+  .loose {
+    stroke-dasharray: 5 4;
+  }
+  .usb {
+    fill: var(--color-surface);
+    stroke: var(--color-text-muted);
+  }
+  text {
+    fill: var(--color-text);
+  }
+  .name,
+  .partname {
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  .usbtext {
+    font-size: 11px;
+    text-anchor: middle;
+    fill: var(--color-text-muted);
+  }
+  .wire {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .pad circle {
+    fill: var(--c, var(--color-text-muted));
+  }
+  .pad text {
+    fill: var(--color-text-muted);
+  }
+  .pad:is(.power, .ground, .signal, .signal2) text {
+    fill: var(--color-text);
+    font-weight: 600;
+  }
+  .pad:is(.power, .ground, .signal, .signal2) .role {
+    fill: var(--c);
+  }
+  .resistor path {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.8;
+  }
+  .resistor rect {
+    fill: var(--color-surface);
+  }
+  .resistor circle {
+    fill: var(--color-text);
+  }
+  .resistor text {
+    text-anchor: middle;
+    font-size: 12px;
+  }
+  .resistor .start {
+    text-anchor: end;
+  }
+</style>

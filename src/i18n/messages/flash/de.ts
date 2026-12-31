@@ -72,7 +72,7 @@ const de: FlashMessages = {
   partsAndWiring: "Teileliste und Verkabelung",
   beforeTitle: "Bevor du anfängst",
   wireHtml:
-    'Verkable den Sensor: Versorgung an 3,3 V, Masse an GND, Daten an GPIO 4, mit einem 4,7-kΩ-Widerstand zwischen Daten und 3,3 V (<a class="text-link" href="/about/esp32-freeze-kit">Schaltplan</a>). Das gilt für einen DS18B20-Fühler (rote, schwarze, gelbe Ader) genauso wie für einen DHT22; die Firmware erkennt, welcher angeschlossen ist.',
+    'Verkable den Sensor: Versorgung an 3,3 V, Masse an GND, Daten an GPIO 4, mit einem 4,7-kΩ-Widerstand zwischen Daten und 3,3 V (<a class="text-link" href="/wiring?board=esp32&amp;part=ds18b20#diagram">Schaltplan</a>). Das gilt für einen DS18B20-Fühler (rote, schwarze, gelbe Ader) genauso wie für einen DHT22; die Firmware erkennt, welcher angeschlossen ist.',
   extrasIntro:
     "Optionale Extras an diesen Pins (jeder Schalter oder Kontakt kommt zwischen Pin und GND):",
   pinTable: {

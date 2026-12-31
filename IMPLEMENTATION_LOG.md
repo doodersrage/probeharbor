@@ -6797,3 +6797,17 @@ day after applying `0010`: two movement pictures from the board reached the
 owner's page. An open page didn't show them until reloaded; it now looks every
 30 s. **Not tested:** someone at a distance (not confirmed), long runs, over a
 live view.
+
+## Wiring diagrams (2026-12-30)
+
+- `/wiring` (five languages): pick one of six boards and one of seven parts,
+  or the board alone. Server-rendered SVG plus a table saying the same.
+- `src/lib/wiring.ts` holds the pins and layouts. `wiring.test.ts` compares
+  the pins with `platformio.ini`, and checks that no two wires touch in any of
+  the 42 combinations. The `/flash` pin table now reads the same data.
+- Header layouts come from ESP32 Bench. The C3 SuperMini and S3-CAM have no
+  documented pad order, so only their pin labels are shown.
+- Each diagram shows the test status of that chip and part
+  (HARDWARE-TESTS.md). Add to `HARDWARE_TESTED` when a new one posts readings.
+- Not done: nobody has wired a board from these drawings yet; Feather boards
+  have no diagram (they link to the note on `/flash`); no step-by-step mode.

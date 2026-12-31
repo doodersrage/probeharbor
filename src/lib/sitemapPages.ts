@@ -64,6 +64,7 @@ const STATIC_PUBLIC_PATHS = [
   "/freeze-time-calculator",
   "/payload-checker",
   "/hardware",
+  "/wiring",
   "/pipe-freeze-forecast",
   "/flash",
   "/claims-pack",

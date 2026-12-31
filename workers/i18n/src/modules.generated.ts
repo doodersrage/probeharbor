@@ -574,6 +574,10 @@ import m570 from "../../../src/i18n/messages/systemStatus/de.ts";
 import m571 from "../../../src/i18n/messages/systemStatus/es.ts";
 import m572 from "../../../src/i18n/messages/systemStatus/fr.ts";
 import m573 from "../../../src/i18n/messages/systemStatus/pt-br.ts";
+import m574 from "../../../src/i18n/messages/wiring/de.ts";
+import m575 from "../../../src/i18n/messages/wiring/es.ts";
+import m576 from "../../../src/i18n/messages/wiring/fr.ts";
+import m577 from "../../../src/i18n/messages/wiring/pt-br.ts";
 
 export const MODULES: Record<string, { default: unknown }> = {
   "src/i18n/content/aboutExpanded/de/part1.ts": { default: m0 },
@@ -1150,4 +1154,8 @@ export const MODULES: Record<string, { default: unknown }> = {
   "src/i18n/messages/systemStatus/es.ts": { default: m571 },
   "src/i18n/messages/systemStatus/fr.ts": { default: m572 },
   "src/i18n/messages/systemStatus/pt-br.ts": { default: m573 },
+  "src/i18n/messages/wiring/de.ts": { default: m574 },
+  "src/i18n/messages/wiring/es.ts": { default: m575 },
+  "src/i18n/messages/wiring/fr.ts": { default: m576 },
+  "src/i18n/messages/wiring/pt-br.ts": { default: m577 },
 };

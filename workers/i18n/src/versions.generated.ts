@@ -118,7 +118,7 @@ export const CATALOG_VERSIONS: Record<string, string> = {
   "demo": "4e9e88d19d",
   "demoIslands": "95d3f5f262",
   "desktop": "08800c3da1",
-  "flash": "3807ccb1aa",
+  "flash": "6774c2173a",
   "flashBrowser": "11f114466b",
   "freezeMap": "8ff2e81049",
   "freezePipeForecast": "3a264142e2",
@@ -138,4 +138,5 @@ export const CATALOG_VERSIONS: Record<string, string> = {
   "shareKit": "2735f98db5",
   "stories": "223f09e589",
   "systemStatus": "eb1e86dc57",
+  "wiring": "f105434b78",
 };
