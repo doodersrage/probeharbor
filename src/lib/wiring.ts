@@ -98,7 +98,8 @@ export const WIRING_BOARDS = [
       right: "21 20 10 9 8 7 6 5".split(" "),
     },
     printed: { "3V3": "3.3", GND: "G" },
-    source: "https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout",
+    source:
+      "https://components101.com/development-boards/esp32c3-mini-development-board-datasheet-pinout",
   },
   {
     id: "esp32-s3-cam",
