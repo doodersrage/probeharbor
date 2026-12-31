@@ -6868,7 +6868,7 @@ defaults). No new binding, secret or cron.
 Evidence: routes on Postgres (one use, kind mix-ups, both limits, day change,
 roles, other households, failed storage, all three ways of deleting). Browser run
 against a local database with a clip from the owner's board and a script as the
-camera. On the board, test build: see `HARDWARE-TESTS.md` 18, "Clips". **Not
-tested:** the board getting its clip accepted (the live server had no such
-address yet), so the whole way from button to page with the board, a clip while
-someone watches live, a weak Wi-Fi signal.
+camera. On the board, test build: see `HARDWARE-TESTS.md` 18, "Clips". Deployed
+the same day after applying `0012`: the owner pressed the button, the board sent
+321,788 bytes in 10 s, and it worked on the live page. **Not tested:** a clip
+while someone watches live, a weak Wi-Fi signal.

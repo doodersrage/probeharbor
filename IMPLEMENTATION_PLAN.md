@@ -186,10 +186,9 @@ decision with its test and hardware evidence) is
       during live video are untested.
       Motion: a still when the picture changes, reported as the existing
       `motion` sensor kind so alert rules work.
-   4. **Built 2026-12-31, not deployed** (needs migration `0012`): clips of
-      about 5 s, only when someone presses the button. Recording and sending
-      work on the owner's board; button to page was run with a script as the
-      camera. A clip during live video is untested. Clips on movement: not
+   4. **Live 2026-12-31** (migration `0012` applied): clips of about 5 s, only
+      when someone presses the button. Button to page works on the owner's
+      board. A clip during live video is untested. Clips on movement: not
       built, would be a separate setting.
 
 ### Known untested paths

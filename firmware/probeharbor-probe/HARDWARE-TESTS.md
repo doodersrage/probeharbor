@@ -718,8 +718,12 @@ checked by eye. Six while watching for movement: no false movement.
 deployed yet), and the same request isn't tried again; the next readings went
 out on time, one of them during an upload. Sending 317 KB took 26 s once, then
 5 to 12 s in six runs at about -60 dBm (4 KB or 16 KB pieces made no clear
-difference). An accepted clip (201) hasn't been seen from the board yet. The
-steps below are not run.
+difference).
+
+**Step 1 against the live server, same day, normal build:** `clip sent (321788
+bytes, 10 s)`, no restart; the owner confirmed it worked on the page. Movement
+was reported 23 s before; its picture was refused (409: too soon or over the
+day's limit, not looked into). Steps 2 to 4 are not confirmed.
 
 Normal build, Pro account, the device's page open:
 
