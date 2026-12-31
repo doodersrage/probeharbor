@@ -6778,6 +6778,8 @@ compares pictures, reports `motion1` (the existing `motion` kind, so the
 - **Reading first, picture second,** and the reading goes out even when the
   picture is refused. No picture is resent.
 - **If the camera fails** there is no `motion1`, rather than a false "clear".
+  The sensor then keeps its last value with an old time, and no alert says so:
+  silent-sensor alerts cover temperature and humidity only.
 - **Known limit, not new:** rules for on/off sensors use the last value with no
   age limit, so a board that loses power during movement stays "detected"
   until it's back. Doors and leaks work the same way.

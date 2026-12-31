@@ -46,6 +46,8 @@ bool cameraTakeStill(uint8_t** data, size_t* length, unsigned long timeoutMs);
 void cameraSelfTest();
 /** Watch for movement for 40 s and print every score. */
 void cameraWatchTest();
+/** Highest movement scores since the last call, and how much stack the camera task never used. */
+void cameraWatchStats();
 /** Take five stills the way a dashboard request does, without uploading; print the last. */
 void cameraStillTest();
 #endif

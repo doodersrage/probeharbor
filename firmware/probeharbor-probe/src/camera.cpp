@@ -201,6 +201,11 @@ static void startLooking() {
   warmup = STILL_WARMUP_FRAMES;
 }
 
+#ifdef PROBE_TEST_HOOKS
+static volatile int peakChanged = 0, peakLargest = 0;
+static TaskHandle_t cameraTaskHandle = nullptr;
+#endif
+
 /** Compare one picture with the ones before it. */
 static void look(const camera_fb_t* fb) {
   if (warmup > 0) {
@@ -212,6 +217,10 @@ static void look(const camera_fb_t* fb) {
   const unsigned long now = stamp();
   const bool moved = detector.update(cells);
   lookedAt = now;
+#ifdef PROBE_TEST_HOOKS
+  if (detector.changed > peakChanged) peakChanged = detector.changed;
+  if (detector.largest > peakLargest) peakLargest = detector.largest;
+#endif
   if (!moved) return;
   movedAt = now;
   xSemaphoreTake(stillLock, portMAX_DELAY);
@@ -336,6 +345,12 @@ static void watchStep() {
     stopWatching();
     lookedAt = 0;
     lastTry = 0;
+    // A picture nobody collected mustn't turn up when watching starts again.
+    xSemaphoreTake(stillLock, portMAX_DELAY);
+    motionPictureWanted = false;
+    free(motionData);
+    motionData = nullptr;
+    xSemaphoreGive(stillLock);
     return;
   }
   if (!watching) {
@@ -361,6 +376,9 @@ static void watchStep() {
 }
 
 static void cameraTask(void*) {
+#ifdef PROBE_TEST_HOOKS
+  cameraTaskHandle = xTaskGetCurrentTaskHandle();
+#endif
   bool up = false;
   for (;;) {
     const bool want = pageOn();
@@ -462,6 +480,12 @@ bool cameraTakeStill(uint8_t** data, size_t* length, unsigned long timeoutMs) {
 
 #ifdef PROBE_TEST_HOOKS
 #include <mbedtls/base64.h>
+
+void cameraWatchStats() {
+  logTo->printf("TT test: peak changed %d largest %d, camera task stack left %u\n", peakChanged, peakLargest,
+                (unsigned)uxTaskGetStackHighWaterMark(cameraTaskHandle));
+  peakChanged = peakLargest = 0;
+}
 
 static void printPicture(const uint8_t* data, size_t length) {
   for (size_t at = 0; at < length; at += 57) {

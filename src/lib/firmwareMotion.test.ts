@@ -71,7 +71,7 @@ int main() {
     );
   });
 
-  it("stays quiet for a still room with noise and one flickering corner", () => {
+  it("stays quiet for a still room with noise, more of it in one corner", () => {
     const noisy = Array.from({ length: 200 }, (_, n) =>
       room().map(
         (v, i) => v + (((i * 31 + n * 17) % 9) - 4) + (i >= 13 && i < 16 ? (n % 2) * 22 : 0),

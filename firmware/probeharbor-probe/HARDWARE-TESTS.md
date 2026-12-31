@@ -679,8 +679,9 @@ run. Normal build, Pro account, the device's page open.
 **Still room only, FORIOT board, 2026-12-30, test build:** `TTTEST<TAB>watch`,
 two runs of 40 s, then `TTTEST<TAB>motion` for 3.5 minutes. No false movement;
 readings on time; five stills during it, a few ms each; free heap steady at
-about 188 KB. Largest change of a cell 22, all in a corner with a lamp; the
-limit is 24. Comparing one picture takes about 70 ms. **Real movement not
+about 188 KB. Largest change of a cell 22, always in the top right corner (bare wall, so
+noise from the camera or the lighting); the limit is 24, in at least 3 cells.
+Camera task: 6.2 KB of its 8 KB stack never used (no live view during it). Comparing one picture takes about 70 ms. **Real movement not
 tested yet.**
 
 Normal build, Pro account:

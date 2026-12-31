@@ -1279,7 +1279,8 @@ static void motionTick(unsigned long now) {
     static bool was = false;
     static unsigned long told = 0;
     const bool is = cameraMoved(MOTION_HOLD_MS);
-    if (is != was || now - told >= 30000UL) {
+    if (is != was || now - told >= 5000UL) {
+      cameraWatchStats();
       Console.printf("TT test: watching %d movement %d, free heap %u, free PSRAM %u\n", (int)cameraWatching(), (int)is,
                      (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
       was = is;

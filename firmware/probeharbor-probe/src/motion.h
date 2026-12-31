@@ -14,8 +14,8 @@ class MotionDetector {
  public:
   static const int COLS = 16, ROWS = 12, CELLS = COLS * ROWS;
   // A cell changed when its brightness (0-255) moved this much more than the
-  // whole picture did. A still room with a flickering lamp in view reached 22
-  // (FORIOT board, OV3660, 2026-12-30).
+  // whole picture did. Noise alone reached 22 in
+  // a still room (FORIOT board, OV3660, 2026-12-30).
   static const int CELL_CHANGE = 24;
   static const int MIN_CELLS = 3;
   // More than this at once is the light or the exposure, not something moving.
