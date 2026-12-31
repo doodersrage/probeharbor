@@ -219,6 +219,14 @@ const de: DeviceDetailMessages = {
     deleted: "Bild gelöscht.",
     deleteFailed: "Das Bild konnte nicht gelöscht werden. Versuche es erneut.",
     late: "Die Kamera hat sich zuletzt {time} gemeldet. Vielleicht ist sie aus oder offline.",
+    motionToggle: "Auf Bewegung achten",
+    motionHint:
+      "Die Kamera vergleicht Bilder, schickt eines, wenn sich etwas bewegt (höchstens alle 5 Minuten, 30 pro Tag), und meldet es als Bewegungssensor, den du in Alarmregeln nutzen kannst. Lampen, Schatten und Bildschirme können sie auslösen, und im Dunkeln sieht sie nichts.",
+    motionOn: "Gespeichert. Die Kamera beginnt in etwa einer Minute.",
+    motionOff: "Gespeichert. Die Kamera hört in etwa einer Minute auf.",
+    motionFailed: "Das konnte nicht gespeichert werden. Versuche es erneut.",
+    moved: "Bewegung",
+    movedCaption: "Aufgenommen, weil sich etwas bewegt hat.",
     needsPro: "Für Bilder brauchst du den Pro-Tarif.",
     plans: "Tarife ansehen",
     privacy:

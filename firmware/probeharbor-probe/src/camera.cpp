@@ -5,14 +5,21 @@
  * sent). The page is off until there is a password AND the server has said
  * the plan includes the camera (main.cpp, cameraAccessTick).
  *
- * The sensor only runs while someone is watching, or for a moment to take a
- * still that was asked for from the dashboard (cameraTakeStill). One viewer
+ * The sensor runs while someone is watching, for a moment to take a still
+ * that was asked for from the dashboard (cameraTakeStill), and all the time
+ * once the household turned on "Watch for movement" (cameraSetWatch). Only the
+ * camera task touches the sensor, so these can't collide. One viewer
  * at a time, and a stream ends after STREAM_MAX_MS so a forgotten tab doesn't
  * run it all day. The live video is never recorded or uploaded. The page is
  * plain HTTP: the video can be read by others on the same network, so don't
  * forward the port.
  */
 #include "camera.h"
+
+#include "motion.h"
+
+#include <esp_jpg_decode.h>
+#include <esp_task_wdt.h>
 
 #include <WebServer.h>
 #include <WiFi.h>
@@ -117,6 +124,109 @@ static bool signedIn() {
   return false;
 }
 
+/** Adds up a picture's brightness per grid cell while it's decoded at 1/8 size. */
+struct GridReader {
+  const camera_fb_t* fb;
+  uint16_t width, height;
+  uint32_t sum[MotionDetector::CELLS];
+  uint16_t count[MotionDetector::CELLS];
+};
+
+static size_t gridRead(void* arg, size_t index, uint8_t* buf, size_t len) {
+  const camera_fb_t* fb = ((GridReader*)arg)->fb;
+  if (index >= fb->len) return 0;
+  if (len > fb->len - index) len = fb->len - index;
+  if (buf != nullptr) memcpy(buf, fb->buf + index, len);
+  return len;
+}
+
+static bool gridWrite(void* arg, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8_t* data) {
+  GridReader* g = (GridReader*)arg;
+  if (data == nullptr) {  // called with the size first, and once at the end
+    if (x == 0 && y == 0 && w > 0) {
+      g->width = w;
+      g->height = h;
+    }
+    return true;
+  }
+  for (uint16_t row = 0; row < h; row++) {
+    for (uint16_t col = 0; col < w; col++, data += 3) {
+      const int cx = (x + col) * MotionDetector::COLS / g->width, cy = (y + row) * MotionDetector::ROWS / g->height;
+      if (cx >= MotionDetector::COLS || cy >= MotionDetector::ROWS) continue;
+      const int cell = cy * MotionDetector::COLS + cx;
+      g->sum[cell] += (data[0] + 2 * data[1] + data[2]) / 4;
+      g->count[cell]++;
+    }
+  }
+  return true;
+}
+
+static bool readGrid(const camera_fb_t* fb, uint8_t* cells) {
+  static GridReader g;  // only the camera task (or the self test, with it idle) comes here
+  memset(&g, 0, sizeof(g));
+  g.fb = fb;
+  if (esp_jpg_decode(fb->len, JPG_SCALE_8X, gridRead, gridWrite, &g) != ESP_OK || g.width == 0) return false;
+  for (int i = 0; i < MotionDetector::CELLS; i++) {
+    if (g.count[i] == 0) return false;
+    cells[i] = g.sum[i] / g.count[i];
+  }
+  return true;
+}
+
+// Watching for movement. The camera task sets lookedAt and movedAt.
+static const unsigned long LOOK_EVERY_MS = 500UL;
+static const unsigned long WATCH_RETRY_MS = 60000UL;
+static volatile bool watchWanted = false;
+static volatile bool paused = false;
+static volatile unsigned long lookedAt = 0;  // 0: not watching
+static volatile unsigned long movedAt = 0;   // 0: nothing yet
+static MotionDetector detector;
+static uint8_t warmup = 0;
+// Guarded by stillLock.
+static bool motionPictureWanted = false;
+static uint8_t* motionData = nullptr;
+static size_t motionLength = 0;
+static time_t motionTakenAt = 0;
+
+/** Now, never 0: that means "not yet". */
+static unsigned long stamp() {
+  const unsigned long now = millis();
+  return now == 0 ? 1 : now;
+}
+
+static bool watchOn() { return watchWanted && enabled && !paused; }
+
+static void startLooking() {
+  detector.reset();
+  warmup = STILL_WARMUP_FRAMES;
+}
+
+/** Compare one picture with the ones before it. */
+static void look(const camera_fb_t* fb) {
+  if (warmup > 0) {
+    warmup--;
+    return;
+  }
+  uint8_t cells[MotionDetector::CELLS];
+  if (!readGrid(fb, cells)) return;  // lookedAt gets old, and "watching" ends
+  const unsigned long now = stamp();
+  const bool moved = detector.update(cells);
+  lookedAt = now;
+  if (!moved) return;
+  movedAt = now;
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  if (motionPictureWanted && motionData == nullptr) {
+    motionData = (uint8_t*)ps_malloc(fb->len);
+    if (motionData != nullptr) {
+      memcpy(motionData, fb->buf, fb->len);
+      motionLength = fb->len;
+      motionTakenAt = time(nullptr);
+      motionPictureWanted = false;
+    }
+  }
+  xSemaphoreGive(stillLock);
+}
+
 static bool stillPending() {
   xSemaphoreTake(stillLock, portMAX_DELAY);
   const bool wanted = stillWanted;
@@ -163,8 +273,18 @@ static void handlePage() {
   server.send_P(200, "text/html; charset=utf-8", PAGE);
 }
 
+static bool watching = false;  // the sensor is on for watching (camera task only)
+
+static void stopWatching() {
+  if (watching) esp_camera_deinit();
+  watching = false;
+}
+
 static void handleStream() {
   if (!signedIn()) return;
+  stopWatching();  // the task starts it again after the viewer leaves
+  startLooking();
+  unsigned long lastLook = 0;
   if (!sensorStart(FRAMESIZE_VGA)) {
     server.send(503, "text/plain", "The camera didn't start.");
     return;
@@ -189,6 +309,10 @@ static void handleStream() {
       break;
     }
     if (stillPending()) answerStill(fb);
+    if (watchOn() && (warmup > 0 || frameAt - lastLook >= LOOK_EVERY_MS)) {
+      lastLook = frameAt;
+      look(fb);
+    }
     char head[80];
     int n = snprintf(head, sizeof(head), "--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n",
                      (unsigned)fb->len);
@@ -205,6 +329,37 @@ static void handleStream() {
   logTo->printf("TT camera: viewer gone, %u frames in %lu s\n", (unsigned)frames, (millis() - started) / 1000UL);
 }
 
+/** One step of watching for movement. Also answers a waiting still. */
+static void watchStep() {
+  static unsigned long lastTry = 0, lastLook = 0;
+  if (!watchOn()) {
+    stopWatching();
+    lookedAt = 0;
+    lastTry = 0;
+    return;
+  }
+  if (!watching) {
+    if (lastTry != 0 && millis() - lastTry < WATCH_RETRY_MS) return;
+    lastTry = stamp();
+    if (!sensorStart(FRAMESIZE_XGA)) return;
+    watching = true;
+    lastTry = 0;
+    startLooking();
+  }
+  if (warmup == 0 && millis() - lastLook < LOOK_EVERY_MS && !stillPending()) return;
+  lastLook = millis();
+  camera_fb_t* fb = esp_camera_fb_get();
+  if (fb == nullptr) {
+    logTo->println("TT camera problem: no picture from the camera; trying again in a minute");
+    stopWatching();
+    lastTry = stamp();
+    return;
+  }
+  if (warmup == 0 && stillPending()) answerStill(fb);
+  look(fb);
+  esp_camera_fb_return(fb);
+}
+
 static void cameraTask(void*) {
   bool up = false;
   for (;;) {
@@ -219,7 +374,8 @@ static void cameraTask(void*) {
       up = false;
       logTo->println("TT camera: page off");
     }
-    if (stillPending()) takeStill();
+    watchStep();
+    if (!watching && !paused && stillPending()) takeStill();
     if (up) {
       // WiFiClient::connected() (core 2.0.17) trusts errno even when nothing
       // set it. Left at ECONNRESET by a viewer who closed the page, it dropped
@@ -227,7 +383,7 @@ static void cameraTask(void*) {
       errno = 0;
       server.handleClient();
     }
-    delay(up ? 5 : 250);
+    delay(up || watching ? 5 : 250);
   }
 }
 
@@ -255,6 +411,36 @@ bool cameraSetPassword(const String& next) {
 }
 
 void cameraSetEnabled(bool next) { enabled = next; }
+
+void cameraSetWatch(bool on) { watchWanted = on; }
+
+void cameraPause(bool next) { paused = next; }
+
+bool cameraWatching() {
+  const unsigned long at = lookedAt;
+  return at != 0 && millis() - at < 15000UL;
+}
+
+bool cameraMoved(unsigned long withinMs) {
+  const unsigned long at = movedAt;
+  return at != 0 && millis() - at < withinMs;
+}
+
+void cameraKeepMotionPicture() {
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  if (motionData == nullptr) motionPictureWanted = true;
+  xSemaphoreGive(stillLock);
+}
+
+bool cameraTakeMotionPicture(uint8_t** data, size_t* length, time_t* takenAt) {
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  *data = motionData;
+  *length = motionLength;
+  *takenAt = motionTakenAt;
+  motionData = nullptr;
+  xSemaphoreGive(stillLock);
+  return *data != nullptr;
+}
 
 bool cameraHasPassword() { return havePassword; }
 
@@ -300,6 +486,34 @@ void cameraStillTest() {
     free(data);
     delay(500);
   }
+}
+
+void cameraWatchTest() {
+  if (!sensorStart(FRAMESIZE_XGA)) return;
+  detector.reset();
+  uint8_t cells[MotionDetector::CELLS];
+  const unsigned long started = millis();
+  for (int i = 0; millis() - started < 40000; i++) {
+    camera_fb_t* fb = esp_camera_fb_get();
+    if (fb == nullptr) break;
+    const unsigned long at = millis();
+    const bool ok = readGrid(fb, cells);
+    const unsigned long took = millis() - at;
+    const unsigned w = fb->width, len = fb->len;
+    esp_camera_fb_return(fb);
+    if (!ok) logTo->println("TT test: picture couldn't be read");
+    if (ok && i >= STILL_WARMUP_FRAMES) {
+      const bool moving = detector.update(cells);
+      unsigned mean = 0;
+      for (int c = 0; c < MotionDetector::CELLS; c++) mean += cells[c];
+      logTo->printf("TT test: w%u len %u mean %u changed %d largest %d at %d,%d decode %lu ms%s\n", w, len,
+                    mean / MotionDetector::CELLS, detector.changed, detector.largest,
+                    detector.largestCell % MotionDetector::COLS, detector.largestCell / MotionDetector::COLS, took, moving ? " MOTION" : "");
+      delay(400);
+    }
+    esp_task_wdt_reset();
+  }
+  esp_camera_deinit();
 }
 
 void cameraSelfTest() {

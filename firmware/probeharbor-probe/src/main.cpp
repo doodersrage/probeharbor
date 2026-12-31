@@ -753,6 +753,8 @@ String otaManifestPath = OTA_MANIFEST_PATH;  // test builds can change it (TTTES
  *   TTTEST<TAB>tlsgood               trust the real roots and retry verification now
  *   TTTEST<TAB>camera                camera builds: allow the page without asking the server
  *   TTTEST<TAB>shot                  camera builds: take pictures without Wi-Fi, print one as base64
+ *   TTTEST<TAB>watch                 camera builds: watch for movement for 40 s, print the scores
+ *   TTTEST<TAB>motion                camera builds: watch until restart; movement is printed, not sent
  *   TTTEST<TAB>still                 camera builds: take five stills as a request would, print the last
  *   TTTEST<TAB>crash                 write through a null pointer (a real panic and core dump)
  *   TTTEST<TAB>stopportal            the guarded portal stop a settings line does (1.5.1)
@@ -761,6 +763,7 @@ String otaManifestPath = OTA_MANIFEST_PATH;  // test builds can change it (TTTES
 unsigned long testFailUntil = 0;
 bool testDropReply = false;
 bool testCameraAllowed = false;
+bool testMotionLocal = false;    // TTTEST motion
 
 static void handleTestLine(const String& line) {
   if (line.startsWith("TTTEST\tfail\t")) {
@@ -800,6 +803,13 @@ static void handleTestLine(const String& line) {
     Console.println("TT test: camera page allowed until restart");
   } else if (line == "TTTEST\tshot") {
     cameraSelfTest();
+  } else if (line == "TTTEST\twatch") {
+    cameraWatchTest();
+  } else if (line == "TTTEST\tmotion") {
+    testCameraAllowed = testMotionLocal = true;
+    cameraSetEnabled(true);
+    cameraSetWatch(true);
+    Console.println("TT test: watching for movement until restart, nothing sent");
   } else if (line == "TTTEST\tstill") {
     cameraStillTest();
 #endif
@@ -1182,8 +1192,8 @@ static void claimPairingCode(unsigned long now) {
 /**
  * The camera is a paid feature, decided by the server: GET
  * /api/camera/access (X-Ingest-Key) -> {"allowed": true|false} plus, when
- * someone pressed "Take a picture", "capture": its request id
- * (sendStill). Asked after boot and every CAMERA_CHECK_MS. Off until the
+ * someone pressed "Take a picture", "capture": its request id (sendStill),
+ * and "motion": true when the household wants it to watch for movement. Asked after boot and every CAMERA_CHECK_MS. Off until the
  * first yes. If the server can't be reached the last answer stands for CAMERA_ANSWER_MAX_MS, so an
  * internet outage doesn't close a page that only needs the local network.
  * Always a verified connection: an unverified "yes" would mean nothing.
@@ -1203,20 +1213,9 @@ static void setCameraAllowed(bool allowed, const char* why) {
   cameraSetEnabled(allowed);
 }
 
-/**
- * Take the picture that was asked for and POST it to /api/camera/still. The
- * request works once. If it fails the server still has the request, so the
- * next check brings it again; after 10 minutes it lapses.
- */
-static void sendStill(const String& requestId) {
-  esp_task_wdt_reset();  // the check before this may have been slow
-  uint8_t* picture = nullptr;
-  size_t length = 0;
-  if (!cameraTakeStill(&picture, &length, 15000)) {
-    Console.println("TT camera problem: a picture was asked for, but the camera didn't take one");
-    return;
-  }
-  const time_t takenAt = time(nullptr);
+/** POST one JPEG to /api/camera/still. `header`/`value` say why it was taken. */
+static int uploadPicture(const uint8_t* picture, size_t length, time_t takenAt, const char* header,
+                         const String& value) {
   esp_task_wdt_reset();
   // Always verified, unlike readings: this is a picture of someone's home.
   WiFiClientSecure client;
@@ -1233,15 +1232,81 @@ static void sendStill(const String& requestId) {
   if (connected && http.begin(client, String("https://") + INGEST_HOST + "/api/camera/still")) {
     http.addHeader("Content-Type", "image/jpeg");
     http.addHeader("X-Ingest-Key", deviceKey);
-    http.addHeader("X-Capture-Id", requestId);
+    http.addHeader(header, value);
     if (clockValid()) http.addHeader("X-Taken-At", String((unsigned long)takenAt));
-    code = http.POST(picture, length);
+    code = http.POST((uint8_t*)picture, length);
     http.end();
   }
-  free(picture);
   esp_task_wdt_reset();
   if (code == 201) Console.printf("TT camera: picture sent (%u bytes)\n", (unsigned)length);
   else Console.printf("TT camera problem: picture not accepted (%d)\n", code);
+  return code;
+}
+
+/**
+ * Take the picture that was asked for and send it. The request works once. If
+ * it fails the server still has the request, so the next check brings it
+ * again; after 10 minutes it lapses.
+ */
+static void sendStill(const String& requestId) {
+  esp_task_wdt_reset();  // the check before this may have been slow
+  uint8_t* picture = nullptr;
+  size_t length = 0;
+  if (!cameraTakeStill(&picture, &length, 15000)) {
+    Console.println("TT camera problem: a picture was asked for, but the camera didn't take one");
+    return;
+  }
+  uploadPicture(picture, length, time(nullptr), "X-Capture-Id", requestId);
+  free(picture);
+}
+
+/**
+ * Movement seen by the camera, reported as motion1 (readSensors). It posts at
+ * once when it starts, like a door change, and stays true until nothing has
+ * moved for MOTION_HOLD_MS. The reading goes first; then one picture, at most
+ * every MOTION_PICTURE_GAP_MS. A picture that isn't accepted is dropped: the
+ * server decides the limits (cameraLimits.ts).
+ */
+static const unsigned long MOTION_HOLD_MS = 60000UL;
+static const unsigned long MOTION_MIN_GAP_MS = 5000UL;
+static const unsigned long MOTION_PICTURE_GAP_MS = 5UL * 60UL * 1000UL;
+int motionPosted = -1;  // the last value sent; -1 for none
+unsigned long motionPictureAt = 0;
+
+static void motionTick(unsigned long now) {
+#ifdef PROBE_TEST_HOOKS
+  if (testMotionLocal) {
+    static bool was = false;
+    static unsigned long told = 0;
+    const bool is = cameraMoved(MOTION_HOLD_MS);
+    if (is != was || now - told >= 30000UL) {
+      Console.printf("TT test: watching %d movement %d, free heap %u, free PSRAM %u\n", (int)cameraWatching(), (int)is,
+                     (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
+      was = is;
+      told = now;
+    }
+    return;
+  }
+#endif
+  if (!cameraWatching() && motionPosted != 1) return;
+  if (motionPictureAt == 0 || now - motionPictureAt >= MOTION_PICTURE_GAP_MS) cameraKeepMotionPicture();
+  if (cameraMoved(MOTION_HOLD_MS) && motionPosted != 1) {
+    if (lastPost == 0 || now - lastPost >= MOTION_MIN_GAP_MS) {
+      Console.println("TT camera: movement");
+      postNow = true;
+    }
+    return;  // the picture waits for the reading
+  }
+  uint8_t* picture = nullptr;
+  size_t length = 0;
+  time_t takenAt = 0;
+  if (!cameraTakeMotionPicture(&picture, &length, &takenAt)) return;
+  if (WiFi.status() == WL_CONNECTED) {
+    uploadPicture(picture, length, takenAt, "X-Capture-Reason", "motion");
+    motionPictureAt = millis();
+    if (motionPictureAt == 0) motionPictureAt = 1;
+  }
+  free(picture);
 }
 
 static String jsonField(const String& json, const char* key);  // defined with the OTA code below
@@ -1276,6 +1341,7 @@ static void cameraAccessTick(unsigned long now) {
     }
     setCameraAllowed(true, "included in this plan");
     String requestId = jsonField(response, "capture");
+    cameraSetWatch(jsonField(response, "motion") == "true");
     if (requestId.length() == 36) sendStill(requestId);
   } else if (code == 200 && response.indexOf("\"allowed\":false") >= 0) {
     setCameraAllowed(false, "off, it needs a Pro plan");
@@ -1557,7 +1623,14 @@ static void otaCheck() {
     return;
   }
   Console.printf("TT ota: downloading %s\n", version.c_str());
-  if (!otaInstall(url, offset, size, sha256)) return;
+#ifdef PROBE_CAMERA
+  cameraPause(true);
+#endif
+  const bool installed = otaInstall(url, offset, size, sha256);
+#ifdef PROBE_CAMERA
+  cameraPause(false);
+#endif
+  if (!installed) return;
   Console.printf("TT ota: installed %s, restarting\n", version.c_str());
   delay(500);
   ESP.restart();
@@ -1625,6 +1698,14 @@ uint8_t readSensors(String& body, int& batteryPct) {
     Console.printf("TT sensor problem: reading sent, but %s\n", airProblem);
   }
   bool otherSensors = airOk || optLeak || optDoor;
+#ifdef PROBE_CAMERA
+  // Once more after watching stops, so movement isn't left "detected".
+  bool motionKnown = cameraWatching() || motionPosted == 1;
+#ifdef PROBE_TEST_HOOKS
+  if (testMotionLocal) motionKnown = false;
+#endif
+  otherSensors = otherSensors || motionKnown;
+#endif
 
   if (sent == 0) {
     // No DS18B20 on the pin: try a DHT22/DHT11 on the same data line.
@@ -1675,6 +1756,13 @@ uint8_t readSensors(String& body, int& batteryPct) {
     body += String("\"door1\":") + (doorLevel == HIGH ? "true" : "false") + ",";
     sent++;
   }
+#ifdef PROBE_CAMERA
+  if (motionKnown) {
+    motionPosted = cameraMoved(MOTION_HOLD_MS) ? 1 : 0;
+    body += String("\"motion1\":") + (motionPosted == 1 ? "true" : "false") + ",";
+    sent++;
+  }
+#endif
   if (optBattery) {
     // 1:1 divider, so the pin sees half the cell. Single-cell Li-ion: 3.3 V empty, 4.2 V full.
     int cellMv = (int)analogReadMilliVolts(BATTERY_PIN) * 2;
@@ -1888,6 +1976,7 @@ void loop() {
   claimPairingCode(now);
 #ifdef PROBE_CAMERA
   cameraAccessTick(now);
+  motionTick(now);
 #endif
 
   // A router that boots slower than this board (after a power cut) must not

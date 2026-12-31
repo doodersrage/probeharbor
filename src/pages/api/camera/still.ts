@@ -39,19 +39,24 @@ function takenAt(header: string | null, now: number): string {
 }
 
 /**
- * POST /api/camera/still: the picture a camera was asked for. The body is a
+ * POST /api/camera/still: a picture the camera was asked for, or one it took
+ * because something moved (X-Capture-Reason: motion instead of X-Capture-Id;
+ * only while the household has that turned on, at most one every 5 minutes
+ * and 30 a day). The body is a
  * JPEG; X-Ingest-Key is the device key, X-Capture-Id the request id from
  * GET /api/camera/access, X-Taken-At the time (Unix seconds, optional).
- * A request works once, so a leaked device key can't fill the storage.
- * 409: the request was used, expired, or over the daily limit; don't resend.
+ * A request works once and movement has its own limits, so a leaked device key can't fill the storage.
+ * 409: used, expired, turned off, too soon or over the limit; don't resend.
  */
 export const POST: APIRoute = async ({ request }) => {
   if (isMaintenanceMode()) return maintenanceIngestResponse();
   try {
     const camera = await cameraDevice(request);
     if (camera instanceof Response) return camera;
-    const requestId = request.headers.get("X-Capture-Id")?.trim();
-    if (!isUuid(requestId)) return cameraJson(400, { error: "X-Capture-Id is required" });
+    const moved = request.headers.get("X-Capture-Reason") === "motion";
+    const requestId = moved ? null : request.headers.get("X-Capture-Id")?.trim();
+    if (requestId !== null && !isUuid(requestId))
+      return cameraJson(400, { error: "X-Capture-Id is required" });
     if (!(await householdCanUseCamera(camera.householdId))) {
       return cameraJson(403, { error: "The camera needs a Pro plan" });
     }
@@ -71,7 +76,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (result.status === "stored") return cameraJson(201, { ok: true, id: result.id });
     if (result.status === "refused") {
       return cameraJson(409, {
-        error: "This request was already used, expired, or over the limit",
+        error: "Not asked for, too soon, or over the limit",
       });
     }
   } catch (error) {

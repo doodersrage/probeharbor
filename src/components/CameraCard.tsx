@@ -7,6 +7,9 @@ const POLL_MS = 5_000;
 /** The camera checks in once a minute; after three missed checks, say so. */
 const LATE_MS = 3.5 * 60_000;
 
+/** Movement pictures can arrive while someone waits for theirs. */
+const newestAsked = (s: CameraStatus) => s.stills.find((p) => p.source === "request")?.id ?? null;
+
 interface Props {
   deviceId: string;
   initial: CameraStatus;
@@ -24,9 +27,10 @@ export default function CameraCard(props: Props) {
   const [status, setStatus] = useState(props.initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  /** Newest picture when one was asked for: a different newest one is the answer. */
+  const [savingMotion, setSavingMotion] = useState(false);
+  /** Newest asked-for picture when one was asked for: a different one is the answer. */
   const [before, setBefore] = useState<string | null | undefined>(
-    props.initial.waiting ? (props.initial.stills[0]?.id ?? null) : undefined,
+    props.initial.waiting ? newestAsked(props.initial) : undefined,
   );
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
@@ -65,7 +69,7 @@ export default function CameraCard(props: Props) {
       if (document.visibilityState !== "visible") return;
       const next = await refresh();
       if (stopped || !next) return;
-      const newest = next.stills[0]?.id ?? null;
+      const newest = newestAsked(next);
       if (newest && newest !== before) {
         setSelected(null);
         setBefore(undefined);
@@ -93,7 +97,7 @@ export default function CameraCard(props: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ device_id: deviceId }),
       });
-      if (response.ok) setBefore(latest?.id ?? null);
+      if (response.ok) setBefore(newestAsked(status));
       else {
         const limited =
           response.status === 429 &&
@@ -107,6 +111,26 @@ export default function CameraCard(props: Props) {
       setMessage({ text: text.failed, bad: true });
     } finally {
       setAsking(false);
+    }
+  }
+
+  async function setMotion(enabled: boolean) {
+    setSavingMotion(true);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/camera/motion", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ device_id: deviceId, enabled }),
+      });
+      if (!response.ok) throw new Error("not saved");
+      setStatus((s) => ({ ...s, motion: enabled }));
+      setMessage({ text: enabled ? text.motionOn : text.motionOff, bad: false });
+    } catch {
+      setMessage({ text: text.motionFailed, bad: true });
+    } finally {
+      setSavingMotion(false);
     }
   }
 
@@ -152,6 +176,7 @@ export default function CameraCard(props: Props) {
           )}
           <figcaption class="mt-2 text-sm">
             {fmt(shown.id === latest?.id ? text.latest : text.older, { time: when(shown.takenAt) })}
+            {shown.source === "motion" && ` ${text.movedCaption}`}
           </figcaption>
         </figure>
       ) : (
@@ -181,6 +206,29 @@ export default function CameraCard(props: Props) {
       >
         {waiting ? text.waitingHint : (message?.text ?? "")}
       </p>
+      {canControl && (hasPlan || status.motion) && (
+        <div class="mt-3 text-sm">
+          <label class="flex items-start gap-2">
+            <input
+              type="checkbox"
+              class="mt-1"
+              checked={status.motion}
+              disabled={savingMotion}
+              aria-describedby="camera-motion-hint"
+              onChange={(event) => {
+                const box = event.currentTarget;
+                const enabled = box.checked;
+                box.checked = status.motion; // shown as on only once it's saved
+                void setMotion(enabled);
+              }}
+            />
+            <span>{text.motionToggle}</span>
+          </label>
+          <p class="mt-1 mb-0 text-xs text-[var(--color-text-muted)]" id="camera-motion-hint">
+            {text.motionHint}
+          </p>
+        </div>
+      )}
       {!hasPlan && (
         <p class="mt-2 mb-0 text-sm">
           {text.needsPro}{" "}
@@ -209,6 +257,7 @@ export default function CameraCard(props: Props) {
                 >
                   {when(s.takenAt)}
                 </button>
+                {s.source === "motion" && ` · ${text.moved}`}
               </li>
             ))}
           </ul>

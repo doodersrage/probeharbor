@@ -212,6 +212,14 @@ const en = {
     deleted: "Picture deleted.",
     deleteFailed: "Couldn't delete the picture. Try again.",
     late: "The camera last checked in {time}. It may be off or offline.",
+    motionToggle: "Watch for movement",
+    motionHint:
+      "The camera compares pictures, sends one when something moves (at most one every 5 minutes, 30 a day) and reports it as a motion sensor you can use in alert rules. Lamps, shadows and screens can set it off, and it can't see in the dark.",
+    motionOn: "Saved. The camera starts watching within about a minute.",
+    motionOff: "Saved. The camera stops watching within about a minute.",
+    motionFailed: "Couldn't save that. Try again.",
+    moved: "movement",
+    movedCaption: "Taken because something moved.",
     needsPro: "Taking pictures needs a Pro plan.",
     plans: "See plans",
     privacy:

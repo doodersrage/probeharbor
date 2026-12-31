@@ -219,6 +219,14 @@ const fr: DeviceDetailMessages = {
     deleted: "Photo supprimée.",
     deleteFailed: "Impossible de supprimer la photo. Réessayez.",
     late: "La caméra s’est connectée pour la dernière fois le {time}. Elle est peut-être éteinte ou hors ligne.",
+    motionToggle: "Surveiller les mouvements",
+    motionHint:
+      "La caméra compare les photos, en envoie une quand quelque chose bouge (au plus une toutes les 5 minutes, 30 par jour) et le signale comme un capteur de mouvement utilisable dans vos règles d’alerte. Les lampes, les ombres et les écrans peuvent la déclencher, et elle ne voit pas dans le noir.",
+    motionOn: "Enregistré. La caméra commence à surveiller d’ici une minute environ.",
+    motionOff: "Enregistré. La caméra arrête de surveiller d’ici une minute environ.",
+    motionFailed: "Impossible d’enregistrer. Réessayez.",
+    moved: "mouvement",
+    movedCaption: "Prise parce que quelque chose a bougé.",
     needsPro: "Prendre des photos nécessite l’offre Pro.",
     plans: "Voir les offres",
     privacy:
