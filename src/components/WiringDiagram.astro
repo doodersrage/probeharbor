@@ -21,6 +21,12 @@ const margin = d.part ? d.part.x - 6 : 0;
 const usbX = d.board.x + d.board.w / 2;
 const bottom = d.board.y + d.board.h;
 const zigzag = "l3 -5l6 10l6 -10l6 10l6 -10l6 10l3 -5";
+// The resistor sits after the last wire it hops over.
+const across = d.across && {
+  ...d.across,
+  mid: (Math.max(d.across.x1, ...d.across.hops) + d.across.x2) / 2,
+  hopPath: d.across.hops.map((x) => `H${x - 7}a7 7 0 0 1 14 0`).join(""),
+};
 ---
 <svg
   class="wiring-svg"
@@ -43,12 +49,12 @@ const zigzag = "l3 -5l6 10l6 -10l6 10l6 -10l6 10l3 -5";
 
   {d.wires.map((w) => <path class:list={["wire", w.color]} d={w.path} />)}
 
-  {d.across && (
+  {across && (
     <g class="resistor">
-      <path d={`M${d.across.x1} ${d.across.y}H${(d.across.x1 + d.across.x2) / 2 - 18}${zigzag}H${d.across.x2}`} />
-      <circle cx={d.across.x1} cy={d.across.y} r="3.5" />
-      <circle cx={d.across.x2} cy={d.across.y} r="3.5" />
-      <text x={(d.across.x1 + d.across.x2) / 2} y={d.across.y - 9}>{d.across.ohms}</text>
+      <path d={`M${across.x1} ${across.y}${across.hopPath}H${across.mid - 18}${zigzag}H${across.x2}`} />
+      <circle cx={across.x1} cy={across.y} r="3.5" />
+      <circle cx={across.x2} cy={across.y} r="3.5" />
+      <text x={across.mid} y={across.y - 9}>{across.ohms}</text>
     </g>
   )}
   {d.series && (

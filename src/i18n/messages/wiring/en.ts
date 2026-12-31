@@ -20,7 +20,7 @@ const en = {
   labelsOnly:
     "Pin positions aren't shown, because boards sold under this name differ. Find each pin by the label printed next to it.",
   cameraNote:
-    "Experimental: the camera is tested on one board, but sensors on these pins aren't yet.",
+    "Experimental: the camera is tested on one board, but sensors on these pins aren't yet. This layout is from one seller's photo (FORIOT); other boards sold under this name can differ.",
   colPart: "Wire or pin",
   colUse: "Used for",
   colPin: "Board pin",

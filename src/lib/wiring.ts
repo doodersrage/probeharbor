@@ -28,6 +28,11 @@ const ESP32: BoardPins = { data: 4, sda: 21, scl: 22, leak: 27, door: 26, batter
 const ESP32S3: BoardPins = { data: 4, sda: 8, scl: 9, leak: 5, door: 6, battery: 7 };
 const ESP32C3: BoardPins = { data: 4, sda: 6, scl: 7, leak: 5, door: 10, battery: 3 };
 const ESP32S3CAM: BoardPins = { data: 21, sda: 41, scl: 42, leak: 14, door: 47, battery: 1 };
+/** Read from the labels in the FORIOT listing's photo (B0GD2BZ9B1), 2026-12-30. */
+const S3CAM_HEADER = {
+  left: "3V3 EN 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5V".split(" "),
+  right: "TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 GND".split(" "),
+};
 const KITS = "https://docs.espressif.com/projects/esp-dev-kits/en/latest";
 
 export const WIRING_BOARDS = [
@@ -89,10 +94,21 @@ export const WIRING_BOARDS = [
   },
   {
     id: "esp32-s3-cam",
-    name: "ESP32-S3-CAM",
+    name: "ESP32-S3-CAM (40 pins)",
     short: "ESP32-S3-CAM",
     env: "esp32s3cam",
     pins: ESP32S3CAM,
+    header: S3CAM_HEADER,
+    printed: {
+      TX: "TX0",
+      RX: "RX0",
+      ...Object.fromEntries(
+        [...S3CAM_HEADER.left, ...S3CAM_HEADER.right]
+          .filter((label) => /^\d+$/.test(label))
+          .map((label) => [label, `G${label}`]),
+      ),
+    },
+    source: "https://www.amazon.com/dp/B0GD2BZ9B1",
   },
 ] as const satisfies readonly WiringBoard[];
 export type WiringBoardId = (typeof WIRING_BOARDS)[number]["id"];
@@ -243,7 +259,8 @@ export type Diagram = {
   pads: DiagramPad[];
   wires: DiagramWire[];
   part?: { x: number; y: number; w: number; h: number };
-  across?: { x1: number; x2: number; y: number; ohms: string };
+  /** `hops`: wires in between that it passes over without joining. */
+  across?: { x1: number; x2: number; y: number; ohms: string; hops: number[] };
   series?: { x: number; y: number; ohms: string };
 };
 
@@ -381,7 +398,8 @@ export function drawWiring(board: WiringBoard, part: WiringPart): Diagram {
   const wireX = (to: Target) => diagram.wires[targets.indexOf(to)]!.x;
   if (part.across) {
     const [a, b] = part.across.between.map(wireX).sort((m, n) => m - n) as [number, number];
-    diagram.across = { x1: a, x2: b, y: acrossY, ohms: part.across.ohms };
+    const hops = diagram.wires.map((w) => w.x).filter((at) => at > a && at < b);
+    diagram.across = { x1: a, x2: b, y: acrossY, ohms: part.across.ohms, hops };
   }
   if (part.series) {
     diagram.series = { x: wireX(part.series.on), y: seriesY, ohms: part.series.ohms };

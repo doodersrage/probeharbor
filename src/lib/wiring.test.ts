@@ -94,10 +94,12 @@ describe("wiring diagrams", () => {
     // The picture is cropped to the part's width, so no wire may run outside it.
     expect(Math.min(...all.map((l) => l.x1))).toBeGreaterThan(d.part!.x);
     expect(Math.max(...all.map((l) => l.x2))).toBeLessThan(d.part!.x + d.part!.w);
-    // A resistor between two wires must not run over a third.
+    // A resistor between two wires must hop over a third, not look joined to it.
     if (d.across) {
-      const { x1, x2 } = d.across;
-      expect(d.wires.filter((w) => w.x > x1 && w.x < x2)).toEqual([]);
+      const { x1, x2, hops } = d.across;
+      expect(d.wires.map((w) => w.x).filter((x) => x > x1 && x < x2)).toEqual(hops);
+      // Only a board with a single GND pin needs that.
+      if (board.id !== "esp32-s3-cam") expect(hops).toEqual([]);
     }
   });
 
@@ -126,6 +128,13 @@ describe("wiring diagrams", () => {
       expect(Boolean(board.header), board.id).toBe(Boolean(board.source));
       expect(drawBoard(board).positionsKnown).toBe(Boolean(board.header));
     }
+  });
+
+  it("the camera board shows the names printed on it, 20 a side", () => {
+    const board = findBoard("esp32-s3-cam");
+    expect([board.header?.left.length, board.header?.right.length]).toEqual([20, 20]);
+    const data = drawBoard(board).pads.find((p) => p.role === "data");
+    expect(data).toMatchObject({ printed: "G21", side: "right", position: 17 });
   });
 
   it("falls back to the first board, and to the board alone, for unknown ids", () => {

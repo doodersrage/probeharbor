@@ -21,7 +21,7 @@ const messages: WiringMessages = {
   labelsOnly:
     "Die Position der Pins ist nicht gezeigt, weil sich Boards mit diesem Namen unterscheiden. Suche jeden Pin anhand der aufgedruckten Beschriftung.",
   cameraNote:
-    "Experimentell: Die Kamera ist auf einem Board getestet, Sensoren an diesen Pins noch nicht.",
+    "Experimentell: Die Kamera ist auf einem Board getestet, Sensoren an diesen Pins noch nicht. Das Layout stammt vom Foto eines Anbieters (FORIOT); andere Boards mit diesem Namen können abweichen.",
   colPart: "Kabel oder Pin",
   colUse: "Wofür",
   colPin: "Pin am Board",

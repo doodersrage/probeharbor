@@ -21,7 +21,7 @@ const messages: WiringMessages = {
   labelsOnly:
     "No se muestra la posición de los pines porque las placas que se venden con este nombre varían. Busca cada pin por la etiqueta impresa a su lado.",
   cameraNote:
-    "Experimental: la cámara está probada en una placa, pero los sensores en estos pines aún no.",
+    "Experimental: la cámara está probada en una placa, pero los sensores en estos pines aún no. Esta distribución sale de la foto de un vendedor (FORIOT); otras placas con este nombre pueden ser distintas.",
   colPart: "Cable o pin",
   colUse: "Para qué",
   colPin: "Pin de la placa",

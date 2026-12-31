@@ -6805,8 +6805,10 @@ live view.
 - `src/lib/wiring.ts` holds the pins and layouts. `wiring.test.ts` compares
   the pins with `platformio.ini`, and checks that no two wires touch in any of
   the 42 combinations. The `/flash` pin table now reads the same data.
-- Header layouts come from ESP32 Bench. The C3 SuperMini and S3-CAM have no
-  documented pad order, so only their pin labels are shown.
+- Header layouts come from ESP32 Bench. The C3 SuperMini has no
+  documented pad order, so only its pin labels are shown. The S3-CAM layout was
+  read from the photo in the FORIOT listing (the owner's board); other sellers'
+  boards may differ, and the page says so.
 - Each diagram shows the test status of that chip and part
   (HARDWARE-TESTS.md). Add to `HARDWARE_TESTED` when a new one posts readings.
 - Not done: nobody has wired a board from these drawings yet; Feather boards
