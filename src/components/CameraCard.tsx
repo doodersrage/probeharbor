@@ -4,6 +4,8 @@ import type { DeviceDetailMessages } from "../i18n/messages/app/deviceDetail";
 import type { CameraStatus } from "../lib/db/camera";
 
 const POLL_MS = 5_000;
+/** Movement pictures arrive without anyone asking, so an open page looks for them. */
+const REFRESH_MS = 30_000;
 /** The camera checks in once a minute; after three missed checks, say so. */
 const LATE_MS = 3.5 * 60_000;
 
@@ -57,6 +59,18 @@ export default function CameraCard(props: Props) {
       return null; // offline for a moment: the next tick tries again
     }
   }
+
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    const timer = setInterval(look, REFRESH_MS);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [deviceId]);
 
   // While a picture is on its way, look for it every 5 s.
   useEffect(() => {
