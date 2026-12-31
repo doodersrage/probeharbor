@@ -22,6 +22,8 @@ const messages: WiringMessages = {
     "La position des broches n’est pas indiquée, car les cartes vendues sous ce nom diffèrent. Repérez chaque broche grâce à l’inscription imprimée à côté.",
   cameraNote:
     "Expérimental : la caméra est testée sur une carte, mais pas encore les capteurs sur ces broches. Cette disposition vient de la photo d’un vendeur (FORIOT) ; d’autres cartes vendues sous ce nom peuvent différer.",
+  undersideNote:
+    "Le dessin montre la carte vue de dessus, mais les noms des broches peuvent n’être imprimés que sur le dessous. Quand vous retournez la carte, la gauche et la droite sont inversées. D’autres versions, comme la SuperMini Plus, peuvent avoir une disposition différente.",
   colPart: "Fil ou broche",
   colUse: "Usage",
   colPin: "Broche de la carte",

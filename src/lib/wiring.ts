@@ -91,6 +91,14 @@ export const WIRING_BOARDS = [
     short: "C3 SuperMini",
     env: "esp32c3",
     pins: ESP32C3,
+    // Read from a photo of the underside (left and right swapped here, since
+    // the drawing is from above); the source below gives the same order.
+    header: {
+      left: "0 1 2 3 4 3V3 GND 5V".split(" "),
+      right: "21 20 10 9 8 7 6 5".split(" "),
+    },
+    printed: { "3V3": "3.3", GND: "G" },
+    source: "https://deepbluembedded.com/esp32-c3-pinout-super-mini-datasheet-schematic/",
   },
   {
     id: "esp32-s3-cam",

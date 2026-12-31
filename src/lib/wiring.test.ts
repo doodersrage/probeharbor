@@ -137,6 +137,13 @@ describe("wiring diagrams", () => {
     expect(data).toMatchObject({ printed: "G21", side: "right", position: 17 });
   });
 
+  it("the SuperMini is drawn from above: 5V side on the left with USB at the bottom", () => {
+    // Its labels are on the underside, where the two sides are the other way round.
+    const board = findBoard("esp32-c3-supermini");
+    expect(board.header?.left).toEqual(["0", "1", "2", "3", "4", "3V3", "GND", "5V"]);
+    expect(board.header?.right).toEqual(["21", "20", "10", "9", "8", "7", "6", "5"]);
+  });
+
   it("falls back to the first board, and to the board alone, for unknown ids", () => {
     expect(findBoard("nope").id).toBe("esp32");
     expect(findPart("nope")).toBeNull();

@@ -22,6 +22,8 @@ const messages: WiringMessages = {
     "A posição dos pinos não aparece porque as placas vendidas com este nome variam. Encontre cada pino pelo nome impresso ao lado dele.",
   cameraNote:
     "Experimental: a câmera foi testada em uma placa, mas os sensores nestes pinos ainda não. Este layout vem da foto de um vendedor (FORIOT); outras placas com este nome podem ser diferentes.",
+  undersideNote:
+    "O desenho mostra a placa vista de cima, mas os nomes dos pinos podem estar impressos só na parte de baixo. Ao virar a placa, a esquerda e a direita se invertem. Outras versões, como a SuperMini Plus, podem ter um layout diferente.",
   colPart: "Fio ou pino",
   colUse: "Para quê",
   colPin: "Pino da placa",

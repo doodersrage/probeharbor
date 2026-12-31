@@ -21,6 +21,8 @@ const en = {
     "Pin positions aren't shown, because boards sold under this name differ. Find each pin by the label printed next to it.",
   cameraNote:
     "Experimental: the camera is tested on one board, but sensors on these pins aren't yet. This layout is from one seller's photo (FORIOT); other boards sold under this name can differ.",
+  undersideNote:
+    "This drawing is from above, but the pin names may be printed only on the underside. When you turn the board over, left and right swap. Other versions, such as the SuperMini Plus, can have a different layout.",
   colPart: "Wire or pin",
   colUse: "Used for",
   colPin: "Board pin",

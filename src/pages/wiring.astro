@@ -33,7 +33,8 @@ const statusLabels = hardwareMessages(locale).statusLabels;
 const tested = part ? testedWith(board, part) : null;
 const isCamera = board.id === "esp32-s3-cam";
 const padName = (pad: { label: string; printed?: string }) =>
-  pad.printed ?? (/^\d+$/.test(pad.label) ? `GPIO ${pad.label}` : pad.label);
+  // A bare "G" or "3.3" needs its usual name next to it.
+  pad.printed && /^(GND|3V3)$/.test(pad.label) ? `${pad.label} (${pad.printed})` : pad.printed ?? (/^\d+$/.test(pad.label) ? `GPIO ${pad.label}` : pad.label);
 const where = (pad: { side: "left" | "right"; position: number }) =>
   diagram.positionsKnown ? fmt(pad.side === "left" ? t.whereLeft : t.whereRight, { n: String(pad.position) }) : t.whereLabel;
 const rows = part
@@ -91,6 +92,7 @@ const schema = [
       {tested !== null && diagram.positionsKnown && <p class="form-hint mb-3" data-testid="wiring-tested-note">{t.testedNote}</p>}
       {!diagram.positionsKnown && <p class="alert-warning text-sm" data-testid="wiring-labels-only">{t.labelsOnly}</p>}
       {isCamera && <p class="alert-warning text-sm">{t.cameraNote}</p>}
+      {board.id === "esp32-c3-supermini" && <p class="alert-warning text-sm" data-testid="wiring-underside-note">{t.undersideNote}</p>}
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2 items-start">
         <WiringDiagram
           diagram={diagram}
