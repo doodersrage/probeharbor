@@ -686,7 +686,12 @@ movement, no restart, highest score 19.
 
 **A hand moved in front of the camera, same evening: detected** (22 to 131 of
 192 cells changed, scores 37 to 165; two smaller bursts included).
-**Someone walking past at a distance isn't tested yet.**
+**Someone walking past at a distance isn't confirmed yet.**
+
+**Steps 1 and 2 against the live server, same evening, normal build:** twice
+`TT camera: movement`, `post 200 probes=2`, then `picture sent` (28387 and
+25919 bytes). The owner confirmed it works on the page. No false movement in
+the 100 s after a restart. Steps 3 to 7 not run.
 
 Normal build, Pro account:
 

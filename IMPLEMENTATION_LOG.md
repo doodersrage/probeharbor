@@ -6792,5 +6792,8 @@ Evidence: routes on Postgres (roles, other households, both limits, two
 uploads at once, day change, failed storage); detection on made-up scenes
 (`firmwareMotion.test.ts`); the switch in a browser against a local database;
 a still room on the owner's board (`HARDWARE-TESTS.md` 18). A hand in front of
-the camera was detected; 46 minutes of a still room gave nothing. **Not tested:**
-someone at a distance, a picture of it to the live server, long runs, over a live view.
+the camera was detected; 46 minutes of a still room gave nothing. Deployed the same
+day after applying `0010`: two movement pictures from the board reached the
+owner's page. An open page didn't show them until reloaded; it now looks every
+30 s. **Not tested:** someone at a distance (not confirmed), long runs, over a
+live view.

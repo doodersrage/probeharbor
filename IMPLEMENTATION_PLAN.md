@@ -179,8 +179,9 @@ decision with its test and hardware evidence) is
       per household, viewing only when signed in to that household, 30-day
       expiry, deleted with the account, never in share links. Needs a
       migration, five languages, a privacy note, and the plan comparison.
-   3. **Built 2026-12-30 on `feat/camera-motion`, not deployed:** needs
-      migration `0010` applied first, then a test with real movement.
+   3. **Live 2026-12-30** (migration `0010` applied); movement pictures
+      reach the owner's page. Someone at a distance, long runs and movement
+      during live video are untested.
       Motion: a still when the picture changes, reported as the existing
       `motion` sensor kind so alert rules work.
    4. Clips: about 5 s as a run of JPEGs, only once stills are reliable.
