@@ -216,6 +216,14 @@ const es: DeviceDetailMessages = {
     deleted: "Foto eliminada.",
     deleteFailed: "No se pudo eliminar la foto. Inténtalo de nuevo.",
     late: "La cámara se conectó por última vez el {time}. Puede estar apagada o sin conexión.",
+    motionToggle: "Vigilar el movimiento",
+    motionHint:
+      "La cámara compara fotos, envía una cuando algo se mueve (como máximo una cada 5 minutos, 30 al día) y lo registra como un sensor de movimiento que puedes usar en las reglas de alerta. Las lámparas, sombras y pantallas pueden activarla, y no ve en la oscuridad.",
+    motionOn: "Guardado. La cámara empezará a vigilar en aproximadamente un minuto.",
+    motionOff: "Guardado. La cámara dejará de vigilar en aproximadamente un minuto.",
+    motionFailed: "No se pudo guardar. Inténtalo de nuevo.",
+    moved: "movimiento",
+    movedCaption: "Tomada porque algo se movió.",
     needsPro: "Para tomar fotos necesitas el plan Pro.",
     plans: "Ver planes",
     privacy:

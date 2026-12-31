@@ -674,6 +674,34 @@ run. Normal build, Pro account, the device's page open.
 4. Leave it posting for an hour with a few pictures taken: no `TT boot` or
    crash lines, readings on time.
 
+### Movement (needs migration 0010 and the server side deployed)
+
+**Still room only, FORIOT board, 2026-12-30, test build:** `TTTEST<TAB>watch`,
+two runs of 40 s, then `TTTEST<TAB>motion` for 3.5 minutes. No false movement;
+readings on time; five stills during it, a few ms each; free heap steady at
+about 188 KB. Largest change of a cell 22, always in the top right corner (bare wall, so
+noise from the camera or the lighting); the limit is 24, in at least 3 cells.
+Camera task: 6.2 KB of its 8 KB stack never used (no live view during it). Comparing one picture takes about 70 ms. Then 46 minutes more in the same room: no false
+movement, no restart, highest score 19.
+
+**A hand moved in front of the camera, same evening: detected** (22 to 131 of
+192 cells changed, scores 37 to 165; two smaller bursts included).
+**Someone walking past at a distance isn't tested yet.**
+
+Normal build, Pro account:
+
+1. Turn on **Watch for movement**. Within a minute or so the device gets a
+   `Motion1` sensor, showing clear.
+2. Walk past. Expect `TT camera: movement`, a `post 200`, then `picture sent`,
+   and the picture marked "movement" on the page with you in it. A minute after
+   you leave, the sensor shows clear again.
+3. Keep moving for 6 minutes: a second picture after 5 minutes, not before.
+4. Repeat 2 with someone watching the live page.
+5. Switch the room light off and on: note whether it counts as movement.
+6. Leave it on overnight: note false movements, restarts and how warm the
+   board gets.
+7. Turn the setting off: the sensor stops updating within a minute or so.
+
 ## ESP32-C3 SuperMini (Teyleten Robot, native USB only): 2026-11-14
 
 A new board, blank flash (ROM: `invalid header: 0xffffffff`, reset every

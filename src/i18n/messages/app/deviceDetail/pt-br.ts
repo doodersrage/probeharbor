@@ -215,6 +215,14 @@ const ptBr: DeviceDetailMessages = {
     deleted: "Foto excluída.",
     deleteFailed: "Não foi possível excluir a foto. Tente de novo.",
     late: "A câmera se conectou pela última vez em {time}. Ela pode estar desligada ou offline.",
+    motionToggle: "Observar movimento",
+    motionHint:
+      "A câmera compara fotos, envia uma quando algo se mexe (no máximo uma a cada 5 minutos, 30 por dia) e registra isso como um sensor de movimento que você pode usar nas regras de alerta. Lâmpadas, sombras e telas podem acioná-la, e ela não enxerga no escuro.",
+    motionOn: "Salvo. A câmera começa a observar em cerca de um minuto.",
+    motionOff: "Salvo. A câmera para de observar em cerca de um minuto.",
+    motionFailed: "Não foi possível salvar. Tente de novo.",
+    moved: "movimento",
+    movedCaption: "Tirada porque algo se mexeu.",
     needsPro: "Para tirar fotos é preciso o plano Pro.",
     plans: "Ver planos",
     privacy:

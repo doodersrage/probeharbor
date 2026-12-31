@@ -6758,3 +6758,39 @@ no memory lost. Deployed the same day after applying `0009`: the owner pressed
 the button, the board sent 25,871 bytes, and the picture showed on the live
 page with the right time. **Not tested:** a still while someone watches,
 expiry and deletion against real R2.
+
+## Camera board, step 3: movement (2026-12-30)
+
+A "Watch for movement" switch on the camera's device page. The board then
+compares pictures, reports `motion1` (the existing `motion` kind, so the
+"Motion detected" rule works unchanged) and sends the picture that showed it.
+
+- **Off until an owner or member turns it on, per camera.** Step 2 promised
+  that pictures only leave the board when asked for; this is the one exception,
+  and the privacy page says so. Off again if the device changes household.
+- **Server limits:** the setting, Pro, one picture every 5 minutes, 30 of the
+  50 a day (the button always has 20 left unless it used them itself). All in one atomic
+  update. A leaked device key could use up those 30, not more.
+- **Detection:** brightness on a 16x12 grid from the JPEG at 1/8 size, against
+  a slowly updated background, minus the overall change in light; two pictures
+  in a row, at least 3 cells. It's a change in the picture, not a PIR sensor:
+  lamps, shadows and screens can trigger it, darkness blinds it.
+- **Reading first, picture second,** and the reading goes out even when the
+  picture is refused. No picture is resent.
+- **If the camera fails** there is no `motion1`, rather than a false "clear".
+  The sensor then keeps its last value with an old time, and no alert says so:
+  silent-sensor alerts cover temperature and humidity only.
+- **Known limit, not new:** rules for on/off sensors use the last value with no
+  age limit, so a board that loses power during movement stays "detected"
+  until it's back. Doors and leaks work the same way.
+
+**Migration `0010_camera_motion.sql`: apply before deploying** (new columns
+with defaults). Deploying changes nothing for existing cameras until someone
+turns it on.
+
+Evidence: routes on Postgres (roles, other households, both limits, two
+uploads at once, day change, failed storage); detection on made-up scenes
+(`firmwareMotion.test.ts`); the switch in a browser against a local database;
+a still room on the owner's board (`HARDWARE-TESTS.md` 18). A hand in front of
+the camera was detected; 46 minutes of a still room gave nothing. **Not tested:**
+someone at a distance, a picture of it to the live server, long runs, over a live view.

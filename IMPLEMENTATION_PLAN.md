@@ -167,7 +167,7 @@ decision with its test and hardware evidence) is
    invocation too slow.
 5. **Battery sleep mode** in the firmware (1.5).
 
-6. **Camera board** (log: "Camera board, step 1" and "step 2"). Each step is its own
+6. **Camera board** (log: "Camera board, step 1" to "step 3"). Each step is its own
    change, and starts after the one before works on hardware:
    1. Board image, own update channel, live page on the local network, Pro
       check. Built 2026-12-30; live page and plan check work on a FORIOT board, **sensors
@@ -179,7 +179,9 @@ decision with its test and hardware evidence) is
       per household, viewing only when signed in to that household, 30-day
       expiry, deleted with the account, never in share links. Needs a
       migration, five languages, a privacy note, and the plan comparison.
-   3. Motion: a still when the picture changes, reported as the existing
+   3. **Built 2026-12-30 on `feat/camera-motion`, not deployed:** needs
+      migration `0010` applied first, then a test with real movement.
+      Motion: a still when the picture changes, reported as the existing
       `motion` sensor kind so alert rules work.
    4. Clips: about 5 s as a run of JPEGs, only once stills are reliable.
 

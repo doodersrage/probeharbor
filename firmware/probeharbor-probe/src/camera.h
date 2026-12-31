@@ -2,7 +2,8 @@
  * Live camera page for camera boards (PROBE_CAMERA builds only).
  * Everything here runs in its own task, so a viewer can't hold up readings.
  *
- * Also takes a still when the server asks for one (main.cpp, cameraAccessTick).
+ * Also takes a still when the server asks for one, and watches for movement
+ * when the household turned that on (main.cpp, cameraAccessTick).
  */
 #pragma once
 #ifdef PROBE_CAMERA
@@ -20,6 +21,21 @@ bool cameraSetPassword(const String& password);
 void cameraSetEnabled(bool enabled);
 bool cameraHasPassword();
 /**
+ * Watch for movement (motion.h). Keeps the camera running, also while someone
+ * watches the live page.
+ */
+void cameraSetWatch(bool on);
+/** Stop using the camera for a while, e.g. during an update. */
+void cameraPause(bool paused);
+/** Watching, and the camera is delivering pictures: "no movement" means something. */
+bool cameraWatching();
+/** Whether something moved in the last `withinMs`. */
+bool cameraMoved(unsigned long withinMs);
+/** Keep the next picture that shows movement for cameraTakeMotionPicture(). */
+void cameraKeepMotionPicture();
+/** The kept picture, if there is one yet: a copy for the caller to free(), and when it was taken. */
+bool cameraTakeMotionPicture(uint8_t** data, size_t* length, time_t* takenAt);
+/**
  * Take one picture, waiting up to `timeoutMs`. On success `*data` is a copy
  * in PSRAM for the caller to free(). While someone is watching it's a frame
  * of their video (640x480); otherwise the camera starts for it (1024x768).
@@ -28,6 +44,10 @@ bool cameraTakeStill(uint8_t** data, size_t* length, unsigned long timeoutMs);
 #ifdef PROBE_TEST_HOOKS
 /** Take pictures without Wi-Fi, print sizes and speed, and send the last one as base64. */
 void cameraSelfTest();
+/** Watch for movement for 40 s and print every score. */
+void cameraWatchTest();
+/** Highest movement scores since the last call, and how much stack the camera task never used. */
+void cameraWatchStats();
 /** Take five stills the way a dashboard request does, without uploading; print the last. */
 void cameraStillTest();
 #endif

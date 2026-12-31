@@ -25,6 +25,7 @@ vi.mock("./auth", () => ({
 
 import { GET as access } from "../pages/api/camera/access";
 import { GET as status, POST as ask } from "../pages/api/camera/capture";
+import { POST as setMotion } from "../pages/api/camera/motion";
 import { POST as upload } from "../pages/api/camera/still";
 import { DELETE as remove, GET as view } from "../pages/api/camera/stills/[id]";
 import { cleanUpStills } from "./cameraStills";
@@ -91,7 +92,11 @@ const ctx = (request: Request, params = {}) =>
 const checkIn = async (h: Home) =>
   (await (
     await access(ctx(new Request(`${URL_}/access`, { headers: { "X-Ingest-Key": h.key } })))
-  ).json()) as { allowed: boolean; capture?: string };
+  ).json()) as {
+    allowed: boolean;
+    capture?: string;
+    motion?: boolean;
+  };
 const press = (h: Home) =>
   ask(
     ctx(
@@ -124,9 +129,24 @@ const look = async (h: Home) =>
   (await (await status(ctx(new Request(`${URL_}/capture?device_id=${h.deviceId}`)))).json()) as {
     waiting: boolean;
     usedToday: number;
-    stills: Array<{ id: string; takenAt: string }>;
+    motion: boolean;
+    stills: Array<{ id: string; takenAt: string; source: string }>;
     error?: string;
   };
+const watch = (h: Home, enabled: unknown) =>
+  setMotion(
+    ctx(
+      new Request(`${URL_}/motion`, {
+        method: "POST",
+        body: JSON.stringify({ device_id: h.deviceId, enabled }),
+      }),
+    ),
+  );
+const moved = (h: Home) =>
+  send(h, undefined, testJpeg(1024, 768), { "X-Capture-Reason": "motion" });
+/** As if the last movement picture was long enough ago. */
+const later = () =>
+  sql("update public.camera_devices set last_motion_at = now() - interval '5 minutes'");
 const open = (id: string) => view(ctx(new Request(`${URL_}/stills/${id}`), { id }));
 const erase = (id: string) =>
   remove(ctx(new Request(`${URL_}/stills/${id}`, { method: "DELETE" }), { id }));
@@ -367,5 +387,127 @@ describe("removal", () => {
     expect((await open(h.id)).status).toBe(404);
     expect(await cleanUpStills()).toEqual({ deleted: 1 });
     expect(files.size).toBe(0);
+  });
+});
+
+describe("watching for movement", () => {
+  async function watching(name = "a") {
+    const h = await home(name);
+    signedIn = h.userId;
+    await checkIn(h);
+    expect((await watch(h, true)).status).toBe(200);
+    return h;
+  }
+
+  it("is off until someone turns it on, and pictures are refused until then", async () => {
+    const h = await home("a");
+    signedIn = h.userId;
+    expect(await checkIn(h)).toEqual({ allowed: true });
+    expect((await moved(h)).status).toBe(409);
+    expect((await watch(h, true)).status).toBe(200);
+    expect(await checkIn(h)).toEqual({ allowed: true, motion: true });
+    expect((await moved(h)).status).toBe(201);
+    expect(await look(h)).toMatchObject({
+      motion: true,
+      usedToday: 1,
+      stills: [{ source: "motion" }],
+    });
+
+    expect((await watch(h, false)).status).toBe(200);
+    await later();
+    expect(await checkIn(h)).toEqual({ allowed: true });
+    expect((await moved(h)).status).toBe(409);
+    expect(files.size).toBe(1);
+  });
+
+  it("takes one picture every 5 minutes at most, also when two arrive at once", async () => {
+    const h = await watching();
+    const both = await Promise.all([moved(h), moved(h)]);
+    expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect((await moved(h)).status).toBe(409);
+    await later();
+    expect((await moved(h)).status).toBe(201);
+  });
+
+  it("uses at most 30 of the 50 a day, and leaves the rest for the button", async () => {
+    const h = await watching();
+    expect((await moved(h)).status).toBe(201);
+    await sql("update public.camera_devices set used_count = 30, motion_used_count = 30");
+    await later();
+    expect((await moved(h)).status).toBe(409);
+    await press(h);
+    expect((await send(h, (await checkIn(h)).capture)).status).toBe(201);
+    expect((await look(h)).stills.map((s) => s.source)).toEqual(["request", "motion"]);
+
+    await sql("update public.camera_devices set used_on = used_on - 1");
+    expect((await moved(h)).status).toBe(201);
+    expect((await look(h)).usedToday).toBe(1);
+  });
+
+  it("a button picture on a new day doesn't carry over yesterday's movement count", async () => {
+    const h = await watching();
+    await moved(h);
+    await sql(
+      "update public.camera_devices set used_count = 30, motion_used_count = 30, used_on = used_on - 1",
+    );
+    await later();
+    await press(h);
+    expect((await send(h, (await checkIn(h)).capture)).status).toBe(201);
+    expect((await moved(h)).status).toBe(201);
+  });
+
+  it("stops at 50 in total", async () => {
+    const h = await watching();
+    await moved(h);
+    await later();
+    await sql("update public.camera_devices set used_count = 50");
+    expect((await moved(h)).status).toBe(409);
+  });
+
+  it("a failed save doesn't count", async () => {
+    const h = await watching();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    failPut = true;
+    expect((await moved(h)).status).toBe(503);
+    failPut = false;
+    vi.restoreAllMocks();
+    expect(await look(h)).toMatchObject({ usedToday: 0, stills: [] });
+  });
+
+  it("needs Pro to turn on and to send, but not to turn off", async () => {
+    const h = await watching();
+    pro.clear();
+    expect(await checkIn(h)).toEqual({ allowed: false });
+    expect((await moved(h)).status).toBe(403);
+    expect((await watch(h, true)).status).toBe(403);
+    expect((await watch(h, false)).status).toBe(200);
+    expect((await look(h)).motion).toBe(false);
+  });
+
+  it("is for owners and members of this household", async () => {
+    const h = await watching();
+    for (const role of ["viewer", "alert_only", "property_manager"]) {
+      signedIn = await person(h, role);
+      expect((await watch(h, false)).status).toBe(403);
+    }
+    signedIn = await person(h, "member");
+    expect((await watch(h, "no")).status).toBe(400);
+    expect((await watch(h, true)).status).toBe(200);
+    signedIn = (await home("b")).userId;
+    expect((await watch(h, false)).status).toBe(404);
+    signedIn = null;
+    expect((await watch(h, false)).status).toBe(401);
+    expect(await checkIn(h)).toEqual({ allowed: true, motion: true });
+  });
+
+  it("turns off when the camera moves to another household", async () => {
+    const h = await watching();
+    const other = await home("b");
+    await sql("update public.devices set household_id = $1 where id = $2", [
+      other.householdId,
+      h.deviceId,
+    ]);
+    expect(await checkIn(h)).toEqual({ allowed: true });
+    expect((await moved(h)).status).toBe(409);
   });
 });

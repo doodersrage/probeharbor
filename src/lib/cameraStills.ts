@@ -28,11 +28,15 @@ export async function stillsBucket(): Promise<R2Bucket | null> {
   }
 }
 
-/** Store a picture the camera was asked for. File first, so a row always has its file. */
+/**
+ * Store a picture the camera was asked for, or (requestId null) one it took
+ * because something moved. File first, so a row always has
+ * its file.
+ */
 export async function storeStill(input: {
   householdId: string;
   deviceId: string;
-  requestId: string;
+  requestId: string | null;
   takenAt: string;
   bytes: Uint8Array;
   width: number;
@@ -41,21 +45,30 @@ export async function storeStill(input: {
   const { householdId, deviceId, requestId } = input;
   const bucket = await stillsBucket();
   if (!bucket) return { status: "failed" };
-  const requestedAt = await db.spendStillRequest(householdId, deviceId, requestId);
-  if (!requestedAt) return { status: "refused" };
+  let undo: () => Promise<void>;
+  if (requestId) {
+    const requestedAt = await db.spendStillRequest(householdId, deviceId, requestId);
+    if (!requestedAt) return { status: "refused" };
+    undo = () => db.restoreStillRequest(householdId, deviceId, requestId, requestedAt);
+  } else {
+    if (!(await db.spendMotionStill(householdId, deviceId))) return { status: "refused" };
+    undo = () => db.refundMotionStill(householdId, deviceId);
+  }
   const id = crypto.randomUUID();
   const key = stillKey(householdId, id);
   try {
     await bucket.put(key, input.bytes, { httpMetadata: { contentType: "image/jpeg" } });
-    await db.insertStill({ ...input, id, bytes: input.bytes.length });
+    await db.insertStill({
+      ...input,
+      id,
+      bytes: input.bytes.length,
+      source: requestId ? "request" : "motion",
+    });
     return { status: "stored", id };
   } catch (error) {
     console.error("Camera picture not stored:", error instanceof Error ? error.message : error);
     // Each on its own: one failing must not skip the other.
-    await Promise.allSettled([
-      bucket.delete(key),
-      db.restoreStillRequest(householdId, deviceId, requestId, requestedAt),
-    ]);
+    await Promise.allSettled([bucket.delete(key), undo()]);
     return { status: "failed" };
   }
 }
