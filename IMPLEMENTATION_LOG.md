@@ -6807,7 +6807,7 @@ live view.
   the 42 combinations. The `/flash` pin table now reads the same data.
 - Header layouts come from ESP32 Bench. The C3 SuperMini's
   was read from a photo of its underside (2026-12-31), mirrored for the view
-  from above, and matches DeepBlue Embedded's guide; the page warns that the
+  from above, and matches Components101's pictures of both sides; the page warns that the
   sides swap when the board is turned over. The S3-CAM layout was
   read from the photo in the FORIOT listing (the owner's board); other sellers'
   boards may differ, and the page says so.
