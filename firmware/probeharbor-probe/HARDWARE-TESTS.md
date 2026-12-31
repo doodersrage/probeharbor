@@ -681,8 +681,12 @@ two runs of 40 s, then `TTTEST<TAB>motion` for 3.5 minutes. No false movement;
 readings on time; five stills during it, a few ms each; free heap steady at
 about 188 KB. Largest change of a cell 22, always in the top right corner (bare wall, so
 noise from the camera or the lighting); the limit is 24, in at least 3 cells.
-Camera task: 6.2 KB of its 8 KB stack never used (no live view during it). Comparing one picture takes about 70 ms. **Real movement not
-tested yet.**
+Camera task: 6.2 KB of its 8 KB stack never used (no live view during it). Comparing one picture takes about 70 ms. Then 46 minutes more in the same room: no false
+movement, no restart, highest score 19.
+
+**A hand moved in front of the camera, same evening: detected** (22 to 131 of
+192 cells changed, scores 37 to 165; two smaller bursts included).
+**Someone walking past at a distance isn't tested yet.**
 
 Normal build, Pro account:
 

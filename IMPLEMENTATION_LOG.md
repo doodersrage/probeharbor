@@ -6791,5 +6791,6 @@ turns it on.
 Evidence: routes on Postgres (roles, other households, both limits, two
 uploads at once, day change, failed storage); detection on made-up scenes
 (`firmwareMotion.test.ts`); the switch in a browser against a local database;
-a still room on the owner's board (`HARDWARE-TESTS.md` 18). **Not tested:**
-real movement, a picture of it to the live server, long runs, over a live view.
+a still room on the owner's board (`HARDWARE-TESTS.md` 18). A hand in front of
+the camera was detected; 46 minutes of a still room gave nothing. **Not tested:**
+someone at a distance, a picture of it to the live server, long runs, over a live view.
