@@ -75,7 +75,7 @@ export const CATALOG_VERSIONS: Record<string, string> = {
   "app/email/status": "10fd7c89cd",
   "app/email/trial": "4baaaa4b47",
   "app/email/unsubscribe": "39b1a7084f",
-  "app/history": "4e1bb9242a",
+  "app/history": "1c98e59185",
   "app/history/charts": "a61392b607",
   "app/household": "b9dc11dbd2",
   "app/libText": "b288710fb0",

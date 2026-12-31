@@ -245,10 +245,9 @@ const de: AppHistoryMessages = {
     colEnded: "Wieder trocken",
     colWetFor: "Nass für",
     empty: "In diesem Zeitraum wurden keine Lecks gespeichert.",
-    emptyHint:
-      "Ein Leck erscheint hier, wenn der Sensor wieder „trocken“ meldet. Lecks aus der Zeit vor 2027 fehlen möglicherweise.",
+    emptyHint: "Ein Leck erscheint hier, wenn der Sensor wieder „trocken“ meldet.",
     howBody:
-      "Die Zeiten stammen aus den Messwerten des Sensors. ProbeHarbor-Sonden senden den Leckzustand etwa einmal pro Minute; Wasser, das zwischen zwei Messwerten kommt und geht, kann also unbemerkt bleiben. War ein nasser Sensor offline, zählt diese Zeit bis zum nächsten trockenen Messwert als nass.",
+      "Die Zeiten stammen aus den Messwerten des Sensors. ProbeHarbor-Sonden senden den Leckzustand etwa einmal pro Minute; Wasser, das zwischen zwei Messwerten kommt und geht, kann also unbemerkt bleiben. War ein nasser Sensor offline, zählt diese Zeit bis zum nächsten trockenen Messwert als nass. Lecks aus der Zeit vor 2027 fehlen möglicherweise.",
     noSensors: "Noch keine Lecksensoren. Füge unter Geräte einen hinzu, um hier Lecks zu sehen.",
     truncated:
       "Es werden die {count} neuesten Lecks in diesem Zeitraum angezeigt. Grenze die Daten ein, um ältere zu sehen.",

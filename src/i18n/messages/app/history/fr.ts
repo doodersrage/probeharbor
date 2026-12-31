@@ -246,10 +246,9 @@ const fr: AppHistoryMessages = {
     colEnded: "De nouveau sec",
     colWetFor: "Mouillé pendant",
     empty: "Aucune fuite enregistrée sur cette période.",
-    emptyHint:
-      "Une fuite apparaît ici quand le capteur signale de nouveau qu’il est sec. Les fuites d’avant 2027 peuvent manquer.",
+    emptyHint: "Une fuite apparaît ici quand le capteur signale de nouveau qu’il est sec.",
     howBody:
-      "Les heures viennent des relevés du capteur. Les sondes ProbeHarbor envoient l’état de fuite environ une fois par minute : de l’eau qui apparaît et disparaît entre deux relevés peut donc passer inaperçue. Si un capteur mouillé était hors ligne, ce temps compte comme mouillé jusqu’à son prochain relevé sec.",
+      "Les heures viennent des relevés du capteur. Les sondes ProbeHarbor envoient l’état de fuite environ une fois par minute : de l’eau qui apparaît et disparaît entre deux relevés peut donc passer inaperçue. Si un capteur mouillé était hors ligne, ce temps compte comme mouillé jusqu’à son prochain relevé sec. Les fuites d’avant 2027 peuvent manquer.",
     noSensors:
       "Aucun capteur de fuite pour l’instant. Ajoutez-en un dans Appareils pour voir les fuites ici.",
     truncated:

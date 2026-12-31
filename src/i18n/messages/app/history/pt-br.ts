@@ -242,10 +242,9 @@ const ptBr: AppHistoryMessages = {
     colEnded: "Seco de novo",
     colWetFor: "Molhado por",
     empty: "Nenhum vazamento salvo neste período.",
-    emptyHint:
-      "Um vazamento aparece aqui quando o sensor volta a informar que está seco. Vazamentos anteriores a 2027 podem não aparecer.",
+    emptyHint: "Um vazamento aparece aqui quando o sensor volta a informar que está seco.",
     howBody:
-      "Os horários vêm das leituras do sensor. As sondas ProbeHarbor enviam o estado de vazamento cerca de uma vez por minuto, então água que aparece e some entre duas leituras pode passar despercebida. Se um sensor molhado ficou offline, esse tempo conta como molhado até a próxima leitura seca.",
+      "Os horários vêm das leituras do sensor. As sondas ProbeHarbor enviam o estado de vazamento cerca de uma vez por minuto, então água que aparece e some entre duas leituras pode passar despercebida. Se um sensor molhado ficou offline, esse tempo conta como molhado até a próxima leitura seca. Vazamentos anteriores a 2027 podem não aparecer.",
     noSensors:
       "Ainda não há sensores de vazamento. Adicione um em Dispositivos para ver os vazamentos aqui.",
     truncated:

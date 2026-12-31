@@ -246,10 +246,9 @@ const es: AppHistoryMessages = {
     colEnded: "Seco de nuevo",
     colWetFor: "Mojado durante",
     empty: "No hay fugas guardadas en este periodo.",
-    emptyHint:
-      "Una fuga aparece aquí cuando el sensor vuelve a indicar que está seco. Puede que falten las fugas anteriores a 2027.",
+    emptyHint: "Una fuga aparece aquí cuando el sensor vuelve a indicar que está seco.",
     howBody:
-      "Las horas salen de las lecturas del sensor. Las sondas ProbeHarbor envían el estado de fuga aproximadamente una vez por minuto, así que puede pasar desapercibida el agua que aparece y desaparece entre dos lecturas. Si un sensor mojado estuvo sin conexión, ese tiempo cuenta como mojado hasta su siguiente lectura en seco.",
+      "Las horas salen de las lecturas del sensor. Las sondas ProbeHarbor envían el estado de fuga aproximadamente una vez por minuto, así que puede pasar desapercibida el agua que aparece y desaparece entre dos lecturas. Si un sensor mojado estuvo sin conexión, ese tiempo cuenta como mojado hasta su siguiente lectura en seco. Puede que falten las fugas anteriores a 2027.",
     noSensors:
       "Todavía no hay sensores de fugas. Añade uno en Dispositivos para ver aquí las fugas.",
     truncated:

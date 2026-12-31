@@ -240,10 +240,9 @@ const en = {
     colEnded: "Dry again",
     colWetFor: "Wet for",
     empty: "No leaks saved in this period.",
-    emptyHint:
-      "A leak is added here when the sensor reports dry again. Leaks from before 2027 may not be listed.",
+    emptyHint: "A leak is added here when the sensor reports dry again.",
     howBody:
-      "Times come from the sensor's readings. ProbeHarbor probes send the leak state about once a minute, so water that comes and goes between two readings can be missed. If a sensor was offline while wet, that time counts as wet until its next dry reading.",
+      "Times come from the sensor's readings. ProbeHarbor probes send the leak state about once a minute, so water that comes and goes between two readings can be missed. If a sensor was offline while wet, that time counts as wet until its next dry reading. Leaks from before 2027 may not be listed.",
     noSensors: "No leak sensors yet. Add one on Devices to see leaks here.",
     truncated:
       "Showing the newest {count} leaks in this period. Narrow the dates to see older ones.",
