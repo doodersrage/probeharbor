@@ -99,7 +99,7 @@ export default {
   camera: {
     category: "Integrações",
     label:
-      "Câmera: imagem ao vivo na sua rede doméstica e fotos sob demanda (ESP32-S3-CAM, experimental)",
+      "Câmera: imagem ao vivo na sua rede doméstica e fotos sob demanda ou quando há movimento (ESP32-S3-CAM, experimental)",
     ...paid,
   },
   multi_property: {

@@ -32,7 +32,7 @@ describe("hardware recipes", () => {
     const camera = HARDWARE_RECIPES.find((r) => r.id === "esp32-s3-cam");
     expect(camera).toMatchObject({ status: "experimental", noCode: false });
     expect(camera?.notes).toMatch(
-      /Pro plan.*doesn't record video or detect motion.*not yet hardware-tested/,
+      /Pro plan.*when something moves.*doesn't record video.*not yet hardware-tested/,
     );
   });
 

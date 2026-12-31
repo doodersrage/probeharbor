@@ -90,7 +90,7 @@ export default {
     hardware: "ESP32-S3-CAM mit 16 MB Flash, 8 MB PSRAM und OV3660-Kamera",
     path: "Firmware mit PlatformIO bauen",
     notes:
-      "Erfordert den Pro-Tarif. Zeigt Live-Video in deinem Heimnetz, geschützt durch ein Passwort, das du festlegst. Außerdem kannst du im Dashboard ein Bild aufnehmen, bis zu 50 pro Tag, 30 Tage gespeichert. Es zeichnet kein Video auf und erkennt keine Bewegung, und das Live-Bild funktioniert nicht von unterwegs. Das Live-Bild wurde auf einem FORIOT-Board getestet; Sensoren an diesem Board sind noch nicht auf Hardware getestet. Die Einrichtung steht in firmware/README.md in unserem GitHub-Repository.",
+      "Erfordert den Pro-Tarif. Zeigt Live-Video in deinem Heimnetz, geschützt durch ein Passwort, das du festlegst. Außerdem kannst du im Dashboard ein Bild aufnehmen, bis zu 50 pro Tag, 30 Tage gespeichert. Es kann auch eines schicken, wenn sich etwas bewegt (aus, bis du es einschaltest; Lampen und Schatten können es auslösen). Es zeichnet kein Video auf, und das Live-Bild funktioniert nicht von unterwegs. Das Live-Bild wurde auf einem FORIOT-Board getestet; Sensoren an diesem Board sind noch nicht auf Hardware getestet. Die Einrichtung steht in firmware/README.md in unserem GitHub-Repository.",
     links: [{ label: "Tarife" }],
   },
   "home-assistant": {
