@@ -161,6 +161,12 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
   // Each door's newest state in this request. A door whose newest state is
   // "closed" may finish an open/close session to save in door history.
   const latestDoor = new Map<string, { label: string; closed: boolean; at: string }>();
+  // Leak sensors in this request: one that reports dry may finish a wet period
+  // to save in leak history.
+  const leaks = new Map<
+    string,
+    { id: string; label: string; firstAt: string; sawWet: boolean; sawDry: boolean }
+  >();
   // The device's sensors came with the device lookup; only query for a
   // sensor that's new (or whose saved unit needs correcting to °F).
   const knownSensors = new Map(device.sensors.map((s) => [`${s.key}::${s.kind}`, s]));
@@ -210,6 +216,20 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
             at: recordedAt,
           });
         }
+      }
+      if (reading.kind === "flood" && reading.value_bool != null) {
+        const id = sensor.sensor.id;
+        const leak = leaks.get(id) ?? {
+          id,
+          label: sensor.sensor.label ?? reading.label,
+          firstAt: recordedAt,
+          sawWet: false,
+          sawDry: false,
+        };
+        if (recordedAt < leak.firstAt) leak.firstAt = recordedAt;
+        if (reading.value_bool) leak.sawWet = true;
+        else leak.sawDry = true;
+        leaks.set(id, leak);
       }
       rows.push({
         sensor_id: sensor.sensor.id,
@@ -322,6 +342,14 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
         closedDoors.map(({ id, label }) => ({ id, label })),
         closedAt,
       );
+    });
+  }
+
+  const driedLeaks = [...leaks.values()].filter((leak) => leak.sawDry);
+  if (driedLeaks.length > 0 && inserted > 0) {
+    await runAfterResponse(locals, "Ingest leak history", async () => {
+      const { recordLeaksIfJustDried } = await import("../../../lib/leakEvents");
+      await recordLeaksIfJustDried(device.household_id, driedLeaks);
     });
   }
 

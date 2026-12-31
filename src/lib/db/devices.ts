@@ -272,6 +272,10 @@ export async function transferDeviceToHousehold(
              select 1 from public.door_open_events t
              where t.household_id = $3 and t.label = d.label and t.opened_at = d.opened_at
            )
+       ), leaks as (
+         update public.leak_events e set household_id = $3
+         from public.device_sensors s, moved
+         where s.device_id = moved.id and e.sensor_id = s.id and e.household_id = $2
        )
        select id from moved`,
       [deviceId, fromHouseholdId, toHouseholdId],

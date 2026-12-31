@@ -68,6 +68,7 @@ const BY_HOUSEHOLD = [
   "household_invites",
   "household_members",
   "household_thermostat_connections",
+  "leak_events",
   "inbound_webhooks",
   "pucks",
   "sensor_reading_rollups",

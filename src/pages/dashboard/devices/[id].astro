@@ -106,7 +106,11 @@ const latestValues = device.sensors.flatMap((sensor) => {
   const reading = latestBySensor.get(sensor.id);
   const value = reading ? formatSensorValue(reading, locale, useCelsius) : null;
   return reading && value != null
-    ? [{ id: sensor.id, label: sensor.label, value, at: reading.recorded_at, wet: sensor.kind === "flood" && reading.value_bool === true }]
+    ? [{ historyHref: sensor.kind === "flood"
+        ? `/dashboard/history?tab=leaks&sensor=${sensor.id}`
+        : sensor.kind === "door"
+          ? `/dashboard/history?tab=doors&door=${encodeURIComponent(sensor.label)}`
+          : null, label: sensor.label, value, at: reading.recorded_at, wet: sensor.kind === "flood" && reading.value_bool === true }]
     : [];
 });
 const health = scoreDeviceHealth(device, latestAll, now, -80, stuck, locale);
@@ -206,6 +210,7 @@ function offsetWithUnit(sensor: { offset_num?: number | null; kind?: string | nu
               <dd>
                 <span class:list={["block font-semibold device-latest-value", row.wet && "text-[var(--color-danger)]"]}>{row.value}</span>
                 <span class="text-xs"><ReadingAgeBadge iso={row.at} reportIntervalMs={seenIntervalMs} /></span>
+                {row.historyHref && <a class="text-link block text-xs" href={row.historyHref} aria-label={`${t.chart.fullHistory}: ${row.label}`}>{t.chart.fullHistory}</a>}
               </dd>
             </div>
           ))}

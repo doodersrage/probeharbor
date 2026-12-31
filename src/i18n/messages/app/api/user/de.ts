@@ -36,6 +36,10 @@ const de: ApiUserMessages = {
   noValidFeeds: "Keine gültigen Feeds angegeben.",
   feedIdRequired: "Feed-ID fehlt",
   csvRequiresPlan: "Der CSV-Export erfordert ein aktives Abo oder Administratorzugriff",
+  leakCsvFailed:
+    "Der Export des Leckverlaufs ist fehlgeschlagen. Bitte versuch es gleich noch einmal.",
+  leakCsvTooMany:
+    "Zu viele Einträge für eine Datei. Wähle weniger Tage und versuch es noch einmal.",
   doorCsvFailed:
     "Der Export des Türverlaufs ist fehlgeschlagen. Bitte versuch es gleich noch einmal.",
   doorCsvTooMany:

@@ -6815,3 +6815,23 @@ live view.
   (HARDWARE-TESTS.md). Add to `HARDWARE_TESTED` when a new one posts readings.
 - Not done: nobody has wired a board from these drawings yet; Feather boards
   have no diagram (they link to the note on `/flash`); no step-by-step mode.
+
+## Leak history and latest readings (2026-12-31)
+
+- **Latest readings** are now the first card on a device's page (the owner
+  couldn't find Dry/Open: they were only in the Sensors table, below the
+  chart). Door and leak values link to their history.
+- **History → Leaks:** each finished wet period (start, end, duration), the
+  sensors that are wet now, a sensor filter and CSV, with the same plan limits
+  as Doors. Needs migration `0011_leak_events.sql`, applied before the deploy.
+- **Own table, `leak_events`:** raw readings go after 90 days, and nothing that
+  reads `door_open_events` separates sensor types. Unique per sensor and start,
+  not per label. Moves with a transferred device and a replaced sensor.
+- Saved at ingest when a sensor reports dry; pull feeds only bring temperature
+  and humidity. An upload with several readings (a probe that was offline) is
+  checked from its first one.
+- Limits: a wet spell between two readings (about a minute) isn't seen; past
+  leaks weren't filled in.
+- Found, not changed: doors look only at the newest reading of an upload, so an
+  opening that began and ended while a probe was offline can be missed when no
+  alert rule runs.

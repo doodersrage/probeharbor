@@ -1,0 +1,190 @@
+---
+// History → Leaks: sensors that are wet now, then each finished wet period.
+import ReadingAgeBadge from "../dashboard/ReadingAgeBadge.astro";
+import { fmt, formatDateTime, formatNumber, getLocale } from "../../i18n";
+import { appHistoryMessages } from "../../i18n/messages/app/history";
+import { listHouseholdDevices } from "../../lib/devices";
+import { formatDurationMs } from "../../lib/doorDuration";
+import {
+  LEAK_REPORT_LIMIT,
+  leakSensors,
+  loadLeakPeriods,
+  loadOngoingLeaks,
+  validLeakFilter,
+} from "../../lib/leakEvents";
+
+interface Props {
+  householdId: string | null;
+  range: { fromIso: string; toIso: string };
+  /** The form's dates (YYYY-MM-DD), empty when a preset is used. */
+  fromDate: string;
+  toDate: string;
+  cutoffDate: string;
+  days: number;
+  historyDays: number;
+  timeZone: string;
+  canDownloadCsv: boolean;
+}
+const { householdId, range, fromDate, toDate, cutoffDate, days, historyDays, timeZone, canDownloadCsv } = Astro.props;
+const locale = getLocale(Astro);
+const messages = appHistoryMessages(locale);
+const t = messages.leaks;
+// Dates, "Apply" and "Download CSV" read the same as on the Doors tab.
+const shared = messages.doors;
+
+const devices = householdId ? (await listHouseholdDevices(householdId)).devices : [];
+const sensors = leakSensors(devices);
+const filter = validLeakFilter(Astro.url.searchParams.get("sensor"), sensors);
+const shown = filter ? sensors.filter((s) => s.id === filter) : sensors;
+const report =
+  householdId && sensors.length > 0
+    ? await Promise.all([
+        loadLeakPeriods(householdId, sensors, range, LEAK_REPORT_LIMIT, filter),
+        loadOngoingLeaks(householdId, shown),
+      ]).catch((error) => {
+        console.error("Leak history failed:", error);
+        return null;
+      })
+    : null;
+const periods = report?.[0].periods ?? [];
+const ongoing = report?.[1] ?? [];
+
+const time = (iso: string) => formatDateTime(iso, locale, { dateStyle: "medium", timeStyle: "short", timeZone });
+const day = (iso: string) => formatDateTime(iso, locale, { dateStyle: "medium", timeZone });
+const name = (label: string, device: string | null) =>
+  device ? fmt(t.sensorOnDevice, { sensor: label, device }) : label;
+const preset = !fromDate && !toDate;
+function rangeHref(d: number): string {
+  const params = new URLSearchParams({ tab: "leaks", days: String(d) });
+  if (filter) params.set("sensor", filter);
+  return `/dashboard/history?${params.toString()}`;
+}
+const csvParams = new URLSearchParams();
+if (fromDate) csvParams.set("from", fromDate);
+else csvParams.set("days", String(days));
+if (toDate) csvParams.set("to", toDate);
+if (filter) csvParams.set("sensor", filter);
+---
+<section class="card" id="leaks" aria-labelledby="leaks-title">
+  <h2 class="card-title" id="leaks-title">{t.title}</h2>
+  {sensors.length === 0 ? (
+    <p class="mb-0 text-sm"><a class="text-link" href="/dashboard/devices">{t.noSensors}</a></p>
+  ) : (
+    <>
+      <p class="card-subtitle mb-3">{fmt(shared.subtitle, { from: day(range.fromIso), to: day(range.toIso), zone: timeZone })}</p>
+      {ongoing.length > 0 && (
+        <ul class="alert-warning list-none mt-0 mb-4 space-y-2" data-testid="leaks-ongoing">
+          {ongoing.map((leak) => (
+            <li>
+              <strong>{fmt(t.wetSince, { sensor: name(leak.label, leak.deviceName), time: time(leak.startedAt) })}</strong>
+              <span class="block text-sm">{t.lastReading} <ReadingAgeBadge iso={leak.lastReadingAt} /></span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="flex flex-wrap items-end gap-3 mb-4">
+        <nav class="flex flex-wrap gap-2" aria-label={shared.rangeAria}>
+          {([7, 30, 90] as const).filter((d) => d <= historyDays).map((d) => (
+            <a
+              class={`btn-sm ${preset && days === d ? "btn-secondary" : "btn-ghost"}`}
+              href={rangeHref(d)}
+              aria-current={preset && days === d ? "true" : undefined}
+            >{shared.range[`${d}`]}</a>
+          ))}
+        </nav>
+        <form method="get" action="/dashboard/history" class="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="tab" value="leaks" />
+          {sensors.length > 1 && (
+            <div class="form-field mb-0">
+              <label class="form-label" for="leak-filter">{t.sensorFilter}</label>
+              <select class="form-input" id="leak-filter" name="sensor">
+                <option value="" selected={!filter}>{t.allSensors}</option>
+                {sensors.map((s) => <option value={s.id} selected={filter === s.id}>{name(s.label, s.deviceName)}</option>)}
+              </select>
+            </div>
+          )}
+          <div class="form-field mb-0">
+            <label class="form-label" for="leak-from">{shared.from}</label>
+            <input class="form-input" type="date" id="leak-from" name="from" value={fromDate} min={cutoffDate} />
+          </div>
+          <div class="form-field mb-0">
+            <label class="form-label" for="leak-to">{shared.to}</label>
+            <input class="form-input" type="date" id="leak-to" name="to" value={toDate} />
+          </div>
+          <button type="submit" class="btn-ghost btn-sm">{shared.apply}</button>
+        </form>
+      </div>
+
+      {!report ? (
+        <p class="alert-warning mt-0 mb-0" role="alert">{t.loadError}</p>
+      ) : periods.length === 0 ? (
+        <div class="empty-state">
+          <p>{t.empty}</p>
+          <p class="text-sm text-[var(--color-text-muted)]">{t.emptyHint}</p>
+        </div>
+      ) : (
+        <>
+          {report[0].truncated && (
+            <p class="mt-0 mb-4 text-sm text-[var(--color-text-muted)]">{fmt(t.truncated, { count: formatNumber(periods.length, locale) })}</p>
+          )}
+          <div class="grid gap-3 grid-cols-2 mb-4">
+            <div>
+              <p class="m-0 text-xs text-[var(--color-text-muted)]">{t.leaks}</p>
+              <p class="m-0 text-lg font-semibold">{formatNumber(periods.length, locale)}</p>
+            </div>
+            <div>
+              <p class="m-0 text-xs text-[var(--color-text-muted)]">{t.totalWet}</p>
+              <p class="m-0 text-lg font-semibold">{formatDurationMs(periods.reduce((sum, p) => sum + p.durationMs, 0), locale)}</p>
+            </div>
+          </div>
+          <div class="history-mobile-list">
+            {periods.map((p) => (
+              <article class="history-mobile-card">
+                <p class="history-mobile-time m-0">{time(p.startedAt)} → {time(p.endedAt)}</p>
+                <p class="m-0 font-medium">{name(p.label, p.deviceName)} · {formatDurationMs(p.durationMs, locale)}</p>
+              </article>
+            ))}
+          </div>
+          <div class="table-wrap history-desktop-table">
+            <table class="data-table data-table-history">
+              <thead>
+                <tr>
+                  <th scope="col">{t.colStarted}</th>
+                  <th scope="col">{t.colEnded}</th>
+                  <th scope="col">{t.colSensor}</th>
+                  <th scope="col">{t.colWetFor}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {periods.map((p) => (
+                  <tr>
+                    <td>{time(p.startedAt)}</td>
+                    <td>{time(p.endedAt)}</td>
+                    <td>{name(p.label, p.deviceName)}</td>
+                    <td>{formatDurationMs(p.durationMs, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            {canDownloadCsv ? (
+              <>
+                <a class="btn-secondary btn-sm" href={`/api/leak-events/export.csv?${csvParams.toString()}`}>{shared.downloadCsv}</a>
+                <span class="text-xs text-[var(--color-text-muted)]">{t.csvNote}</span>
+              </>
+            ) : (
+              <span class="text-xs text-[var(--color-text-muted)]">{t.csvUpgrade}</span>
+            )}
+          </div>
+        </>
+      )}
+      {report && (
+        <details class="mt-4 text-sm">
+          <summary>{shared.howTitle}</summary>
+          <p class="mt-2 mb-0 text-[var(--color-text-muted)]">{t.howBody}</p>
+        </details>
+      )}
+    </>
+  )}
+</section>

@@ -88,6 +88,10 @@ vi.mock("../../../lib/userRecords", () => ({
 }));
 
 const mockRecordDoorSessions = vi.fn();
+const mockRecordLeaks = vi.fn();
+vi.mock("../../../lib/leakEvents", () => ({
+  recordLeaksIfJustDried: (...a: unknown[]) => mockRecordLeaks(...a),
+}));
 vi.mock("../../../lib/doorEvents", () => ({
   recordDoorSessionsIfJustClosed: (...a: unknown[]) => mockRecordDoorSessions(...a),
 }));
@@ -185,6 +189,7 @@ beforeEach(() => {
   mockGetAlertSettingsForUser.mockReset().mockResolvedValue({});
   mockSendReadingWebhook.mockReset().mockResolvedValue(undefined);
   mockSendThresholdAlertsIfNeeded.mockReset().mockResolvedValue(undefined);
+  mockRecordLeaks.mockReset().mockResolvedValue(undefined);
   mockRecordDoorSessions.mockReset().mockResolvedValue(undefined);
   mockGetUserRecord.mockReset().mockResolvedValue(null);
 });
@@ -573,6 +578,45 @@ describe("POST /api/ingest/[deviceKey]", () => {
     expect(mockSendThresholdAlertsIfNeeded).toHaveBeenCalledTimes(1);
     expect(errorSpy).toHaveBeenCalledWith("Ingest door history failed:", expect.any(Error));
     errorSpy.mockRestore();
+  });
+
+  describe("leak history", () => {
+    const withLeak = (wet: boolean) => {
+      mockFindDeviceByIngestKeyHash.mockResolvedValue({
+        ...device,
+        sensors: [{ id: "leak-1", key: "leak1", label: "Leak", kind: "flood", unit: null }],
+      });
+      mockParseIngestPayload.mockReturnValue({
+        tempProbes: {},
+        typed: [{ key: "leak1", kind: "flood", bool: wet }],
+      });
+    };
+
+    it("is checked when a leak sensor reports dry, not while it's wet", async () => {
+      const { POST } = await import("./[deviceKey]");
+      withLeak(true);
+      await POST(makeContext({ headerKey: "good-key" }));
+      expect(mockRecordLeaks).not.toHaveBeenCalled();
+
+      withLeak(false);
+      await POST(makeContext({ headerKey: "good-key" }));
+      expect(mockRecordLeaks).toHaveBeenCalledWith("house-1", [
+        expect.objectContaining({ id: "leak-1", label: "Leak", sawWet: false }),
+      ]);
+    });
+
+    it("failing doesn't fail the upload or the alerts", async () => {
+      mockListHouseholdMembers.mockResolvedValue({ members: [{ user_id: "user-a" }] });
+      withLeak(false);
+      mockRecordLeaks.mockRejectedValue(new Error("relation does not exist"));
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const { POST } = await import("./[deviceKey]");
+      const response = await POST(makeContext({ headerKey: "good-key" }));
+      expect(response.status).toBe(200);
+      expect(mockSendThresholdAlertsIfNeeded).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith("Ingest leak history failed:", expect.any(Error));
+      errorSpy.mockRestore();
+    });
   });
 
   it("learns how often the device reports", async () => {

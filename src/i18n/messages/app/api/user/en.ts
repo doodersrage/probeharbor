@@ -48,6 +48,8 @@ const en = {
   feedIdRequired: "Feed id is required",
   /** /api/garage-temps/export.csv */
   csvRequiresPlan: "CSV export requires an active subscription or admin access",
+  leakCsvFailed: "Leak history export failed. Please try again in a moment.",
+  leakCsvTooMany: "Too many leaks for one file. Choose fewer days and try again.",
   doorCsvFailed: "Door events export failed. Please try again in a moment.",
   doorCsvTooMany:
     "Too many door openings for one CSV (more than 5,000). Pick fewer days and try again.",

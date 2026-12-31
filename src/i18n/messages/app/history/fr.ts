@@ -16,7 +16,13 @@ const fr: AppHistoryMessages = {
     introNoCsv:
       "Parcourez les relevés de température et d’humidité enregistrés par flux et par sonde. Abonnez-vous pour exporter votre historique en CSV.",
     tabsAria: "Vues de l’historique",
-    tabs: { chart: "Graphique", table: "Tableau", exports: "Exports", doors: "Portes" },
+    tabs: {
+      chart: "Graphique",
+      table: "Tableau",
+      exports: "Exports",
+      doors: "Portes",
+      leaks: "Fuites",
+    },
     retentionTitle:
       "Au-delà de 90 jours, les relevés bruts sont regroupés en moyennes horaires pour les longues périodes.",
     retention:
@@ -225,6 +231,32 @@ const fr: AppHistoryMessages = {
     csvNote:
       "Les heures du CSV sont en UTC (ISO 8601). Températures en °F, humidité en %. Une cellule vide signifie aucun relevé.",
     csvUpgrade: "L’export CSV des ouvertures de portes est inclus avec un abonnement.",
+  },
+  leaks: {
+    title: "Historique des fuites",
+    sensorFilter: "Capteur de fuite",
+    allSensors: "Tous les capteurs de fuite",
+    sensorOnDevice: "{sensor} ({device})",
+    wetSince: "{sensor} : mouillé depuis le {time}",
+    lastReading: "Dernier relevé :",
+    leaks: "Fuites",
+    totalWet: "Durée totale mouillé",
+    colSensor: "Capteur",
+    colStarted: "Mouillé à partir du",
+    colEnded: "De nouveau sec",
+    colWetFor: "Mouillé pendant",
+    empty: "Aucune fuite enregistrée sur cette période.",
+    emptyHint:
+      "Une fuite apparaît ici quand le capteur signale de nouveau qu’il est sec. Les fuites d’avant 2027 peuvent manquer.",
+    howBody:
+      "Les heures viennent des relevés du capteur. Les sondes ProbeHarbor envoient l’état de fuite environ une fois par minute : de l’eau qui apparaît et disparaît entre deux relevés peut donc passer inaperçue. Si un capteur mouillé était hors ligne, ce temps compte comme mouillé jusqu’à son prochain relevé sec.",
+    noSensors:
+      "Aucun capteur de fuite pour l’instant. Ajoutez-en un dans Appareils pour voir les fuites ici.",
+    truncated:
+      "Affichage des {count} fuites les plus récentes de cette période. Réduisez les dates pour voir les plus anciennes.",
+    loadError: "Impossible de charger l’historique des fuites. Réessayez dans un instant.",
+    csvNote: "Les heures du CSV sont en UTC (ISO 8601).",
+    csvUpgrade: "L’export CSV de l’historique des fuites est inclus avec un abonnement.",
   },
 };
 

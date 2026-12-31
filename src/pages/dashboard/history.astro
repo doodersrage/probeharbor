@@ -64,6 +64,7 @@ import {
   type DoorReportRow,
 } from "../../lib/doorEventReport";
 import { formatDurationMs } from "../../lib/doorDuration";
+import LeakHistory from "../../components/history/LeakHistory.astro";
 import { fetchTemperatureReadingCounts, temperatureSensorIdsForFilter } from "../../lib/readingCounts";
 import { listHistorySavedViews, searchParamsFromView } from "../../lib/historySavedViews";
 import { fmt, formatDateTime, formatNumber, getLocale, LOCALE_META, plural } from "../../i18n";
@@ -197,7 +198,7 @@ const chartFilters = {
 
 const historyTabRaw = Astro.url.searchParams.get("tab")?.trim() ?? "chart";
 const historyTab =
-  historyTabRaw === "table" || historyTabRaw === "exports" || historyTabRaw === "doors" ? historyTabRaw : "chart";
+  historyTabRaw === "table" || historyTabRaw === "exports" || historyTabRaw === "doors" || historyTabRaw === "leaks" ? historyTabRaw : "chart";
 const loadTable = historyTab === "table";
 const loadChart = historyTab === "chart" || historyTab === "exports";
 const loadChartExtras = historyTab === "chart";
@@ -205,6 +206,7 @@ const loadExportsSummary = historyTab === "exports";
 const loadFiltersUi = historyTab === "chart" || historyTab === "table";
 const householdId = shell?.activeHouseholdId ?? null;
 const loadDoors = historyTab === "doors";
+const loadLeaks = historyTab === "leaks";
 
 const emptyHistory: PaginatedGarageTemps = {
   readings: [],
@@ -256,6 +258,7 @@ const [
 
 const historyEmpty =
   !loadDoors &&
+  !loadLeaks &&
   !feedFilter &&
   !probeFilter &&
   !fromDate &&
@@ -502,16 +505,18 @@ function historyTabHref(tab: string): string {
   return `/dashboard/history?${params.toString()}`;
 }
 
-// The Doors tab appears once a door sensor has reported (the shell's latest
+// The Doors and Leaks tabs appear once such a sensor has reported (the shell's latest
 // values list it, so no extra query); a direct link still works.
 const shellLatest = shell?.latest ?? null;
 const hasDoorSensor = shellLatest ? shellLatest.some((row) => row.sensor.kind === "door") : false;
+const hasLeakSensor = shellLatest ? shellLatest.some((row) => row.sensor.kind === "flood") : false;
 
 const historyTabs = [
   { id: "chart", label: t.page.tabs.chart, href: historyTabHref("chart") },
   { id: "table", label: t.page.tabs.table, href: historyTabHref("table") },
   { id: "exports", label: t.page.tabs.exports, href: historyTabHref("exports") },
   ...(hasDoorSensor || loadDoors ? [{ id: "doors", label: t.page.tabs.doors, href: historyTabHref("doors") }] : []),
+  ...(hasLeakSensor || loadLeaks ? [{ id: "leaks", label: t.page.tabs.leaks, href: historyTabHref("leaks") }] : []),
 ];
 
 // Doors tab: door openings with temperature/humidity at open and close.
@@ -970,6 +975,20 @@ const freezeTemp = plain(displayTempInputValue(alertSettings.freezeThresholdF, u
           </>
         )}
       </section>
+    )}
+
+    {loadLeaks && (
+      <LeakHistory
+        householdId={householdId}
+        range={doorRange}
+        fromDate={fromDate}
+        toDate={toDate}
+        cutoffDate={cutoffDate}
+        days={requestedDays}
+        historyDays={historyDays}
+        timeZone={filterTimeZone}
+        canDownloadCsv={canDownloadCsv}
+      />
     )}
 
     {historyTab === "exports" && (

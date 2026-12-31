@@ -19,7 +19,7 @@ const en = {
     introNoCsv:
       "Browse saved temperature and humidity snapshots by feed and probe. Subscribe to unlock CSV export of your saved history.",
     tabsAria: "History views",
-    tabs: { chart: "Chart", table: "Table", exports: "Exports", doors: "Doors" },
+    tabs: { chart: "Chart", table: "Table", exports: "Exports", doors: "Doors", leaks: "Leaks" },
     retentionTitle: "Raw readings older than 90 days roll into hourly averages for longer windows.",
     /** `{plan}` stays English (plan name); `{retention}` is `retentionYears`/`retentionDays`; `{plus}` is "+" or "". */
     retention:
@@ -225,6 +225,31 @@ const en = {
     csvNote:
       "CSV times are UTC (ISO 8601). Temperatures in °F, humidity in %. Empty cells mean no reading.",
     csvUpgrade: "CSV export of door openings is included with a subscription.",
+  },
+  leaks: {
+    title: "Leak history",
+    sensorFilter: "Leak sensor",
+    allSensors: "All leak sensors",
+    sensorOnDevice: "{sensor} ({device})",
+    wetSince: "{sensor}: wet since {time}",
+    lastReading: "Last reading:",
+    leaks: "Leaks",
+    totalWet: "Total time wet",
+    colSensor: "Sensor",
+    colStarted: "Wet from",
+    colEnded: "Dry again",
+    colWetFor: "Wet for",
+    empty: "No leaks saved in this period.",
+    emptyHint:
+      "A leak is added here when the sensor reports dry again. Leaks from before 2027 may not be listed.",
+    howBody:
+      "Times come from the sensor's readings. ProbeHarbor probes send the leak state about once a minute, so water that comes and goes between two readings can be missed. If a sensor was offline while wet, that time counts as wet until its next dry reading.",
+    noSensors: "No leak sensors yet. Add one on Devices to see leaks here.",
+    truncated:
+      "Showing the newest {count} leaks in this period. Narrow the dates to see older ones.",
+    loadError: "Leak history couldn't be loaded. Try again in a moment.",
+    csvNote: "CSV times are UTC (ISO 8601).",
+    csvUpgrade: "CSV export of leak history is included with a subscription.",
   },
 };
 

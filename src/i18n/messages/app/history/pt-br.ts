@@ -16,7 +16,13 @@ const ptBr: AppHistoryMessages = {
     introNoCsv:
       "Navegue pelas leituras salvas de temperatura e umidade por feed e sonda. Assine para exportar seu histórico salvo em CSV.",
     tabsAria: "Visualizações do histórico",
-    tabs: { chart: "Gráfico", table: "Tabela", exports: "Exportações", doors: "Portas" },
+    tabs: {
+      chart: "Gráfico",
+      table: "Tabela",
+      exports: "Exportações",
+      doors: "Portas",
+      leaks: "Vazamentos",
+    },
     retentionTitle:
       "Leituras brutas com mais de 90 dias viram médias por hora nos períodos mais longos.",
     retention:
@@ -221,6 +227,32 @@ const ptBr: AppHistoryMessages = {
     csvNote:
       "Os horários do CSV estão em UTC (ISO 8601). Temperaturas em °F, umidade em %. Célula vazia significa sem leitura.",
     csvUpgrade: "A exportação CSV das aberturas de portas está incluída na assinatura.",
+  },
+  leaks: {
+    title: "Histórico de vazamentos",
+    sensorFilter: "Sensor de vazamento",
+    allSensors: "Todos os sensores de vazamento",
+    sensorOnDevice: "{sensor} ({device})",
+    wetSince: "{sensor}: molhado desde {time}",
+    lastReading: "Última leitura:",
+    leaks: "Vazamentos",
+    totalWet: "Tempo total molhado",
+    colSensor: "Sensor",
+    colStarted: "Molhado desde",
+    colEnded: "Seco de novo",
+    colWetFor: "Molhado por",
+    empty: "Nenhum vazamento salvo neste período.",
+    emptyHint:
+      "Um vazamento aparece aqui quando o sensor volta a informar que está seco. Vazamentos anteriores a 2027 podem não aparecer.",
+    howBody:
+      "Os horários vêm das leituras do sensor. As sondas ProbeHarbor enviam o estado de vazamento cerca de uma vez por minuto, então água que aparece e some entre duas leituras pode passar despercebida. Se um sensor molhado ficou offline, esse tempo conta como molhado até a próxima leitura seca.",
+    noSensors:
+      "Ainda não há sensores de vazamento. Adicione um em Dispositivos para ver os vazamentos aqui.",
+    truncated:
+      "Mostrando os {count} vazamentos mais recentes deste período. Reduza as datas para ver os anteriores.",
+    loadError: "Não foi possível carregar o histórico de vazamentos. Tente de novo em instantes.",
+    csvNote: "Os horários do CSV estão em UTC (ISO 8601).",
+    csvUpgrade: "A exportação CSV do histórico de vazamentos está incluída na assinatura.",
   },
 };
 

@@ -16,7 +16,13 @@ const es: AppHistoryMessages = {
     introNoCsv:
       "Consulta las lecturas guardadas de temperatura y humedad por feed y sonda. Suscríbete para exportar tu historial guardado en CSV.",
     tabsAria: "Vistas del historial",
-    tabs: { chart: "Gráfico", table: "Tabla", exports: "Exportaciones", doors: "Puertas" },
+    tabs: {
+      chart: "Gráfico",
+      table: "Tabla",
+      exports: "Exportaciones",
+      doors: "Puertas",
+      leaks: "Fugas",
+    },
     retentionTitle:
       "Las lecturas de más de 90 días se agrupan en promedios por hora para los periodos largos.",
     retention:
@@ -225,6 +231,32 @@ const es: AppHistoryMessages = {
     csvNote:
       "Las horas del CSV están en UTC (ISO 8601). Temperaturas en °F, humedad en %. Una celda vacía significa que no hay lectura.",
     csvUpgrade: "La exportación CSV de aperturas de puertas se incluye con una suscripción.",
+  },
+  leaks: {
+    title: "Historial de fugas",
+    sensorFilter: "Sensor de fugas",
+    allSensors: "Todos los sensores de fugas",
+    sensorOnDevice: "{sensor} ({device})",
+    wetSince: "{sensor}: mojado desde {time}",
+    lastReading: "Última lectura:",
+    leaks: "Fugas",
+    totalWet: "Tiempo total mojado",
+    colSensor: "Sensor",
+    colStarted: "Mojado desde",
+    colEnded: "Seco de nuevo",
+    colWetFor: "Mojado durante",
+    empty: "No hay fugas guardadas en este periodo.",
+    emptyHint:
+      "Una fuga aparece aquí cuando el sensor vuelve a indicar que está seco. Puede que falten las fugas anteriores a 2027.",
+    howBody:
+      "Las horas salen de las lecturas del sensor. Las sondas ProbeHarbor envían el estado de fuga aproximadamente una vez por minuto, así que puede pasar desapercibida el agua que aparece y desaparece entre dos lecturas. Si un sensor mojado estuvo sin conexión, ese tiempo cuenta como mojado hasta su siguiente lectura en seco.",
+    noSensors:
+      "Todavía no hay sensores de fugas. Añade uno en Dispositivos para ver aquí las fugas.",
+    truncated:
+      "Se muestran las {count} fugas más recientes de este periodo. Acorta las fechas para ver las anteriores.",
+    loadError: "No se pudo cargar el historial de fugas. Inténtalo de nuevo en un momento.",
+    csvNote: "Las horas del CSV están en UTC (ISO 8601).",
+    csvUpgrade: "La exportación CSV del historial de fugas se incluye con una suscripción.",
   },
 };
 

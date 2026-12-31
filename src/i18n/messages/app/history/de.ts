@@ -16,7 +16,13 @@ const de: AppHistoryMessages = {
     introNoCsv:
       "Durchsuche gespeicherte Temperatur- und Luftfeuchte-Messwerte nach Feed und Fühler. Mit einem Abo kannst du deinen Verlauf als CSV exportieren.",
     tabsAria: "Verlaufsansichten",
-    tabs: { chart: "Diagramm", table: "Tabelle", exports: "Exporte", doors: "Türen" },
+    tabs: {
+      chart: "Diagramm",
+      table: "Tabelle",
+      exports: "Exporte",
+      doors: "Türen",
+      leaks: "Lecks",
+    },
     retentionTitle:
       "Rohmesswerte, die älter als 90 Tage sind, werden für längere Zeiträume zu Stundenmitteln zusammengefasst.",
     retention:
@@ -224,6 +230,31 @@ const de: AppHistoryMessages = {
     csvNote:
       "Zeiten in der CSV sind UTC (ISO 8601). Temperaturen in °F, Luftfeuchte in %. Leere Zellen bedeuten: kein Messwert.",
     csvUpgrade: "Der CSV-Export der Türöffnungen ist in einem Abo enthalten.",
+  },
+  leaks: {
+    title: "Leckverlauf",
+    sensorFilter: "Lecksensor",
+    allSensors: "Alle Lecksensoren",
+    sensorOnDevice: "{sensor} ({device})",
+    wetSince: "{sensor}: nass seit {time}",
+    lastReading: "Letzter Messwert:",
+    leaks: "Lecks",
+    totalWet: "Gesamtzeit nass",
+    colSensor: "Sensor",
+    colStarted: "Nass ab",
+    colEnded: "Wieder trocken",
+    colWetFor: "Nass für",
+    empty: "In diesem Zeitraum wurden keine Lecks gespeichert.",
+    emptyHint:
+      "Ein Leck erscheint hier, wenn der Sensor wieder „trocken“ meldet. Lecks aus der Zeit vor 2027 fehlen möglicherweise.",
+    howBody:
+      "Die Zeiten stammen aus den Messwerten des Sensors. ProbeHarbor-Sonden senden den Leckzustand etwa einmal pro Minute; Wasser, das zwischen zwei Messwerten kommt und geht, kann also unbemerkt bleiben. War ein nasser Sensor offline, zählt diese Zeit bis zum nächsten trockenen Messwert als nass.",
+    noSensors: "Noch keine Lecksensoren. Füge unter Geräte einen hinzu, um hier Lecks zu sehen.",
+    truncated:
+      "Es werden die {count} neuesten Lecks in diesem Zeitraum angezeigt. Grenze die Daten ein, um ältere zu sehen.",
+    loadError: "Der Leckverlauf konnte nicht geladen werden. Bitte versuch es gleich noch einmal.",
+    csvNote: "Zeiten in der CSV sind UTC (ISO 8601).",
+    csvUpgrade: "Der CSV-Export des Leckverlaufs ist in einem Abo enthalten.",
   },
 };
 
