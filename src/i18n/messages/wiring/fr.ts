@@ -102,6 +102,41 @@ const messages: WiringMessages = {
       ],
     },
   },
+  supportsTitle: "Ce que vous pouvez brancher sur la {board}",
+  supportsLede:
+    "Le firmware peut lire tout cela en même temps, sauf que DS18B20 et DHT22 partagent une broche :",
+  supports: {
+    ds18b20: "jusqu’à 4 sur une seule broche.",
+    dht22: "un seul, à la place des sondes DS18B20. Ils utilisent la même broche.",
+    i2c: "un seul. Si plusieurs sont branchés, seul le premier trouvé est lu.",
+    "leak-module": "un seul, module ou deux fils nus.",
+    door: "un seul.",
+    battery: "une cellule au lithium, niveau uniquement.",
+  },
+  sharesPower:
+    "Cette carte n’a qu’une seule broche pour chacun de ces éléments : {pins}. Pour brancher plusieurs capteurs, reliez les fils correspondants, par exemple sur une plaque d’essai ou avec un connecteur à levier.",
+  otherPins:
+    "Un capteur sur une autre broche n’est pas lu. Les broches sont fixées dans le firmware ; pour en utiliser d’autres, il faut les y modifier et le compiler vous-même.",
+  takenTitle: "Broches à laisser libres",
+  colTaken: "Pourquoi",
+  taken: {
+    camera: { short: "caméra", long: "La caméra les utilise en permanence." },
+    memory: {
+      short: "mémoire",
+      long: "Reliées à la mémoire de la carte. Un fil ici peut l’empêcher de démarrer.",
+    },
+    sd: {
+      short: "carte SD",
+      long: "Le lecteur de carte SD, sur les cartes de ce type. ProbeHarbor n’utilise pas la carte.",
+    },
+    led: { short: "LED", long: "La LED de couleur, sur les cartes de ce type." },
+    startup: {
+      short: "démarrage",
+      long: "Lues au démarrage de la carte ; un fil ici peut l’empêcher de démarrer. La broche 0 est aussi le bouton Boot : la maintenir à la masse 5 secondes efface le Wi-Fi et la clé de l’appareil.",
+    },
+    usb: { short: "USB", long: "La connexion USB de la carte." },
+    serial: { short: "série", long: "Le port série, pour le flashage et les messages." },
+  },
   beforeTitle: "Avant de brancher l’alimentation",
   before: [
     "Débranchez le câble USB pendant le câblage.",

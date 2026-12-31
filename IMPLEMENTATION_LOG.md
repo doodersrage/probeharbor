@@ -6813,6 +6813,13 @@ live view.
   boards may differ, and the page says so.
 - Each diagram shows the test status of that chip and part
   (HARDWARE-TESTS.md). Add to `HARDWARE_TESTED` when a new one posts readings.
+- **What a board supports (2026-12-31):** the owner found the camera board short
+  of usable pins. "Just the board" now lists what the firmware reads at once
+  (all boards), says when a board has a single 3.3 V or GND pin, and for the
+  S3-CAM labels every pin the board needs itself, with the reason. Camera pins
+  are tested against `camera.cpp`; memory and USB pins are from Espressif's
+  documentation; SD and LED pins are from Freenove's similar board, not checked on
+  the FORIOT one. Other boards don't list their taken pins yet.
 - Not done: nobody has wired a board from these drawings yet; Feather boards
   have no diagram (they link to the note on `/flash`); no step-by-step mode.
 

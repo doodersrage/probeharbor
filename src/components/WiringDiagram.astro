@@ -10,11 +10,13 @@ interface Props {
   title: string;
   /** Translated names for the marked pins (board view) and the part's wires. */
   roleText: Record<string, string>;
+  /** Short words for pins the board needs itself (board view). */
+  takenText: Record<string, string>;
   pinText: (pin: string) => string;
   usb: string;
   describedBy: string;
 }
-const { diagram: d, boardName, partName, title, roleText, pinText, usb, describedBy } = Astro.props;
+const { diagram: d, boardName, partName, title, roleText, takenText, pinText, usb, describedBy } = Astro.props;
 // Wired diagrams have nothing in the outer margins (the board view has labels
 // there): crop them, so the text stays readable on a phone.
 const margin = d.part ? d.part.x - 6 : 0;
@@ -76,6 +78,11 @@ const across = d.across && {
         {d.wires.length === 0 && p.role && (
           <text class="role" x={p.x + (left ? -11 : 11)} y={p.y + 4.5} text-anchor={left ? "end" : "start"}>
             {roleText[p.role]}
+          </text>
+        )}
+        {p.taken && (
+          <text class="taken" x={p.x + (left ? -11 : 11)} y={p.y + 4} text-anchor={left ? "end" : "start"}>
+            {takenText[p.taken]}
           </text>
         )}
       </g>
@@ -161,6 +168,10 @@ const across = d.across && {
   }
   .pad:is(.power, .ground, .signal, .signal2) .role {
     fill: var(--c);
+  }
+  .pad .taken {
+    font-size: 11px;
+    font-style: italic;
   }
   .resistor path {
     fill: none;

@@ -138,5 +138,5 @@ export const CATALOG_VERSIONS: Record<string, string> = {
   "shareKit": "2735f98db5",
   "stories": "223f09e589",
   "systemStatus": "eb1e86dc57",
-  "wiring": "e6a2718ddc",
+  "wiring": "c1c6a65aca",
 };

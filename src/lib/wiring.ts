@@ -11,6 +11,10 @@
 export type PinRole = "data" | "sda" | "scl" | "leak" | "door" | "battery";
 export type BoardPins = Record<PinRole, number>;
 
+/** Why a pin can't take a sensor. */
+export const TAKEN_REASONS = ["camera", "memory", "sd", "led", "startup", "usb", "serial"] as const;
+export type TakenReason = (typeof TAKEN_REASONS)[number];
+
 export type WiringBoard = {
   id: string;
   name: string;
@@ -22,6 +26,8 @@ export type WiringBoard = {
   /** Names printed on the board for a pad, when they differ, e.g. VIN for 5V. */
   printed?: Record<string, string>;
   source?: string;
+  /** Header pins the board needs itself. Only where we know all of them. */
+  taken?: Record<TakenReason, string[]>;
 };
 
 const ESP32: BoardPins = { data: 4, sda: 21, scl: 22, leak: 27, door: 26, battery: 35 };
@@ -32,6 +38,21 @@ const ESP32S3CAM: BoardPins = { data: 21, sda: 41, scl: 42, leak: 14, door: 47, 
 const S3CAM_HEADER = {
   left: "3V3 EN 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5V".split(" "),
   right: "TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 GND".split(" "),
+};
+/**
+ * Camera: camera.cpp. Memory: GPIO 33-37 carry the octal PSRAM; USB: 19 and 20
+ * (Espressif's ESP-IDF GPIO page). Startup: strapping pins, 0 also being the
+ * Boot button. SD and LED: from Freenove's ESP32-S3 camera board, which this
+ * one resembles; not checked on ours, so the page says "on boards of this design".
+ */
+const S3CAM_TAKEN = {
+  camera: "4 5 6 7 8 9 10 11 12 13 15 16 17 18".split(" "),
+  memory: "35 36 37".split(" "),
+  sd: "38 39 40".split(" "),
+  led: ["48"],
+  startup: "0 3 45 46".split(" "),
+  usb: "19 20".split(" "),
+  serial: "TX RX".split(" "),
 };
 const KITS = "https://docs.espressif.com/projects/esp-dev-kits/en/latest";
 
@@ -118,6 +139,7 @@ export const WIRING_BOARDS = [
       ),
     },
     source: "https://www.amazon.com/dp/B0GD2BZ9B1",
+    taken: S3CAM_TAKEN,
   },
 ] as const satisfies readonly WiringBoard[];
 export type WiringBoardId = (typeof WIRING_BOARDS)[number]["id"];
@@ -205,6 +227,26 @@ export function wiringHref(board: string, part?: string | null): string {
   return `/wiring?board=${board}${part ? `&part=${part}` : ""}#diagram`;
 }
 
+/**
+ * What the firmware reads at the same time, each on its own pins (main.cpp):
+ * the parts to show, one per input. A DHT22 shares the DS18B20's pin, so it's
+ * one or the other.
+ */
+export const SUPPORTED_PARTS = [
+  "ds18b20",
+  "dht22",
+  "i2c",
+  "leak-module",
+  "door",
+  "battery",
+] as const satisfies readonly WiringPartId[];
+
+/** Power pins the board has only one of: several sensors have to share them. */
+export function singlePowerPins(board: WiringBoard): Array<"3V3" | "GND"> {
+  const pads = [...(board.header?.left ?? []), ...(board.header?.right ?? [])];
+  return (["3V3", "GND"] as const).filter((pin) => pads.filter((p) => p === pin).length === 1);
+}
+
 /** The setups on /hardware that have a diagram. */
 export const RECIPE_WIRING: Record<string, { board: WiringBoardId; part?: WiringPartId }> = {
   "esp32-ds18b20": { board: "esp32", part: "ds18b20" },
@@ -250,6 +292,8 @@ export type DiagramPad = {
   /** Set on the pads this diagram uses. */
   color?: WireColor;
   role?: Target;
+  /** Board view: the board needs this pin itself. */
+  taken?: TakenReason;
 };
 export type DiagramWire = {
   pin: string;
@@ -339,6 +383,11 @@ export function drawBoard(board: WiringBoard): Diagram {
     // Boards repeat 3V3 and GND: name the first, color them all.
     const first = pads.find((pad) => pad.label === label);
     if (first) first.role = role;
+  }
+  for (const reason of TAKEN_REASONS) {
+    for (const pad of pads) {
+      if (board.taken?.[reason].includes(pad.label)) pad.taken = reason;
+    }
   }
   return frame(board, pads);
 }

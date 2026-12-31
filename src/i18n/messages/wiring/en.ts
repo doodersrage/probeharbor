@@ -101,6 +101,41 @@ const en = {
       ],
     },
   },
+  supportsTitle: "What you can connect to the {board}",
+  supportsLede:
+    "The firmware can read all of these at the same time, except that DS18B20 and DHT22 share a pin:",
+  supports: {
+    ds18b20: "up to 4 on one pin.",
+    dht22: "one, instead of the DS18B20 probes. They use the same pin.",
+    i2c: "one. If several are connected, only the first one found is read.",
+    "leak-module": "one, either a module or two bare wires.",
+    door: "one.",
+    battery: "one lithium cell, level only.",
+  },
+  sharesPower:
+    "This board has only one pin for each of these: {pins}. To connect several sensors, join their wires for it, for example on a breadboard or with a lever connector.",
+  otherPins:
+    "A sensor on any other pin isn't read. The pins are set in the firmware, so using different ones means changing them there and building it yourself.",
+  takenTitle: "Pins to leave free",
+  colTaken: "Why",
+  taken: {
+    camera: { short: "camera", long: "The camera uses these all the time." },
+    memory: {
+      short: "memory",
+      long: "Connected to the board's memory. A wire here can stop it from starting.",
+    },
+    sd: {
+      short: "SD card",
+      long: "The SD card slot, on boards of this design. ProbeHarbor doesn't use the card.",
+    },
+    led: { short: "LED", long: "The color LED, on boards of this design." },
+    startup: {
+      short: "startup",
+      long: "Read when the board starts; a wire here can stop it from starting. Pin 0 is also the Boot button: holding it low for 5 seconds erases Wi-Fi and the device key.",
+    },
+    usb: { short: "USB", long: "The board's USB connection." },
+    serial: { short: "serial", long: "The serial port, used for flashing and messages." },
+  },
   beforeTitle: "Before you connect power",
   before: [
     "Unplug the USB cable while you wire.",

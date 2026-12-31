@@ -102,6 +102,44 @@ const messages: WiringMessages = {
       ],
     },
   },
+  supportsTitle: "Was du anschließen kannst: {board}",
+  supportsLede:
+    "Die Firmware kann all das gleichzeitig lesen, nur teilen sich DS18B20 und DHT22 einen Pin:",
+  supports: {
+    ds18b20: "bis zu 4 an einem Pin.",
+    dht22: "einer, anstelle der DS18B20-Fühler. Sie nutzen denselben Pin.",
+    i2c: "einer. Sind mehrere angeschlossen, wird nur der zuerst gefundene gelesen.",
+    "leak-module": "einer, entweder ein Modul oder zwei blanke Drähte.",
+    door: "einer.",
+    battery: "eine Lithiumzelle, nur der Ladestand.",
+  },
+  sharesPower:
+    "Davon hat dieses Board jeweils nur einen Pin: {pins}. Für mehrere Sensoren verbinde die passenden Leitungen, zum Beispiel auf einem Steckbrett oder mit einer Hebelklemme.",
+  otherPins:
+    "Ein Sensor an einem anderen Pin wird nicht gelesen. Die Pins sind in der Firmware festgelegt; für andere müsstest du sie dort ändern und die Firmware selbst bauen.",
+  takenTitle: "Pins, die frei bleiben müssen",
+  colTaken: "Warum",
+  taken: {
+    camera: { short: "Kamera", long: "Die Kamera nutzt sie ständig." },
+    memory: {
+      short: "Speicher",
+      long: "Mit dem Speicher des Boards verbunden. Ein Kabel hier kann den Start verhindern.",
+    },
+    sd: {
+      short: "SD-Karte",
+      long: "Der SD-Kartensteckplatz, bei Boards dieser Bauart. ProbeHarbor nutzt die Karte nicht.",
+    },
+    led: { short: "LED", long: "Die Farb-LED, bei Boards dieser Bauart." },
+    startup: {
+      short: "Start",
+      long: "Werden beim Start gelesen; ein Kabel hier kann den Start verhindern. Pin 0 ist auch die Boot-Taste: 5 Sekunden an Masse löscht WLAN und Geräteschlüssel.",
+    },
+    usb: { short: "USB", long: "Die USB-Verbindung des Boards." },
+    serial: {
+      short: "seriell",
+      long: "Die serielle Schnittstelle, zum Flashen und für Meldungen.",
+    },
+  },
   beforeTitle: "Bevor du den Strom anschließt",
   before: [
     "Zieh das USB-Kabel ab, während du verkabelst.",

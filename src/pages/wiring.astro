@@ -12,6 +12,9 @@ import {
   drawWiring,
   findBoard,
   findPart,
+  singlePowerPins,
+  SUPPORTED_PARTS,
+  TAKEN_REASONS,
   testedWith,
   WIRING_BOARDS,
   WIRING_PARTS,
@@ -27,11 +30,17 @@ const diagram = part ? drawWiring(board, part) : drawBoard(board);
 const partText = part ? t.parts[part.id as WiringPartId] : null;
 // The part's box has room for about 38 characters; drop the "(...)" from a longer name.
 const boxName = partText && partText.name.length > 38 ? partText.name.replace(/ \(.*\)$/, "") : partText?.name;
+const isCamera = board.id === "esp32-s3-cam";
+const single = singlePowerPins(board).map((pin) => (pin === "3V3" ? t.roles["3V3"] : pin));
+const takenShort = Object.fromEntries(TAKEN_REASONS.map((r) => [r, t.taken[r].short]));
+const status = (tested: string | null) =>
+  tested === null
+    ? statusLabels[isCamera ? "experimental" : "built-in"]
+    : `${statusLabels.verified}${tested ? ` (${tested})` : ""}`;
 const pinText = (pin: string) => (t.pins as Record<string, string>)[pin] ?? pin;
 const heading = partText ? fmt(t.wiringTitle, { part: partText.name, board: board.name }) : fmt(t.pinoutTitle, { board: board.name });
 const statusLabels = hardwareMessages(locale).statusLabels;
 const tested = part ? testedWith(board, part) : null;
-const isCamera = board.id === "esp32-s3-cam";
 const padName = (pad: { label: string; printed?: string }) =>
   // A bare "G" or "3.3" needs its usual name next to it.
   pad.printed && /^(GND|3V3)$/.test(pad.label) ? `${pad.label} (${pad.printed})` : pad.printed ?? (/^\d+$/.test(pad.label) ? `GPIO ${pad.label}` : pad.label);
@@ -87,7 +96,7 @@ const schema = [
         <p
           class={`text-sm font-medium mb-3 ${tested === null ? "text-[var(--color-warning)]" : "text-[var(--color-success)]"}`}
           data-testid="wiring-status"
-        >{tested === null ? statusLabels[isCamera ? "experimental" : "built-in"] : `${statusLabels.verified}${tested ? ` (${tested})` : ""}`}</p>
+        >{status(tested)}</p>
       )}
       {tested !== null && diagram.positionsKnown && <p class="form-hint mb-3" data-testid="wiring-tested-note">{t.testedNote}</p>}
       {!diagram.positionsKnown && <p class="alert-warning text-sm" data-testid="wiring-labels-only">{t.labelsOnly}</p>}
@@ -100,6 +109,7 @@ const schema = [
           partName={boxName}
           title={heading}
           roleText={t.roles}
+          takenText={takenShort}
           pinText={pinText}
           usb="USB"
           describedBy="wiring-table"
@@ -125,6 +135,43 @@ const schema = [
         </div>
       </div>
     </section>
+
+    {!part && (
+      <section class="card" aria-labelledby="supports-title" data-testid="wiring-supports">
+        <h2 class="card-title" id="supports-title">{fmt(t.supportsTitle, { board: board.name })}</h2>
+        <p class="text-sm mb-3">{t.supportsLede}</p>
+        <ul class="pl-5 list-disc list-outside space-y-2 text-sm">
+          {SUPPORTED_PARTS.map((id) => (
+            <li>
+              <a class="text-link" href={wiringHref(board.id, id)}>{t.parts[id].name}</a>: {t.supports[id]}
+              {!isCamera && <span class="text-[var(--color-text-muted)]">{status(testedWith(board, findPart(id)!))}</span>}
+            </li>
+          ))}
+        </ul>
+        {single.length > 0 && <p class="text-sm mt-4 mb-0" data-testid="wiring-shares-power">{fmt(t.sharesPower, { pins: single.join(", ") })}</p>}
+        <p class="text-sm mt-3 mb-0">{t.otherPins}</p>
+        {board.taken && (
+          <>
+            <h3 class="text-base font-semibold mt-5 mb-2">{t.takenTitle}</h3>
+            <div class="table-wrap">
+              <table class="data-table wiring-table text-sm" data-testid="wiring-taken">
+                <thead>
+                  <tr><th scope="col">{t.colPin}</th><th scope="col">{t.colTaken}</th></tr>
+                </thead>
+                <tbody>
+                  {TAKEN_REASONS.map((reason) => (
+                    <tr>
+                      <td><strong>{board.taken![reason].map((label) => board.printed?.[label] ?? label).join(", ")}</strong></td>
+                      <td>{t.taken[reason].long}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    )}
 
     <section class="card">
       <h2 class="card-title">{t.beforeTitle}</h2>

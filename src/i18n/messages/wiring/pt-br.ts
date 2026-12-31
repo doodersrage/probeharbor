@@ -102,6 +102,44 @@ const messages: WiringMessages = {
       ],
     },
   },
+  supportsTitle: "O que você pode conectar à {board}",
+  supportsLede:
+    "O firmware consegue ler tudo isto ao mesmo tempo, mas DS18B20 e DHT22 dividem um pino:",
+  supports: {
+    ds18b20: "até 4 em um único pino.",
+    dht22: "um, no lugar das sondas DS18B20. Eles usam o mesmo pino.",
+    i2c: "um. Se houver vários conectados, só o primeiro encontrado é lido.",
+    "leak-module": "um, seja um módulo ou dois fios desencapados.",
+    door: "um.",
+    battery: "uma célula de lítio, só o nível.",
+  },
+  sharesPower:
+    "Esta placa tem só um pino para cada um destes: {pins}. Para conectar vários sensores, junte os fios correspondentes, por exemplo em uma protoboard ou com um conector de alavanca.",
+  otherPins:
+    "Um sensor em qualquer outro pino não é lido. Os pinos são definidos no firmware; para usar outros, você precisa alterá-los lá e compilar por conta própria.",
+  takenTitle: "Pinos que devem ficar livres",
+  colTaken: "Por quê",
+  taken: {
+    camera: { short: "câmera", long: "A câmera usa estes pinos o tempo todo." },
+    memory: {
+      short: "memória",
+      long: "Ligados à memória da placa. Um fio aqui pode impedir que ela ligue.",
+    },
+    sd: {
+      short: "cartão SD",
+      long: "O slot do cartão SD, em placas deste modelo. O ProbeHarbor não usa o cartão.",
+    },
+    led: { short: "LED", long: "O LED colorido, em placas deste modelo." },
+    startup: {
+      short: "inicialização",
+      long: "Lidos quando a placa liga; um fio aqui pode impedir que ela ligue. O pino 0 também é o botão Boot: mantê-lo no terra por 5 segundos apaga o Wi-Fi e a chave do dispositivo.",
+    },
+    usb: { short: "USB", long: "A conexão USB da placa." },
+    serial: {
+      short: "serial",
+      long: "A porta serial, usada para gravar o firmware e ver mensagens.",
+    },
+  },
   beforeTitle: "Antes de ligar a energia",
   before: [
     "Desconecte o cabo USB enquanto faz as ligações.",

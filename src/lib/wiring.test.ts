@@ -9,6 +9,8 @@ import {
   findBoard,
   findPart,
   RECIPE_WIRING,
+  singlePowerPins,
+  TAKEN_REASONS,
   testedWith,
   WIRING_BOARDS,
   WIRING_PARTS,
@@ -135,6 +137,38 @@ describe("wiring diagrams", () => {
     expect([board.header?.left.length, board.header?.right.length]).toEqual([20, 20]);
     const data = drawBoard(board).pads.find((p) => p.role === "data");
     expect(data).toMatchObject({ printed: "G21", side: "right", position: 17 });
+  });
+
+  it("the camera board's taken pins match the firmware, and every other pin is accounted for", () => {
+    const board = findBoard("esp32-s3-cam");
+    const source = readFileSync("firmware/probeharbor-probe/src/camera.cpp", "utf8");
+    const camera = [...source.matchAll(/c\.pin_\w+ = (\d+);/g)].map((m) => m[1]!);
+    expect(camera).toHaveLength(14);
+    expect([...board.taken!.camera].sort()).toEqual(camera.sort());
+
+    const pads = drawBoard(board).pads;
+    const taken = TAKEN_REASONS.flatMap((r) => board.taken![r]);
+    expect(new Set(taken).size).toBe(taken.length);
+    expect(
+      pads
+        .filter((p) => p.taken)
+        .map((p) => p.label)
+        .sort(),
+    ).toEqual([...taken].sort());
+    expect(pads.filter((p) => p.taken && p.color)).toEqual([]);
+    // GPIO 2 is free, but the firmware doesn't read it.
+    expect(pads.filter((p) => !p.taken && !p.color).map((p) => p.label)).toEqual(["EN", "5V", "2"]);
+  });
+
+  it("says when sensors have to share the only power or ground pin", () => {
+    expect(Object.fromEntries(boards.map((b) => [b.id, singlePowerPins(b)]))).toEqual({
+      esp32: ["3V3"],
+      "esp32-30": ["3V3"],
+      "esp32-s3": [],
+      "esp32-c3": [],
+      "esp32-c3-supermini": ["3V3", "GND"],
+      "esp32-s3-cam": ["3V3", "GND"],
+    });
   });
 
   it("the SuperMini is drawn from above: 5V side on the left with USB at the bottom", () => {
