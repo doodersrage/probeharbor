@@ -22,6 +22,7 @@ const ptBr: DeviceDetailMessages = {
     sensor_not_found: "Um desses sensores não está mais neste imóvel.",
     failed: "Não foi possível substituir o sensor. Nada foi alterado.",
   },
+  latestReadings: "Últimas leituras",
   status: {
     title: "Status",
     health: "Saúde",

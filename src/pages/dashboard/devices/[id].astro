@@ -101,6 +101,14 @@ const dayChartHasData = Boolean(
 const chartUi = appHistoryChartsMessages(locale).history;
 const chartLocale = locale === "en" ? undefined : LOCALE_META[locale].intl;
 const latestBySensor = new Map(latestAll.map((row) => [row.sensor.id, row]));
+/** What it reads right now, for the top of the page; sensors that never reported are left out. */
+const latestValues = device.sensors.flatMap((sensor) => {
+  const reading = latestBySensor.get(sensor.id);
+  const value = reading ? formatSensorValue(reading, locale, useCelsius) : null;
+  return reading && value != null
+    ? [{ id: sensor.id, label: sensor.label, value, at: reading.recorded_at, wet: sensor.kind === "flood" && reading.value_bool === true }]
+    : [];
+});
 const health = scoreDeviceHealth(device, latestAll, now, -80, stuck, locale);
 const stuckById = new Map(stuck.map((s) => [s.sensorId, s]));
 const deviceStats = ingestStats.filter((row) => row.device_id === device.id);
@@ -186,6 +194,23 @@ function offsetWithUnit(sensor: { offset_num?: number | null; kind?: string | nu
       <p class:list={[noticeIsError ? "alert-warning" : "alert-success", "mt-0 mb-0"]} role={noticeIsError ? "alert" : "status"}>
         {notice}
       </p>
+    )}
+
+    {latestValues.length > 0 && (
+      <section class="card" aria-labelledby="device-latest-title" data-testid="device-latest">
+        <h2 class="card-title" id="device-latest-title">{t.latestReadings}</h2>
+        <dl class="device-facts device-latest">
+          {latestValues.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>
+                <span class:list={["block font-semibold device-latest-value", row.wet && "text-[var(--color-danger)]"]}>{row.value}</span>
+                <span class="text-xs"><ReadingAgeBadge iso={row.at} reportIntervalMs={seenIntervalMs} /></span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     )}
 
     <section class="card" aria-labelledby="device-status-title">
@@ -678,6 +703,13 @@ function offsetWithUnit(sensor: { offset_num?: number | null; kind?: string | nu
   .device-facts dd {
     margin: 0;
     font-size: 0.875rem;
+  }
+  .device-latest dt {
+    overflow-wrap: anywhere;
+  }
+  .device-latest .device-latest-value {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
   }
   .device-sensor-list {
     list-style: none;

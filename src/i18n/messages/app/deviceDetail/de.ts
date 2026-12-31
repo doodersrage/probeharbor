@@ -22,6 +22,7 @@ const de: DeviceDetailMessages = {
     sensor_not_found: "Einer dieser Sensoren gehört nicht mehr zu diesem Objekt.",
     failed: "Der Sensor konnte nicht ersetzt werden. Es wurde nichts geändert.",
   },
+  latestReadings: "Aktuelle Messwerte",
   status: {
     title: "Status",
     health: "Zustand",

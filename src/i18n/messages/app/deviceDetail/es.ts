@@ -22,6 +22,7 @@ const es: DeviceDetailMessages = {
     sensor_not_found: "Uno de esos sensores ya no está en esta propiedad.",
     failed: "No se pudo reemplazar el sensor. No se cambió nada.",
   },
+  latestReadings: "Últimas lecturas",
   status: {
     title: "Estado",
     health: "Salud",

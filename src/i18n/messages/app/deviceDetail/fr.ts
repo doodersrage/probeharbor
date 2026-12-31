@@ -22,6 +22,7 @@ const fr: DeviceDetailMessages = {
     sensor_not_found: "L’un de ces capteurs ne fait plus partie de ce bien.",
     failed: "Impossible de remplacer le capteur. Rien n’a été modifié.",
   },
+  latestReadings: "Derniers relevés",
   status: {
     title: "État",
     health: "Santé",

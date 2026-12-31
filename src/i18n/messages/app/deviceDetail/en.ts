@@ -21,6 +21,7 @@ const en = {
     sensor_not_found: "One of those sensors isn't in this property anymore.",
     failed: "Couldn't replace the sensor. Nothing was changed.",
   },
+  latestReadings: "Latest readings",
   status: {
     title: "Status",
     health: "Health",

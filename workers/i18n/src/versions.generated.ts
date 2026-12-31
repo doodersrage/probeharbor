@@ -57,7 +57,7 @@ export const CATALOG_VERSIONS: Record<string, string> = {
   "app/auth/password": "abe7c6d3ac",
   "app/auth/signin": "c0d7670350",
   "app/common": "4a9e266156",
-  "app/deviceDetail": "7b6808491e",
+  "app/deviceDetail": "a2eadd916a",
   "app/deviceSetup/firmware": "575dd9e784",
   "app/deviceSetup/pull": "cb3b5a91da",
   "app/deviceSetup/push": "d66de301ea",
