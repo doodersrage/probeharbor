@@ -2,7 +2,7 @@
  * Live camera page for camera boards (PROBE_CAMERA builds only).
  * Everything here runs in its own task, so a viewer can't hold up readings.
  *
- * Also takes a still when the server asks for one, and watches for movement
+ * Also takes a still or a short clip when the server asks for one, and watches for movement
  * when the household turned that on (main.cpp, cameraAccessTick).
  */
 #pragma once
@@ -41,6 +41,12 @@ bool cameraTakeMotionPicture(uint8_t** data, size_t* length, time_t* takenAt);
  * of their video (640x480); otherwise the camera starts for it (1024x768).
  */
 bool cameraTakeStill(uint8_t** data, size_t* length, unsigned long timeoutMs);
+/**
+ * Record about 5 s (640x480, 5 frames a second) as an AVI file (clip.h),
+ * waiting up to `timeoutMs`: call it from a task of its own. On success
+ * `*data` is in PSRAM for the caller to free(). Works while someone is watching.
+ */
+bool cameraRecordClip(uint8_t** data, size_t* length, time_t* takenAt, unsigned long timeoutMs);
 #ifdef PROBE_TEST_HOOKS
 /** Take pictures without Wi-Fi, print sizes and speed, and send the last one as base64. */
 void cameraSelfTest();
@@ -50,5 +56,7 @@ void cameraWatchTest();
 void cameraWatchStats();
 /** Take five stills the way a dashboard request does, without uploading; print the last. */
 void cameraStillTest();
+/** Record three clips the way a dashboard request does, without uploading; `print` sends the last as base64. */
+void cameraClipTest(bool print);
 #endif
 #endif

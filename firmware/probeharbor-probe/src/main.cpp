@@ -755,6 +755,8 @@ String otaManifestPath = OTA_MANIFEST_PATH;  // test builds can change it (TTTES
  *   TTTEST<TAB>shot                  camera builds: take pictures without Wi-Fi, print one as base64
  *   TTTEST<TAB>watch                 camera builds: watch for movement for 40 s, print the scores
  *   TTTEST<TAB>motion                camera builds: watch until restart; movement is printed, not sent
+ *   TTTEST<TAB>clipsend              camera builds: record and send a clip nobody asked for; the server must refuse it (409)
+ *   TTTEST<TAB>clip                  camera builds: record three clips as a request would, send nothing; clipdump prints the last
  *   TTTEST<TAB>still                 camera builds: take five stills as a request would, print the last
  *   TTTEST<TAB>crash                 write through a null pointer (a real panic and core dump)
  *   TTTEST<TAB>stopportal            the guarded portal stop a settings line does (1.5.1)
@@ -763,6 +765,7 @@ String otaManifestPath = OTA_MANIFEST_PATH;  // test builds can change it (TTTES
 unsigned long testFailUntil = 0;
 bool testDropReply = false;
 bool testCameraAllowed = false;
+bool testClipSend = false;
 bool testMotionLocal = false;    // TTTEST motion
 
 static void handleTestLine(const String& line) {
@@ -812,6 +815,10 @@ static void handleTestLine(const String& line) {
     Console.println("TT test: watching for movement until restart, nothing sent");
   } else if (line == "TTTEST\tstill") {
     cameraStillTest();
+  } else if (line == "TTTEST\tclipsend") {
+    testClipSend = true;
+  } else if (line == "TTTEST\tclip" || line == "TTTEST\tclipdump") {
+    cameraClipTest(line.endsWith("dump"));
 #endif
   } else if (line == "TTTEST\tcrash") {
     Console.println("TT test: crashing on purpose");
@@ -1193,6 +1200,7 @@ static void claimPairingCode(unsigned long now) {
  * The camera is a paid feature, decided by the server: GET
  * /api/camera/access (X-Ingest-Key) -> {"allowed": true|false} plus, when
  * someone pressed "Take a picture", "capture": its request id (sendStill),
+ * "clip": the same for "Record a clip" (startClip),
  * and "motion": true when the household wants it to watch for movement. Asked after boot and every CAMERA_CHECK_MS. Off until the
  * first yes. If the server can't be reached the last answer stands for CAMERA_ANSWER_MAX_MS, so an
  * internet outage doesn't close a page that only needs the local network.
@@ -1261,6 +1269,90 @@ static void sendStill(const String& requestId) {
 }
 
 /**
+ * A clip takes about 6 s to record and 5 to 26 s to send (317 KB at about
+ * -60 dBm, FORIOT board, 2026-12-31), so it has its own task: readings and door
+ * changes carry on. One at a time. The request works once, and stays with the
+ * server until the clip arrives, so the next check brings it again after a
+ * failure; clipTries stops that when the server said no or it keeps failing.
+ */
+static const unsigned long CLIP_UPLOAD_MAX_MS = 90000UL;
+static const uint8_t CLIP_MAX_TRIES = 3;
+struct ClipJob {
+  char requestId[37];
+  char key[96];
+};
+static ClipJob clipJob;
+static volatile bool clipBusy = false;
+static volatile uint8_t clipTries = 0;
+
+/** POST the clip in small pieces, with one time limit for all of it. Returns the HTTP status, or -1. */
+static int uploadClip(const uint8_t* clip, size_t length, time_t takenAt) {
+  WiFiClientSecure client;
+  client.setCACert(CA_ROOTS_PEM);
+  client.setHandshakeTimeout(20);
+  client.setTimeout(15);  // seconds
+  const unsigned long started = millis();
+  if (!client.connect(INGEST_HOST, 443, 10000)) return -1;
+  client.printf(
+      "POST /api/camera/clip HTTP/1.1\r\nHost: %s\r\nConnection: close\r\nContent-Type: video/x-msvideo\r\n"
+      "Content-Length: %u\r\nX-Ingest-Key: %s\r\nX-Capture-Id: %s\r\n",
+      INGEST_HOST, (unsigned)length, clipJob.key, clipJob.requestId);
+  if (clockValid()) client.printf("X-Taken-At: %lu\r\n", (unsigned long)takenAt);
+  client.print("\r\n");
+  for (size_t at = 0; at < length;) {
+    // The server may answer early, e.g. when the plan has ended.
+    if (client.available() || !client.connected() || millis() - started > CLIP_UPLOAD_MAX_MS) break;
+    const size_t piece = length - at < 4096 ? length - at : 4096;
+    const size_t sent = client.write(clip + at, piece);
+    if (sent == 0) break;
+    at += sent;
+  }
+  const unsigned long waiting = millis();
+  while (!client.available() && client.connected() && millis() - waiting < 20000UL) delay(20);
+  // "HTTP/1.1 201 Created"
+  const String status = client.readStringUntil('\n');
+  client.stop();
+  return status.startsWith("HTTP/1.") && status.length() > 12 ? status.substring(9, 12).toInt() : -1;
+}
+
+static void clipTask(void*) {
+  {
+    uint8_t* clip = nullptr;
+    size_t length = 0;
+    time_t takenAt = 0;
+    if (!cameraRecordClip(&clip, &length, &takenAt, 30000)) {
+      Console.println("TT camera problem: a clip was asked for, but the camera didn't record one");
+    } else {
+      const unsigned long started = millis();
+      const int code = uploadClip(clip, length, takenAt);
+      free(clip);
+      const unsigned took = (millis() - started) / 1000UL;
+      if (code == 201) Console.printf("TT camera: clip sent (%u bytes, %u s)\n", (unsigned)length, took);
+      else Console.printf("TT camera problem: clip not accepted (%d, %u bytes, %u s)\n", code, (unsigned)length, took);
+      if (code == 201 || (code >= 400 && code < 500 && code != 429)) clipTries = CLIP_MAX_TRIES;
+    }
+  }
+  memset(clipJob.key, 0, sizeof(clipJob.key));
+  clipBusy = false;
+  vTaskDelete(nullptr);
+}
+
+static void startClip(const String& requestId) {
+  if (clipBusy) return;
+  if (requestId != clipJob.requestId) clipTries = 0;
+  if (clipTries >= CLIP_MAX_TRIES || deviceKey.length() >= sizeof(clipJob.key)) return;
+  clipTries = clipTries + 1;
+  strlcpy(clipJob.requestId, requestId.c_str(), sizeof(clipJob.requestId));
+  strlcpy(clipJob.key, deviceKey.c_str(), sizeof(clipJob.key));
+  clipBusy = true;
+  // Core 1, like loop(): the camera task fills core 0 while it records.
+  if (xTaskCreatePinnedToCore(clipTask, "clip", 10240, nullptr, 1, nullptr, 1) != pdPASS) {
+    clipBusy = false;
+    Console.println("TT camera problem: not enough memory to record a clip");
+  }
+}
+
+/**
  * Movement seen by the camera, reported as motion1 (readSensors). It posts at
  * once when it starts, like a door change, and stays true until nothing has
  * moved for MOTION_HOLD_MS. The reading goes first; then one picture, at most
@@ -1314,6 +1406,10 @@ static String jsonField(const String& json, const char* key);  // defined with t
 
 static void cameraAccessTick(unsigned long now) {
 #ifdef PROBE_TEST_HOOKS
+  if (testClipSend) {
+    testClipSend = false;
+    startClip("00000000-0000-4000-8000-000000000000");
+  }
   if (testCameraAllowed) return;
 #endif
   if (cameraAllowed && now - cameraAnsweredAt >= CAMERA_ANSWER_MAX_MS) {
@@ -1333,6 +1429,7 @@ static void cameraAccessTick(unsigned long now) {
   http.setTimeout(15000);
   if (!http.begin(client, String("https://") + INGEST_HOST + "/api/camera/access")) return;
   http.addHeader("X-Ingest-Key", deviceKey);
+  http.addHeader("X-Camera-Features", "clips");  // older firmware can't record them
   int code = http.GET();
   String response = code == 200 ? http.getString() : String();
   http.end();
@@ -1344,6 +1441,8 @@ static void cameraAccessTick(unsigned long now) {
     String requestId = jsonField(response, "capture");
     cameraSetWatch(jsonField(response, "motion") == "true");
     if (requestId.length() == 36) sendStill(requestId);
+    requestId = jsonField(response, "clip");
+    if (requestId.length() == 36) startClip(requestId);
   } else if (code == 200 && response.indexOf("\"allowed\":false") >= 0) {
     setCameraAllowed(false, "off, it needs a Pro plan");
   } else if (code == 401) {
@@ -1973,7 +2072,11 @@ void loop() {
     clockAnnounced = true;
     Console.println("TT clock set");
   }
-  otaTick(now);
+#ifdef PROBE_CAMERA
+  // An update pauses the camera and restarts: let a clip finish first.
+  if (!clipBusy)
+#endif
+    otaTick(now);
   claimPairingCode(now);
 #ifdef PROBE_CAMERA
   cameraAccessTick(now);

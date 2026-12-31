@@ -1,7 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { fmt } from "../i18n/format";
 import type { DeviceDetailMessages } from "../i18n/messages/app/deviceDetail";
-import type { CameraStatus } from "../lib/db/camera";
+import type { CameraStatus, StillKind } from "../lib/db/camera";
+import ClipPlayer from "./ClipPlayer";
 
 const POLL_MS = 5_000;
 /** Movement pictures arrive without anyone asking, so an open page looks for them. */
@@ -19,16 +20,19 @@ interface Props {
   canControl: boolean;
   hasPlan: boolean;
   dailyLimit: number;
+  dailyClips: number;
   text: DeviceDetailMessages["camera"];
   locale?: string;
 }
 
-/** The latest pictures from a camera board, and a button to ask for one. */
+/** The latest pictures and clips from a camera board, and buttons to ask for one. */
 export default function CameraCard(props: Props) {
-  const { deviceId, canControl, hasPlan, dailyLimit, text, locale } = props;
+  const { deviceId, canControl, hasPlan, dailyLimit, dailyClips, text, locale } = props;
   const [status, setStatus] = useState(props.initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  /** What the page is waiting for; only shown while it waits. */
+  const [asked, setAsked] = useState<StillKind>(props.initial.waitingFor);
   const [savingMotion, setSavingMotion] = useState(false);
   /** Newest asked-for picture when one was asked for: a different one is the answer. */
   const [before, setBefore] = useState<string | null | undefined>(
@@ -87,7 +91,8 @@ export default function CameraCard(props: Props) {
       if (newest && newest !== before) {
         setSelected(null);
         setBefore(undefined);
-        setMessage({ text: text.arrived, bad: false });
+        const clip = next.stills.find((s) => s.id === newest)?.kind === "clip";
+        setMessage({ text: clip ? text.clipArrived : text.arrived, bad: false });
       } else if (next.waiting) {
         misses = 0;
       } else if (++misses >= 3) {
@@ -101,25 +106,27 @@ export default function CameraCard(props: Props) {
     };
   }, [before]);
 
-  async function take() {
+  async function take(kind: StillKind) {
     setAsking(true);
+    setAsked(kind);
     setMessage(null);
     try {
       const response = await fetch("/api/camera/capture", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ device_id: deviceId }),
+        body: JSON.stringify({ device_id: deviceId, kind }),
       });
       if (response.ok) setBefore(newestAsked(status));
       else {
         const limited =
           response.status === 429 &&
           ((await response.json().catch(() => ({}))) as { error?: string }).error === "limit";
-        setMessage({
-          text: limited ? fmt(text.limit, { count: String(dailyLimit) }) : text.failed,
-          bad: true,
-        });
+        const full =
+          kind === "clip"
+            ? fmt(text.clipLimit, { count: String(dailyClips) })
+            : fmt(text.limit, { count: String(dailyLimit) });
+        setMessage({ text: limited ? full : text.failed, bad: true });
       }
     } catch {
       setMessage({ text: text.failed, bad: true });
@@ -148,8 +155,9 @@ export default function CameraCard(props: Props) {
     }
   }
 
-  async function remove(id: string) {
-    if (!window.confirm(text.deleteConfirm)) return;
+  async function remove(id: string, kind: StillKind) {
+    const clip = kind === "clip";
+    if (!window.confirm(clip ? text.clipDeleteConfirm : text.deleteConfirm)) return;
     try {
       const response = await fetch(`/api/camera/stills/${encodeURIComponent(id)}`, {
         method: "DELETE",
@@ -159,7 +167,7 @@ export default function CameraCard(props: Props) {
       if (!response.ok && response.status !== 404) throw new Error("not deleted");
       setStatus((s) => ({ ...s, stills: s.stills.filter((still) => still.id !== id) }));
       setSelected(null);
-      setMessage({ text: text.deleted, bad: false });
+      setMessage({ text: clip ? text.clipDeleted : text.deleted, bad: false });
       void refresh();
     } catch {
       setMessage({ text: text.deleteFailed, bad: true });
@@ -167,11 +175,21 @@ export default function CameraCard(props: Props) {
   }
 
   const waiting = before !== undefined;
+  const isClip = shown?.kind === "clip";
   return (
     <div data-testid="camera-card">
       {shown ? (
         <figure class="m-0 mb-3">
-          {broken === shown.id ? (
+          {isClip ? (
+            <ClipPlayer
+              key={shown.id}
+              src={`/api/camera/stills/${shown.id}`}
+              width={shown.width}
+              height={shown.height}
+              alt={fmt(text.clipAlt, { time: when(shown.takenAt) })}
+              text={text}
+            />
+          ) : broken === shown.id ? (
             <p class="alert-warning m-0" role="alert">
               {text.loadError}
             </p>
@@ -189,7 +207,9 @@ export default function CameraCard(props: Props) {
             </a>
           )}
           <figcaption class="mt-2 text-sm">
-            {fmt(shown.id === latest?.id ? text.latest : text.older, { time: when(shown.takenAt) })}
+            {fmt(isClip ? text.clipCaption : shown.id === latest?.id ? text.latest : text.older, {
+              time: when(shown.takenAt),
+            })}
             {shown.source === "motion" && ` ${text.movedCaption}`}
           </figcaption>
         </figure>
@@ -202,15 +222,30 @@ export default function CameraCard(props: Props) {
           <button
             type="button"
             class="btn-secondary"
-            onClick={() => void take()}
+            onClick={() => void take("still")}
             disabled={asking || waiting}
           >
-            {waiting ? text.waiting : text.take}
+            {waiting && asked === "still" ? text.waiting : text.take}
           </button>
         )}
+        {canControl && hasPlan && status.clips && (
+          <button
+            type="button"
+            class="btn-secondary"
+            onClick={() => void take("clip")}
+            disabled={asking || waiting}
+          >
+            {waiting && asked === "clip" ? text.waiting : text.clipTake}
+          </button>
+        )}
+        {isClip && shown && (
+          <a class="btn-ghost" href={`/api/camera/stills/${shown.id}`} download>
+            {text.clipSave}
+          </a>
+        )}
         {canControl && shown && (
-          <button type="button" class="btn-ghost" onClick={() => void remove(shown.id)}>
-            {text.delete}
+          <button type="button" class="btn-ghost" onClick={() => void remove(shown.id, shown.kind)}>
+            {isClip ? text.clipDelete : text.delete}
           </button>
         )}
       </div>
@@ -218,7 +253,11 @@ export default function CameraCard(props: Props) {
         class={`mt-2 mb-0 text-sm ${message?.bad ? "text-[var(--color-warning)]" : ""}`}
         role="status"
       >
-        {waiting ? text.waitingHint : (message?.text ?? "")}
+        {waiting
+          ? asked === "clip"
+            ? text.clipWaitingHint
+            : text.waitingHint
+          : (message?.text ?? "")}
       </p>
       {canControl && (hasPlan || status.motion) && (
         <div class="mt-3 text-sm">
@@ -271,6 +310,7 @@ export default function CameraCard(props: Props) {
                 >
                   {when(s.takenAt)}
                 </button>
+                {s.kind === "clip" && ` · ${text.clip}`}
                 {s.source === "motion" && ` · ${text.moved}`}
               </li>
             ))}

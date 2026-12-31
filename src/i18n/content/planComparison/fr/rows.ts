@@ -94,7 +94,7 @@ export default {
   camera: {
     category: "Intégrations",
     label:
-      "Caméra : vue en direct sur votre réseau domestique, photos à la demande ou en cas de mouvement (ESP32-S3-CAM, expérimental)",
+      "Caméra : vue en direct sur votre réseau domestique, photos et courts clips à la demande, photos en cas de mouvement (ESP32-S3-CAM, expérimental)",
     ...paid,
   },
   multi_property: {

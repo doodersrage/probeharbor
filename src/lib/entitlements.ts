@@ -36,7 +36,7 @@ export type Entitlements = {
   canUseForecastAlerts: boolean;
   canUseNwsAlerts: boolean;
   canUseThermostatIntegration: boolean;
-  /** Pro+: camera boards (live page now; stored pictures later). No free or Member access. */
+  /** Pro+: camera boards (live page, stored pictures and clips). No free or Member access. */
   canUseCamera: boolean;
   maxDevices: number;
   maxOwnedHouseholds: number;

@@ -29,8 +29,9 @@ sensor pins are the camera's.
 | Live page | `http://<address>:8080/`, user name `camera`, on the local network only. The probe prints the address (`TT camera: http://…`) |
 | Password | 8 to 63 characters, on the setup page or as `TTCAM<TAB>password` over USB; `TTCAM<TAB>off` removes it. No password, no page. Holding BOOT erases it |
 | Plan | Pro and above. The probe asks `GET /api/camera/access` after boot and every minute; offline, the last answer holds for 24 hours |
-| Limits | 640×480, up to 10 frames a second, one viewer, 10 minutes at a time. The video is never recorded or uploaded |
+| Limits | 640×480, up to 10 frames a second, one viewer, 10 minutes at a time. Watching never records or uploads anything |
 | Stills | Only when someone presses "Take a picture" on the device's page: the check above then returns `capture`, a one-time request id, and the probe sends one 1024×768 JPEG (640×480 while someone is watching) to `POST /api/camera/still`, always over a verified connection. Works without a camera password |
+| Clips | Only when someone presses "Record a clip": the check returns `clip`, a one-time request id. About 5 s at 640×480, 5 frames a second, no sound, as an AVI file (Motion JPEG, `clip.h`) of about 320 KB, at most 600 KB, to `POST /api/camera/clip`. Recording and sending run in their own task, so readings carry on. A clip the server refuses isn't recorded again; other failures get three tries |
 | Movement | Off until an owner or member turns on "Watch for movement" on the device's page (`"motion":true` in the same check). The camera then runs all the time, compares two pictures a second (`motion.h`), reports `motion1` with the readings (at once when it starts, true until a minute after it ends) and sends the picture that showed it, at most every 5 minutes. Lamps, shadows and screens can set it off; it can't see in the dark |
 
 The password itself isn't sent (HTTP Digest), but the video isn't encrypted:

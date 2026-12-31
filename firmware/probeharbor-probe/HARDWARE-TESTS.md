@@ -707,6 +707,30 @@ Normal build, Pro account:
    board gets.
 7. Turn the setting off: the sensor stops updating within a minute or so.
 
+### Clips (needs migration 0012 and the server side deployed)
+
+**Recording and sending, FORIOT board, 2026-12-31, test build:** more than a
+dozen clips with `TTTEST<TAB>clip`, all 25 frames, 315 to 322 KB, 6.0 s each with the
+camera's start; no heap or PSRAM lost; camera task 5.8 KB of 8 KB stack never
+used. One was copied over USB: ffmpeg decoded all of it, 5.02 s, and it was
+checked by eye. Six while watching for movement: no false movement.
+`TTTEST<TAB>clipsend`: sent to the live server, refused each time (404, not
+deployed yet), and the same request isn't tried again; the next readings went
+out on time, one of them during an upload. Sending 317 KB took 26 s once, then
+5 to 12 s in six runs at about -60 dBm (4 KB or 16 KB pieces made no clear
+difference). An accepted clip (201) hasn't been seen from the board yet. The
+steps below are not run.
+
+Normal build, Pro account, the device's page open:
+
+1. Press **Record a clip** and move in front of the camera for the next two
+   minutes. Expect `TT camera: clip sent (… bytes)`; the page shows the clip
+   with the right time, and Play shows you moving at a natural speed.
+2. **Save clip**, and open the file in VLC.
+3. Record one while someone watches the live page: the video carries on.
+4. With a door sensor on GPIO 47: open it while a clip is being sent; the
+   change still posts at once.
+
 ## ESP32-C3 SuperMini (Teyleten Robot, native USB only): 2026-11-14
 
 A new board, blank flash (ROM: `invalid header: 0xffffffff`, reset every

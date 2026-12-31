@@ -6835,3 +6835,40 @@ live view.
 - Found, not changed: doors look only at the newest reading of an upload, so an
   opening that began and ended while a probe was offline can be missed when no
   alert rule runs.
+
+## Camera board, step 4: short clips (2026-12-31)
+
+A "Record a clip" button on the camera's device page: about 5 seconds, 640x480,
+5 frames a second, no sound. The page plays it; "Save clip" downloads it.
+
+- **Only on request.** "Watch for movement" still sends pictures only, as its
+  text and the privacy page promise. Clips on movement would need a setting of
+  their own.
+- **File:** standard AVI with Motion JPEG (`clip.h`), because the camera already
+  makes JPEGs and the chip has no video encoder. Browsers can't play AVI, so
+  the page draws its pictures (`ClipPlayer.tsx`); a saved clip needs a player
+  such as VLC. The server accepts only this exact layout (`clipFile.ts`), and a
+  test compiles `clip.h` and reads its output with it.
+- **Size:** about 320 KB in a plain room. The board stops at 600 KB, so a busy
+  picture gives a shorter clip; the server refuses over 640 KB.
+- **Limits:** 10 a day per camera (UTC), counted apart from the 50 pictures. Pro
+  checked at the request and the upload. Same roles, 30 days, deletion and
+  bucket folder as pictures: clips are rows in `camera_stills` with
+  `kind = 'clip'` and an `.avi` file.
+- **One request at a time,** for a picture or a clip. It's returned as `clip`, not
+  `capture`, and only to firmware that sends `X-Camera-Features: clips`; the
+  button is hidden for older firmware.
+- **On the board** a task of its own records and sends, since sending took 5
+  to 26 s. An update waits for it. A refused clip isn't recorded again; other
+  failures get three tries. Movement detection starts afresh around a clip.
+
+**Migration `0012_camera_clips.sql`: apply before deploying** (new columns with
+defaults). No new binding, secret or cron.
+
+Evidence: routes on Postgres (one use, kind mix-ups, both limits, day change,
+roles, other households, failed storage, all three ways of deleting). Browser run
+against a local database with a clip from the owner's board and a script as the
+camera. On the board, test build: see `HARDWARE-TESTS.md` 18, "Clips". **Not
+tested:** the board getting its clip accepted (the live server had no such
+address yet), so the whole way from button to page with the board, a clip while
+someone watches live, a weak Wi-Fi signal.

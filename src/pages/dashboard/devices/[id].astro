@@ -23,7 +23,7 @@ import { firmwareUpdateAvailable, LATEST_FIRMWARE_VERSION, pairingAvailable } fr
 import PairProbeButton from "../../../components/PairProbeButton";
 import CameraCard from "../../../components/CameraCard";
 import { householdCanUseCamera } from "../../../lib/cameraAccess";
-import { CAMERA_DAILY_STILLS } from "../../../lib/cameraLimits";
+import { CAMERA_DAILY_CLIPS, CAMERA_DAILY_STILLS } from "../../../lib/cameraLimits";
 import { canUseCameraControls, canViewCamera } from "../../../lib/cameraRequest";
 import { getCameraStatus } from "../../../lib/db/camera";
 import { isUserAdmin } from "../../../lib/adminAccess";
@@ -362,6 +362,7 @@ function offsetWithUnit(sensor: { offset_num?: number | null; kind?: string | nu
           canControl={canUseCameraControls(role)}
           hasPlan={cameraPlan}
           dailyLimit={CAMERA_DAILY_STILLS}
+          dailyClips={CAMERA_DAILY_CLIPS}
           text={t.camera}
           locale={locale === "en" ? undefined : LOCALE_META[locale].intl}
         />

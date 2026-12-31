@@ -68,3 +68,35 @@ export async function cameraDevice(
   if (!device) return cameraJson(401, { error: "Invalid device key" });
   return { deviceId: device.id, householdId: device.household_id };
 }
+
+/** The body, or null as soon as it's over the limit (Content-Length may be missing or wrong). */
+export async function readLimited(request: Request, max: number): Promise<Uint8Array | null> {
+  if (Number(request.headers.get("content-length")) > max) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return new Uint8Array();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    all.set(chunk, at);
+    at += chunk.length;
+  }
+  return all;
+}
+
+/** The camera's own time if it's believable (within 10 minutes), else now. Unix seconds. */
+export function takenAt(header: string | null, now: number): string {
+  const ms = Number(header) * 1000;
+  return new Date(ms > 0 && Math.abs(ms - now) < 10 * 60_000 ? ms : now).toISOString();
+}

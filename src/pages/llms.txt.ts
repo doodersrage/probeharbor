@@ -59,7 +59,7 @@ export const GET: APIRoute = ({ site }) => {
 - Create a free account: ${siteUrl}/register
 - ESP32 freeze kit parts list: ${siteUrl}/about/esp32-freeze-kit
 - Browser flasher (no IDE). Tested on a plain ESP32 with DS18B20, DHT22, BME280, SHT31 and a door switch, on an ESP32-S3 with an AHT20, and on an ESP32-C3 with a DHT22; leak and battery inputs are built but not yet hardware-tested: ${siteUrl}/flash
-- Camera board (experimental, Pro plan): an ESP32-S3-CAM shows live video on the home network and takes pictures on request from the dashboard or, if turned on, when something moves. No video recording or remote live view; built from source, not in the browser flasher: ${siteUrl}/hardware
+- Camera board (experimental, Pro plan): an ESP32-S3-CAM shows live video on the home network and takes pictures and 5-second clips on request from the dashboard and, if turned on, a picture when something moves. No continuous recording or remote live view; built from source, not in the browser flasher: ${siteUrl}/hardware
 - Wiring diagrams and pins for each supported board and sensor: ${siteUrl}/wiring
 - Home Assistant (HACS integration and push): ${siteUrl}/integrations/home-assistant
 - Comparisons (TempStick, YoLink, SensorPush, Shelly H&T, Govee, Nest, Ecobee, Tempest, DIY MQTT): ${siteUrl}/compare

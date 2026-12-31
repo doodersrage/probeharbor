@@ -1,42 +1,10 @@
 import type { APIRoute } from "astro";
 import { householdCanUseCamera } from "../../../lib/cameraAccess";
 import { CAMERA_STILL_MAX_BYTES, CAMERA_STILL_MAX_SIDE } from "../../../lib/cameraLimits";
-import { cameraDevice, cameraJson } from "../../../lib/cameraRequest";
+import { cameraDevice, cameraJson, readLimited, takenAt } from "../../../lib/cameraRequest";
 import { isUuid, storeStill } from "../../../lib/cameraStills";
 import { jpegSize } from "../../../lib/jpegSize";
 import { isMaintenanceMode, maintenanceIngestResponse } from "../../../lib/maintenanceMode";
-
-/** The body, or null as soon as it's over the limit (Content-Length may be missing or wrong). */
-async function readLimited(request: Request, max: number): Promise<Uint8Array | null> {
-  if (Number(request.headers.get("content-length")) > max) return null;
-  const reader = request.body?.getReader();
-  if (!reader) return new Uint8Array();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  const all = new Uint8Array(size);
-  let at = 0;
-  for (const chunk of chunks) {
-    all.set(chunk, at);
-    at += chunk.length;
-  }
-  return all;
-}
-
-/** The camera's own time if it's believable (within 10 minutes), else now. Unix seconds. */
-function takenAt(header: string | null, now: number): string {
-  const ms = Number(header) * 1000;
-  return new Date(ms > 0 && Math.abs(ms - now) < 10 * 60_000 ? ms : now).toISOString();
-}
 
 /**
  * POST /api/camera/still: a picture the camera was asked for, or one it took

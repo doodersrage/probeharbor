@@ -7,8 +7,10 @@ import { isMaintenanceMode, maintenanceIngestResponse } from "../../../lib/maint
 /**
  * GET /api/camera/access (X-Ingest-Key): a camera board asks, about once a
  * minute, whether its household's plan includes the camera, whether someone
- * asked for a picture, and whether to watch for movement ->
- * {"allowed": boolean, "capture"?: request id, "motion"?: true}.
+ * asked for a picture or a clip, and whether to watch for movement ->
+ * {"allowed": boolean, "capture"|"clip"?: request id, "motion"?: true}.
+ * X-Camera-Features: clips says its firmware can record them; clips are only
+ * offered then.
  * The firmware keeps its live page off until this says true (main.cpp,
  * cameraAccessTick) and keeps its last answer on anything but 200 or 401.
  *
@@ -21,9 +23,17 @@ export const GET: APIRoute = async ({ request }) => {
     const camera = await cameraDevice(request);
     if (camera instanceof Response) return camera;
     const allowed = await householdCanUseCamera(camera.householdId);
-    let asked = { requestId: null as string | null, motion: false };
+    let asked: Awaited<ReturnType<typeof cameraCheckedIn>> = {
+      requestId: null,
+      kind: "still",
+      motion: false,
+    };
     try {
-      asked = await cameraCheckedIn(camera.householdId, camera.deviceId);
+      asked = await cameraCheckedIn(
+        camera.householdId,
+        camera.deviceId,
+        request.headers.get("X-Camera-Features") === "clips",
+      );
     } catch (error) {
       // The live page doesn't depend on this.
       console.error("Camera check-in not saved:", error instanceof Error ? error.message : error);
@@ -31,7 +41,9 @@ export const GET: APIRoute = async ({ request }) => {
     // The firmware looks for exactly "allowed":true (no spaces).
     return cameraJson(200, {
       allowed,
-      ...(allowed && asked.requestId ? { capture: asked.requestId } : {}),
+      ...(allowed && asked.requestId
+        ? { [asked.kind === "clip" ? "clip" : "capture"]: asked.requestId }
+        : {}),
       ...(allowed && asked.motion ? { motion: true } : {}),
     });
   } catch (error) {

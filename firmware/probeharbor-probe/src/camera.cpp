@@ -6,16 +6,19 @@
  * the plan includes the camera (main.cpp, cameraAccessTick).
  *
  * The sensor runs while someone is watching, for a moment to take a still
- * that was asked for from the dashboard (cameraTakeStill), and all the time
+ * or a short clip that was asked for from the dashboard (cameraTakeStill,
+ * cameraRecordClip), and all the time
  * once the household turned on "Watch for movement" (cameraSetWatch). Only the
  * camera task touches the sensor, so these can't collide. One viewer
  * at a time, and a stream ends after STREAM_MAX_MS so a forgotten tab doesn't
- * run it all day. The live video is never recorded or uploaded. The page is
+ * run it all day. The live page itself never records or uploads; a clip asked
+ * for from the dashboard meanwhile is made of the same frames. The page is
  * plain HTTP: the video can be read by others on the same network, so don't
  * forward the port.
  */
 #include "camera.h"
 
+#include "clip.h"
 #include "motion.h"
 
 #include <esp_jpg_decode.h>
@@ -66,7 +69,7 @@ static const char PAGE[] PROGMEM =
     "<h1>ProbeHarbor camera</h1>"
     "<img src=\"/stream\" alt=\"Live view from this camera\" "
     "onerror=\"document.getElementById('s').textContent='No video. The camera may be starting or not responding.'\">"
-    "<p id=\"s\" role=\"status\">Live. This video isn't recorded.</p>"
+    "<p id=\"s\" role=\"status\">Live. Watching here records nothing.</p>"
     "<p>One viewer at a time. Video stops after 10 minutes.</p>"
     "<button onclick=\"location.reload()\">Restart video</button></html>";
 
@@ -236,6 +239,62 @@ static void look(const camera_fb_t* fb) {
   xSemaphoreGive(stillLock);
 }
 
+// One clip at a time, handed from the camera task to cameraRecordClip().
+// Guarded by stillLock, except clipWriter and clipLast: camera task only.
+static SemaphoreHandle_t clipDone = nullptr;
+static bool clipWanted = false;
+static bool clipRestart = false;
+static uint8_t* clipData = nullptr;
+static size_t clipLength = 0;
+static time_t clipTakenAt = 0;
+static ClipWriter clipWriter;
+static unsigned long clipLast = 0;
+static const unsigned long CLIP_FRAME_MS = 200UL;  // 5 frames a second
+// 640x480 is about 13 KB a frame in a plain room. A busy picture that fills
+// this ends the clip early. The server's limit is 640 KB (cameraLimits.ts).
+static const size_t CLIP_MAX_BYTES = 600UL * 1024UL;
+
+static bool clipPending() {
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  const bool wanted = clipWanted;
+  xSemaphoreGive(stillLock);
+  return wanted;
+}
+
+/** Hand over what was recorded; nothing if that's less than two frames. */
+static void finishClip() {
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  if (clipWanted) {
+    clipWanted = false;
+    clipLength = clipRestart ? 0 : clipWriter.finish();
+    xSemaphoreGive(clipDone);
+  }
+  xSemaphoreGive(stillLock);
+}
+
+/** Add this frame to the clip that was asked for, if any and if it's time for one. */
+static void clipFrame(const camera_fb_t* fb) {
+  const unsigned long now = millis();
+  bool full = false;
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  if (clipWanted) {
+    if (clipRestart) {
+      clipRestart = false;
+      clipWriter.begin(clipData, CLIP_MAX_BYTES);
+      clipTakenAt = time(nullptr);
+      clipLast = now - CLIP_FRAME_MS;
+    }
+    if (now - clipLast >= CLIP_FRAME_MS) {
+      // Keep the pace, unless a frame came so late that catching up would bunch them.
+      clipLast = now - clipLast < 2 * CLIP_FRAME_MS ? clipLast + CLIP_FRAME_MS : now;
+      full = !clipWriter.add(fb->buf, fb->len, fb->width, fb->height, now) ||
+             clipWriter.count() == ClipWriter::MAX_FRAMES;
+    }
+  }
+  xSemaphoreGive(stillLock);
+  if (full) finishClip();
+}
+
 static bool stillPending() {
   xSemaphoreTake(stillLock, portMAX_DELAY);
   const bool wanted = stillWanted;
@@ -273,6 +332,36 @@ static void takeStill() {
   answerStill(fb);
   if (fb != nullptr) esp_camera_fb_return(fb);
   if (started) esp_camera_deinit();
+}
+
+/**
+ * Record a clip while nobody is watching live. Looks for movement meanwhile,
+ * from a fresh start: the size and exposure differ from the pictures before.
+ */
+static void takeClip() {
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  clipRestart = true;  // a viewer may have left halfway through
+  xSemaphoreGive(stillLock);
+  if (!sensorStart(FRAMESIZE_VGA)) return finishClip();
+  startLooking();
+  unsigned long lastLook = 0;
+  uint8_t settling = STILL_WARMUP_FRAMES;
+  while (clipPending() && !paused && enabled) {
+    camera_fb_t* fb = esp_camera_fb_get();
+    if (fb == nullptr) break;
+    if (settling > 0) settling--;
+    else {
+      clipFrame(fb);
+      if (stillPending()) answerStill(fb);
+    }
+    if (watchOn() && (warmup > 0 || millis() - lastLook >= LOOK_EVERY_MS)) {
+      lastLook = millis();
+      look(fb);
+    }
+    esp_camera_fb_return(fb);
+  }
+  finishClip();
+  esp_camera_deinit();
 }
 
 static void handlePage() {
@@ -318,6 +407,7 @@ static void handleStream() {
       break;
     }
     if (stillPending()) answerStill(fb);
+    clipFrame(fb);
     if (watchOn() && (warmup > 0 || frameAt - lastLook >= LOOK_EVERY_MS)) {
       lastLook = frameAt;
       look(fb);
@@ -392,6 +482,10 @@ static void cameraTask(void*) {
       up = false;
       logTo->println("TT camera: page off");
     }
+    if (!paused && clipPending()) {
+      stopWatching();  // watchStep starts it again, with a fresh background
+      takeClip();
+    }
     watchStep();
     if (!watching && !paused && stillPending()) takeStill();
     if (up) {
@@ -410,6 +504,7 @@ void cameraBegin(Print& log) {
   passwordLock = xSemaphoreCreateMutex();
   stillLock = xSemaphoreCreateMutex();
   stillDone = xSemaphoreCreateBinary();
+  clipDone = xSemaphoreCreateBinary();
   server.on("/", HTTP_GET, handlePage);
   server.on("/stream", HTTP_GET, handleStream);
   // Core 0: loop() (readings, uploads, updates) runs on core 1.
@@ -478,6 +573,31 @@ bool cameraTakeStill(uint8_t** data, size_t* length, unsigned long timeoutMs) {
   return *data != nullptr;
 }
 
+bool cameraRecordClip(uint8_t** data, size_t* length, time_t* takenAt, unsigned long timeoutMs) {
+  *data = nullptr;
+  uint8_t* buffer = (uint8_t*)ps_malloc(CLIP_MAX_BYTES);
+  if (buffer == nullptr) return false;
+  xSemaphoreTake(clipDone, 0);
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  clipData = buffer;
+  clipLength = 0;
+  clipWanted = clipRestart = true;
+  xSemaphoreGive(stillLock);
+  xSemaphoreTake(clipDone, pdMS_TO_TICKS(timeoutMs));
+  xSemaphoreTake(stillLock, portMAX_DELAY);
+  clipWanted = false;  // timed out: the camera task no longer touches the buffer
+  clipData = nullptr;
+  *length = clipLength;
+  *takenAt = clipTakenAt;
+  xSemaphoreGive(stillLock);
+  if (*length == 0) {
+    free(buffer);
+    return false;
+  }
+  *data = buffer;
+  return true;
+}
+
 #ifdef PROBE_TEST_HOOKS
 #include <mbedtls/base64.h>
 
@@ -507,6 +627,24 @@ void cameraStillTest() {
     logTo->printf("TT test: still %d %s, %u bytes, %lu ms, free heap %u, free PSRAM %u\n", i, ok ? "taken" : "FAILED",
                   (unsigned)length, millis() - started, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
     if (ok && i == 5) printPicture(data, length);
+    free(data);
+    delay(500);
+  }
+}
+
+void cameraClipTest(bool print) {
+  for (int i = 1; i <= 3; i++) {
+    uint8_t* data = nullptr;
+    size_t length = 0;
+    time_t takenAt = 0;
+    const unsigned long started = millis();
+    const bool ok = cameraRecordClip(&data, &length, &takenAt, 30000);
+    logTo->printf("TT test: clip %d %s, %u frames, %u bytes, %lu ms, free heap %u, free PSRAM %u, camera task stack left %u\n",
+                  i, ok ? "recorded" : "FAILED", (unsigned)clipWriter.count(), (unsigned)length, millis() - started,
+                  (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram(),
+                  (unsigned)uxTaskGetStackHighWaterMark(cameraTaskHandle));
+    esp_task_wdt_reset();
+    if (ok && print && i == 3) printPicture(data, length);
     free(data);
     delay(500);
   }
