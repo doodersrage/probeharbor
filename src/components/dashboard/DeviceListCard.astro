@@ -59,6 +59,7 @@ const healthTone = {
         // A difference: whole °F as before; ×5/9 (whole degrees) for °C.
         gap: useCelsius ? formatNumber(Math.round(toDisplayDelta(hint.gapF, true)), locale) : hint.gapF,
         unit: tempUnitLabel(useCelsius),
+        space: hint.space,
       })}
     </p>
   ))}

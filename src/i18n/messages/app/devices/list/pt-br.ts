@@ -7,7 +7,7 @@ const ptBr: DevicesListMessages = {
       "Do pior para o melhor. Abra um dispositivo para renomeá-lo, definir o espaço ou corrigir os sensores.",
     addDevice: "Adicionar dispositivo",
     warmHint:
-      "marca {gap}{unit} a mais que suas outras sondas. Se esse sensor estiver colado na placa, afaste-o alguns centímetros pelos fios: placas ESP32 esquentam e distorcem a leitura.",
+      "marca {gap}{unit} a mais que as outras sondas de “{space}”. Se esse sensor estiver colado na placa, afaste-o alguns centímetros pelos fios: placas ESP32 esquentam e distorcem a leitura.",
     unplaced: {
       one: "{count} dispositivo não tem espaço definido, então a cobertura e os alertas não conseguem dizer onde ele está.",
       other:

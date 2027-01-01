@@ -89,7 +89,7 @@ export default {
     hardware: "ESP32-S3-CAM com 16 MB de flash, 8 MB de PSRAM e câmera OV3660",
     path: "Compilar o firmware com PlatformIO",
     notes:
-      "Requer o plano Pro. Mostra vídeo ao vivo na sua rede doméstica, protegido por uma senha que você define. Você também pode tirar uma foto pelo painel, até 50 por dia, guardadas por 30 dias, ou gravar um clipe de cerca de 5 segundos sem som, até 10 por dia. Ela também pode enviar uma foto quando algo se mexe (desligado até você ativar; lâmpadas e sombras podem acionar). A imagem ao vivo não funciona fora de casa. A visualização ao vivo foi testada em uma placa FORIOT; os sensores nesta placa ainda não foram testados em hardware. Os passos estão em firmware/README.md, no nosso repositório do GitHub.",
+      "Requer o plano Pro. Mostra vídeo ao vivo na sua rede doméstica, protegido por uma senha que você define. Você também pode tirar uma foto pelo painel, até 50 por dia, guardadas por 30 dias, ou gravar um clipe de cerca de 5 segundos sem som, até 10 por dia. Ela também pode enviar uma foto quando algo se mexe (desligado até você ativar; lâmpadas e sombras podem acionar). A imagem ao vivo não funciona fora de casa. A visualização ao vivo e um sensor SHT31 foram testados em uma placa FORIOT; os outros sensores nesta placa ainda não foram testados em hardware. Os passos estão em firmware/README.md, no nosso repositório do GitHub.",
     links: [{ label: "Planos" }],
   },
   "home-assistant": {

@@ -6879,3 +6879,16 @@ camera. On the board, test build: see `HARDWARE-TESTS.md` 18, "Clips". Deployed
 the same day after applying `0012`: the owner pressed the button, the board sent
 321,788 bytes in 10 s, and it worked on the live page. **Not tested:** a clip
 while someone watches live, a weak Wi-Fi signal.
+
+## Warm-sensor hint compares within a space; SHT31 on the camera board (2026-12-31)
+
+- **Bug (owner's report):** the Devices page said a heated hallway "reads 20°F
+  warmer than your other probes", because `findWarmBoardSensors` compared every
+  probe in the household, garages included. It now compares only devices in the
+  same space (case and outer spaces ignored) and names that space. A device
+  with no space, or alone in its space, gets no hint: there's nothing fair to
+  compare it with. The 12°F gap is unchanged.
+- **SHT31 on the ESP32-S3-CAM (I2C 41/42)** marked as tested on `/wiring` and in
+  the `/hardware` notes, five languages. The board stays experimental.
+
+No migration, binding or API change.

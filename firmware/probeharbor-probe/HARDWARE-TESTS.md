@@ -624,9 +624,12 @@ code the server rejected looked like success to the owner). Not yet fixed.
   signed in with their own password and saw video.
 - Taking a still (`TTTEST<TAB>still`, step 2 firmware): 5 of 5, 1024x768,
   about 25 KB and 1.2 s each, no heap or PSRAM lost; the last checked by eye.
+- Step 10, I2C only, 2026-12-31, normal build: `TT sensor: SHT31 on I2C (SDA 41,
+  SCL 42)`, `post 200` each minute with the camera on; the owner confirmed the
+  temperature and humidity on the page.
 
 Not run: 2 (setup page; not known whether the owner used it), 9, 5 with readings
-posting and the full 10 minutes, 7, 10, 11, and the board's other USB port.
+posting and the full 10 minutes, 7, the rest of 10, 11, and the board's other USB port.
 
 Use a test build, which can open the page before the server side is deployed.
 Connect one USB-C port only, the one marked TTL/UART/COM if labelled:

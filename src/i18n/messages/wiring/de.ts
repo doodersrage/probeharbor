@@ -21,7 +21,7 @@ const messages: WiringMessages = {
   labelsOnly:
     "Die Position der Pins ist nicht gezeigt, weil sich Boards mit diesem Namen unterscheiden. Suche jeden Pin anhand der aufgedruckten Beschriftung.",
   cameraNote:
-    "Experimentell: Die Kamera ist auf einem Board getestet, Sensoren an diesen Pins noch nicht. Das Layout stammt vom Foto eines Anbieters (FORIOT); andere Boards mit diesem Namen können abweichen.",
+    "Experimentell: Die Kamera und ein SHT31-Sensor sind auf einem Board getestet, andere Sensoren an diesen Pins noch nicht. Das Layout stammt vom Foto eines Anbieters (FORIOT); andere Boards mit diesem Namen können abweichen.",
   undersideNote:
     "Die Zeichnung zeigt das Board von oben, die Pin-Namen stehen aber eventuell nur auf der Unterseite. Wenn du das Board umdrehst, sind links und rechts vertauscht. Andere Versionen, etwa das SuperMini Plus, können ein anderes Layout haben.",
   colPart: "Kabel oder Pin",

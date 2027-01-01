@@ -21,7 +21,7 @@ const messages: WiringMessages = {
   labelsOnly:
     "No se muestra la posición de los pines porque las placas que se venden con este nombre varían. Busca cada pin por la etiqueta impresa a su lado.",
   cameraNote:
-    "Experimental: la cámara está probada en una placa, pero los sensores en estos pines aún no. Esta distribución sale de la foto de un vendedor (FORIOT); otras placas con este nombre pueden ser distintas.",
+    "Experimental: la cámara y un sensor SHT31 están probados en una placa, pero los demás sensores en estos pines aún no. Esta distribución sale de la foto de un vendedor (FORIOT); otras placas con este nombre pueden ser distintas.",
   undersideNote:
     "El dibujo muestra la placa desde arriba, pero los nombres de los pines pueden estar impresos solo por debajo. Al darle la vuelta a la placa, la izquierda y la derecha se intercambian. Otras versiones, como la SuperMini Plus, pueden tener otra distribución.",
   colPart: "Cable o pin",

@@ -3,7 +3,13 @@ import { findWarmBoardSensors } from "./sensorPlacement";
 import type { LatestSensorRow } from "./sensorReadings";
 
 const now = Date.parse("2026-10-12T12:00:00Z");
-const row = (device: string, kind: string, value: number, minutesAgo = 1): LatestSensorRow =>
+const row = (
+  device: string,
+  kind: string,
+  value: number,
+  minutesAgo = 1,
+  space: string | null = "House",
+): LatestSensorRow =>
   ({
     sensor: {
       id: `${device}-${kind}`,
@@ -13,6 +19,7 @@ const row = (device: string, kind: string, value: number, minutesAgo = 1): Lates
       kind,
     },
     deviceName: device,
+    deviceSpace: space,
     value_num: value,
     value_bool: null,
     value_text: null,
@@ -29,7 +36,9 @@ describe("findWarmBoardSensors", () => {
       ],
       now,
     );
-    expect(hints).toEqual([{ deviceName: "dht22", label: "dht22 temperature", gapF: 18 }]);
+    expect(hints).toEqual([
+      { deviceName: "dht22", label: "dht22 temperature", space: "House", gapF: 18 },
+    ]);
   });
 
   it("ignores a warm DS18B20 (no humidity on that board), small gaps, and stale readings", () => {
@@ -52,6 +61,36 @@ describe("findWarmBoardSensors", () => {
         now,
       ),
     ).toEqual([]);
+  });
+
+  it("never compares a heated house with an unheated garage", () => {
+    expect(
+      findWarmBoardSensors(
+        [
+          row("hallway", "temperature", 68, 1, "House"),
+          row("hallway", "humidity", 40, 1, "House"),
+          row("garage", "temperature", 43, 1, "Garage"),
+          row("shed", "temperature", 41, 1, "Shed"),
+        ],
+        now,
+      ),
+    ).toEqual([]);
+  });
+
+  it("matches spaces whatever their case or spacing, and skips devices with none", () => {
+    const pair = (a: string | null, b: string | null) =>
+      findWarmBoardSensors(
+        [
+          row("a", "temperature", 50, 1, a),
+          row("b", "temperature", 80, 1, b),
+          row("b", "humidity", 40, 1, b),
+        ],
+        now,
+      );
+    expect(pair("garage ", "Garage")).toMatchObject([{ space: "Garage", gapF: 30 }]);
+    expect(pair(null, null)).toEqual([]);
+    expect(pair("", " ")).toEqual([]);
+    expect(pair("Garage", null)).toEqual([]);
   });
 
   it("needs another probe to compare with", () => {

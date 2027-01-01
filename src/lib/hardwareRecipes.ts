@@ -172,7 +172,7 @@ export const HARDWARE_RECIPES: HardwareRecipe[] = [
     status: "experimental",
     noCode: false,
     notes:
-      "Needs a Pro plan. Shows live video on your home network, behind a password you set. You can also take a picture from your dashboard, up to 50 a day, kept for 30 days, or record a clip of about 5 seconds without sound, up to 10 a day. It can also send a picture when something moves (off until you turn it on; lamps and shadows can set it off). The live view doesn't work away from home. The live view was tested on one FORIOT board; sensors on this board are not yet hardware-tested. Setup steps are in firmware/README.md in our GitHub repository.",
+      "Needs a Pro plan. Shows live video on your home network, behind a password you set. You can also take a picture from your dashboard, up to 50 a day, kept for 30 days, or record a clip of about 5 seconds without sound, up to 10 a day. It can also send a picture when something moves (off until you turn it on; lamps and shadows can set it off). The live view doesn't work away from home. The live view and an SHT31 sensor were tested on one FORIOT board; other sensors on this board are not yet hardware-tested. Setup steps are in firmware/README.md in our GitHub repository.",
     links: [{ label: "Plans", href: "/pricing" }],
   },
   {

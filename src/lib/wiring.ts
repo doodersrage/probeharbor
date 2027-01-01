@@ -270,6 +270,7 @@ export const RECIPE_WIRING: Record<string, { board: WiringBoardId; part?: Wiring
 const HARDWARE_TESTED: Record<string, Partial<Record<WiringPartId, string>>> = {
   esp32: { ds18b20: "DS18B20", dht22: "DHT22", i2c: "BME280, SHT31, AHT20", door: "" },
   esp32s3: { i2c: "AHT20" },
+  esp32s3cam: { i2c: "SHT31" },
   esp32c3: { dht22: "DHT22" },
 };
 

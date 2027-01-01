@@ -194,10 +194,13 @@ describe("wiring diagrams", () => {
     }
   });
 
-  it("claims no leak, battery or camera-board sensor test (HARDWARE-TESTS.md)", () => {
+  it("claims no leak or battery test, and only the SHT31 on the camera board (HARDWARE-TESTS.md)", () => {
     for (const { board, part } of pairs) {
-      if (/^leak|battery/.test(part.id) || board.env === "esp32s3cam")
-        expect(testedWith(board, part), `${board.id} ${part.id}`).toBeNull();
+      const label = `${board.id} ${part.id}`;
+      if (board.env === "esp32s3cam" && part.id === "i2c")
+        expect(testedWith(board, part), label).toBe("SHT31");
+      else if (/^leak|battery/.test(part.id) || board.env === "esp32s3cam")
+        expect(testedWith(board, part), label).toBeNull();
     }
   });
 });
